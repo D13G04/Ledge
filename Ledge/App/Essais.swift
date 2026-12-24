@@ -19,7 +19,7 @@ enum Essais {
             guard Arguments.garderDock, Arguments.cibles == [factice], Arguments.donnees != nil else {
                 noter("Conditions de sécurité", false, "il faut --garder-dock, --donnees et --cibles \(factice)"); NSApp.terminate(nil); return
             }
-            await attendre(6)
+            await attendre(2.5)
             let e = NSScreen.screens[0].frame
 
             let attendus = ledge.magasin.profil.widgets.filter { Catalogue.fiche($0.type) != nil }.count

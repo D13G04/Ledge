@@ -1,0 +1,130 @@
+import AppKit
+import SwiftUI
+
+/// Essais de l'app réelle, joués dans son propre processus (`--essais fichier.json`, version Debug).
+/// « Fermer » et « Tout quitter » ne visent que l'app factice, imposée par `--cibles`.
+enum Essais {
+    struct Resultat: Codable { let nom: String; let reussi: Bool; let detail: String }
+
+    static func jouer(ledge: Ledge, barre: ControleurBarre, sortie: URL) {
+#if DEBUG
+        Task {
+            var r: [Resultat] = []
+            func noter(_ nom: String, _ ok: Bool, _ detail: String = "") {
+                r.append(Resultat(nom: nom, reussi: ok, detail: detail))
+                if let d = try? JSONEncoder().encode(r) { try? d.write(to: sortie) }
+            }
+            func attendre(_ s: Double) async { try? await Task.sleep(for: .seconds(s)) }
+            let factice = "local.ledge.AppFactice"
+            guard Arguments.garderDock, Arguments.cibles == [factice], Arguments.donnees != nil else {
+                noter("Conditions de sécurité", false, "il faut --garder-dock, --donnees et --cibles \(factice)"); NSApp.terminate(nil); return
+            }
+            await attendre(6)
+            let e = NSScreen.screens[0].frame
+
+            let attendus = ledge.magasin.profil.widgets.filter { Catalogue.fiche($0.type) != nil }.count
+
+            // Barre
+            let b = barre.barre.frame
+            noter("Barre visible et centrée en bas", barre.visible && barre.barre.isVisible && abs(b.midX - e.midX) <= 1 && b.minY < 60, "\(b)")
+            noter("Barre sans activation", !NSApp.isActive)
+            noter("Widgets de départ créés", ledge.widgets.moteurs.count == attendus, "\(ledge.widgets.moteurs.count)")
+
+            // Clic réel (événement envoyé à la fenêtre) sur le premier widget
+            @MainActor func clic(_ f: NSWindow, _ p: NSPoint) async {
+                for t in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                    if let ev = NSEvent.mouseEvent(with: t, location: p, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                   windowNumber: f.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) { f.sendEvent(ev) }
+                    await attendre(0.05)
+                }
+                await attendre(0.5)
+            }
+            if let w = ledge.magasin.profil.widgets.first, let a = barre.cadreConnu(w.id) {
+                let p = NSPoint(x: a.midX, y: b.height - a.midY)
+                await clic(barre.barre, p)
+                noter("Clic sur un widget ouvre son panneau", barre.detail.isVisible && ledge.interface.widgetOuvert == w.id, "\(barre.detail.frame)")
+                noter("Panneau au-dessus de la barre et dans l’écran", barre.detail.frame.minY >= b.minY && e.contains(barre.detail.frame.insetBy(dx: 16, dy: 16)))
+                await clic(barre.barre, p)
+                noter("Second clic ferme le panneau", !barre.detail.isVisible)
+            } else { noter("Clic sur un widget ouvre son panneau", false, "cadre inconnu") }
+
+            // App factice dans la zone
+            let url = Bundle.main.bundleURL.deletingLastPathComponent().appending(path: "AppFactice.app")
+            let c = NSWorkspace.OpenConfiguration(); c.activates = false
+            _ = try? await NSWorkspace.shared.openApplication(at: url, configuration: c)
+            await attendre(1.5)
+            let app = ledge.appsNonEpinglees.first { $0.id == factice }
+            noter("App ouverte détectée", app != nil)
+            barre.survolZone(true); await attendre(0.6)
+            noter("Zone déployée au survol", barre.zone.isVisible && barre.zone.frame.height > 50, "\(barre.zone.frame)")
+            let ecart = barre.zone.frame.minY - (barre.barre.frame.maxY - Mesures.debord)
+            noter("Zone contiguë à la barre", abs(ecart) <= 1, "écart \(ecart)")
+            barre.survolZone(false); await attendre(0.15); barre.survolZone(true); await attendre(0.5)
+            noter("Un court passage dehors ne referme pas", barre.zone.isVisible)
+            barre.survolZone(false); await attendre(0.6)
+            noter("Zone repliée à la sortie", !barre.zone.isVisible)
+
+            if let app {
+                if Fenetres.autorise {
+                    let avant = await Fenetres.liste(pid: app.pid)
+                    ledge.apps.fermerFenetre(app); await attendre(1)
+                    let apres = await Fenetres.liste(pid: app.pid)
+                    noter("Fermer une fenêtre de l’app factice", apres.count == avant.count - 1 && ledge.apps.estOuverte(factice), "\(avant.count) → \(apres.count)")
+                } else { noter("Fermer une fenêtre : NON TESTÉ, Accessibilité non accordée", true) }
+                let avant = Set(ledge.apps.liste.map(\.id))
+                ledge.apps.toutQuitter(epinglees: ledge.magasin.profil.apps.map(\.id)); await attendre(2)
+                let apres = Set(ledge.apps.liste.map(\.id))
+                noter("Tout quitter ne touche que l’app factice", avant.subtracting(apres) == [factice], "disparues : \(avant.subtracting(apres))")
+            }
+
+            // Même code que pour les autres apps, essayé sur deux fenêtres de Ledge lui-même.
+            let miennes = (1...2).map { i in
+                let w = NSWindow(contentRect: NSRect(x: 100 * i, y: 400, width: 220, height: 120), styleMask: [.titled, .closable], backing: .buffered, defer: false)
+                w.title = "Essai \(i)"; w.isReleasedWhenClosed = false; w.orderFront(nil); return w
+            }
+            await attendre(0.5)
+            let lues = await Fenetres.liste(pid: getpid())
+            noter("Lecture des fenêtres (sur Ledge lui-même)", lues.filter { $0.titre.hasPrefix("Essai") }.count == 2, "\(lues.map(\.titre))")
+            if lues.first?.titre.hasPrefix("Essai") == true {
+                let ok = Fenetres.fermer(getpid()); await attendre(0.5)
+                noter("Fermeture par le bouton de la fenêtre (sur Ledge lui-même)", ok && miennes.filter(\.isVisible).count == 1)
+            }
+            miennes.forEach { $0.close() }
+            noter("Valeurs affichées", true, ledge.magasin.profil.widgets.compactMap { ledge.widgets.moteurs[$0.id]?.description }.joined(separator: " ; "))
+
+            // Modes de visibilité
+            ledge.magasin.modifier { $0.visibilite = .toujoursCachee }; await attendre(1)
+            noter("Mode toujours cachée : barre cachée", !barre.barre.isVisible && barre.declencheur.isVisible)
+            noter("Relevés suspendus quand la barre est cachée", Horloge.partagee.suspendue)
+            barre.survolDeclencheur(true); await attendre(0.5)
+            noter("La souris en bas rappelle la barre", barre.barre.isVisible)
+            barre.survolDeclencheur(false); await attendre(1)
+            let surBarre = barre.barre.frame.contains(NSEvent.mouseLocation)
+            noter("La barre se recache quand la souris sort", !barre.barre.isVisible || surBarre, surBarre ? "souris posée sur la barre" : "")
+            ledge.magasin.modifier { $0.visibilite = .eviteFenetres }; await attendre(1)
+            let touchee = Fenetres.cadresVisibles(sauf: getpid()).contains {
+                Calculs.versAppKit($0, hauteurEcranPrincipal: e.height).intersects(b.insetBy(dx: Mesures.debord, dy: Mesures.debord - 2))
+            }
+            noter("Mode éviter les fenêtres", barre.barre.isVisible == !touchee || surBarre, "fenêtre sur la barre : \(touchee), barre visible : \(barre.barre.isVisible)")
+            ledge.magasin.modifier { $0.visibilite = .toujoursVisible }; await attendre(0.6)
+            noter("Retour au mode toujours visible", barre.barre.isVisible)
+
+            // Édition et profils
+            barre.commencerEdition(); await attendre(0.4)
+            noter("Mode édition", ledge.interface.edition)
+            ledge.interface.catalogueOuvert = true; barre.catalogue(); await attendre(0.4)
+            noter("Catalogue ouvert en édition", barre.detail.isVisible)
+            barre.finirEdition(); await attendre(0.3)
+            let ancien = ledge.magasin.profil.id
+            ledge.magasin.modifier { $0.ajouter(Profil(nom: "Essai", apps: [], widgets: [])) }; await attendre(0.6)
+            noter("Profil vide : aucun moteur actif", ledge.widgets.moteurs.isEmpty && barre.barre.isVisible)
+            ledge.magasin.modifier { $0.activer(ancien) }; await attendre(0.6)
+            noter("Retour au profil d’origine", ledge.widgets.moteurs.count == attendus)
+            ledge.magasin.modifier { c in for f in Catalogue.tous { c.actif.widgets.append(InstanceWidget(type: f.id)) } }; await attendre(1.5)
+            noter("Barre trop large réduite à l’écran", barre.barre.frame.width - 2 * Mesures.debord <= e.width || ledge.interface.echelle <= 0.5,
+                  "largeur \(barre.barre.frame.width), échelle \(ledge.interface.echelle)")
+            NSApp.terminate(nil)
+        }
+#endif
+    }
+}

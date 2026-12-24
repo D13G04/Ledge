@@ -1,0 +1,61 @@
+import AppKit
+import SwiftUI
+
+/// Assemble les parties de l'app. Une seule instance, transmise aux vues par l'environnement.
+@Observable final class Ledge {
+    static let identifiant = Bundle.main.bundleIdentifier ?? "local.ledge.Ledge"
+    static var dossierStandard: URL {
+        URL.applicationSupportDirectory.appending(path: "Ledge", directoryHint: .isDirectory)
+    }
+
+    let magasin: Magasin
+    let apps: AppsOuvertes
+    let widgets: GestionWidgets
+    let dock: DockSysteme
+    let interface = EtatInterface()
+    @ObservationIgnored private var reglages: FenetreReglages?
+
+    init(dossier: URL) {
+        let m = Magasin(stockage: Stockage(dossier: dossier))
+        magasin = m
+        apps = AppsOuvertes()
+        widgets = GestionWidgets(magasin: m)
+        dock = DockSysteme(magasin: m)
+        widgets.synchroniser()
+    }
+
+    func ouvrirReglages(_ section: SectionReglages? = nil) {
+        if reglages == nil { reglages = FenetreReglages(ledge: self) }
+        if let section { interface.section = section }
+        reglages?.montrer()
+    }
+
+    /// Choix d'une app dans un sélecteur de fichier.
+    func choisirApp() {
+        let p = NSOpenPanel()
+        p.directoryURL = URL(filePath: "/Applications")
+        p.allowedContentTypes = [.applicationBundle]
+        p.allowsMultipleSelection = true
+        p.prompt = "Ajouter"
+        p.message = "Choisis les apps à épingler dans la barre."
+        NSApp.activate()
+        if p.runModal() == .OK { p.urls.forEach { magasin.epingler($0) } }
+    }
+
+    var appsNonEpinglees: [AppOuverte] {
+        let ids = Set(magasin.profil.apps.map(\.id))
+        return apps.liste.filter { !ids.contains($0.id) && $0.id != Ledge.identifiant }
+    }
+}
+
+/// État passager de l'interface, jamais enregistré.
+@Observable final class EtatInterface {
+    var edition = false
+    var widgetOuvert: UUID?
+    var zoneDeployee = false
+    var catalogueOuvert = false
+    var confirmerToutQuitter = false
+    var section: SectionReglages = .apps
+    /// Réduction appliquée quand la barre est plus large que l'écran.
+    var echelle: CGFloat = 1
+}

@@ -1,0 +1,119 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		1ED6E00000000000000000F0 = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signature.xcconfig; sourceTree = SOURCE_ROOT; };
+		1ED6E0000000000000000001 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Ledge.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1ED6E0000000000000000002 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AppFactice.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1ED6E0000000000000000003 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LedgeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		1ED6E0000000000000000004 = {isa = PBXFileSystemSynchronizedRootGroup; path = Noyau; sourceTree = "<group>"; };
+		1ED6E0000000000000000005 = {isa = PBXFileSystemSynchronizedRootGroup; path = Ledge; sourceTree = "<group>"; };
+		1ED6E0000000000000000006 = {isa = PBXFileSystemSynchronizedRootGroup; path = Tests; sourceTree = "<group>"; };
+		1ED6E0000000000000000007 = {isa = PBXFileSystemSynchronizedRootGroup; path = AppFactice; sourceTree = "<group>"; };
+		1ED6E0000000000000000008 = {isa = PBXGroup; children = (1ED6E0000000000000000001, 1ED6E0000000000000000002, 1ED6E0000000000000000003); name = Products; sourceTree = "<group>"; };
+		1ED6E0000000000000000009 = {isa = PBXGroup; children = (1ED6E0000000000000000004, 1ED6E0000000000000000005, 1ED6E0000000000000000006, 1ED6E0000000000000000007, 1ED6E00000000000000000F0, 1ED6E0000000000000000008); sourceTree = "<group>"; };
+		1ED6E000000000000000000A = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		1ED6E000000000000000000B = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		1ED6E000000000000000000C = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		1ED6E000000000000000000D = {isa = PBXNativeTarget; buildConfigurationList = 1ED6E000000000000000000E; buildPhases = (1ED6E000000000000000000A, 1ED6E000000000000000000B, 1ED6E000000000000000000C); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (1ED6E0000000000000000004, 1ED6E0000000000000000005); name = Ledge; productName = Ledge; productReference = 1ED6E0000000000000000001; productType = "com.apple.product-type.application"; };
+		1ED6E000000000000000000F = {isa = XCBuildConfiguration; buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = local.ledge.Ledge;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ENABLE_HARDENED_RUNTIME = NO;
+				INFOPLIST_KEY_CFBundleDisplayName = Ledge;
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Pour afficher tes prochains événements dans la barre.";
+				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Pour afficher et cocher tes rappels depuis la barre.";
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Pour commander la musique et ouvrir la corbeille depuis la barre.";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Pour afficher et changer l’état du Bluetooth depuis la barre.";
+			}; name = Debug; };
+		1ED6E0000000000000000010 = {isa = XCBuildConfiguration; buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = local.ledge.Ledge;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ENABLE_HARDENED_RUNTIME = NO;
+				INFOPLIST_KEY_CFBundleDisplayName = Ledge;
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Pour afficher tes prochains événements dans la barre.";
+				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Pour afficher et cocher tes rappels depuis la barre.";
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Pour commander la musique et ouvrir la corbeille depuis la barre.";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Pour afficher et changer l’état du Bluetooth depuis la barre.";
+			}; name = Release; };
+		1ED6E000000000000000000E = {isa = XCConfigurationList; buildConfigurations = (1ED6E000000000000000000F, 1ED6E0000000000000000010); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		1ED6E0000000000000000011 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		1ED6E0000000000000000012 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		1ED6E0000000000000000013 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		1ED6E0000000000000000014 = {isa = PBXNativeTarget; buildConfigurationList = 1ED6E0000000000000000015; buildPhases = (1ED6E0000000000000000011, 1ED6E0000000000000000012, 1ED6E0000000000000000013); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (1ED6E0000000000000000007); name = AppFactice; productName = AppFactice; productReference = 1ED6E0000000000000000002; productType = "com.apple.product-type.application"; };
+		1ED6E0000000000000000016 = {isa = XCBuildConfiguration; buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = local.ledge.AppFactice;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			}; name = Debug; };
+		1ED6E0000000000000000017 = {isa = XCBuildConfiguration; buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = local.ledge.AppFactice;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			}; name = Release; };
+		1ED6E0000000000000000015 = {isa = XCConfigurationList; buildConfigurations = (1ED6E0000000000000000016, 1ED6E0000000000000000017); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		1ED6E0000000000000000018 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		1ED6E0000000000000000019 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		1ED6E000000000000000001A = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		1ED6E000000000000000001B = {isa = PBXNativeTarget; buildConfigurationList = 1ED6E000000000000000001C; buildPhases = (1ED6E0000000000000000018, 1ED6E0000000000000000019, 1ED6E000000000000000001A); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (1ED6E0000000000000000004, 1ED6E0000000000000000006); name = LedgeTests; productName = LedgeTests; productReference = 1ED6E0000000000000000003; productType = "com.apple.product-type.bundle.unit-test"; };
+		1ED6E000000000000000001D = {isa = XCBuildConfiguration; buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = local.ledge.LedgeTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			}; name = Debug; };
+		1ED6E000000000000000001E = {isa = XCBuildConfiguration; buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = local.ledge.LedgeTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			}; name = Release; };
+		1ED6E000000000000000001C = {isa = XCConfigurationList; buildConfigurations = (1ED6E000000000000000001D, 1ED6E000000000000000001E); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		1ED6E000000000000000001F = {isa = XCBuildConfiguration; baseConfigurationReference = 1ED6E00000000000000000F0; buildSettings = {
+				ENABLE_TESTABILITY = YES; ONLY_ACTIVE_ARCH = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; GCC_OPTIMIZATION_LEVEL = 0; DEBUG_INFORMATION_FORMAT = dwarf;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 0.1;
+				SDKROOT = macosx;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 6.0;
+			}; name = Debug; };
+		1ED6E0000000000000000020 = {isa = XCBuildConfiguration; baseConfigurationReference = 1ED6E00000000000000000F0; buildSettings = {
+				SWIFT_COMPILATION_MODE = wholemodule; SWIFT_OPTIMIZATION_LEVEL = "-O"; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 0.1;
+				SDKROOT = macosx;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 6.0;
+			}; name = Release; };
+		1ED6E0000000000000000021 = {isa = XCConfigurationList; buildConfigurations = (1ED6E000000000000000001F, 1ED6E0000000000000000020); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		1ED6E0000000000000000022 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 2700; LastUpgradeCheck = 2700; }; buildConfigurationList = 1ED6E0000000000000000021; developmentRegion = fr; hasScannedForEncodings = 0; knownRegions = (fr, Base); mainGroup = 1ED6E0000000000000000009; minimizedProjectReferenceProxies = 1; preferredProjectObjectVersion = 77; productRefGroup = 1ED6E0000000000000000008; projectDirPath = ""; projectRoot = ""; targets = (1ED6E000000000000000000D, 1ED6E0000000000000000014, 1ED6E000000000000000001B); };
+	};
+	rootObject = 1ED6E0000000000000000022;
+}

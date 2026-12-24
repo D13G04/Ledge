@@ -1,0 +1,195 @@
+import SwiftUI
+
+extension EnvironmentValues {
+    /// Hauteur d'une icône de la barre : toutes les tailles en découlent.
+    @Entry var tailleBarre: CGFloat = 40
+    @Entry var enCapture = false
+}
+
+/// Présentation commune d'un widget dans la barre : symbole, valeur, légende.
+struct Compact: View {
+    @Environment(\.tailleBarre) private var t
+    var symbole: String?
+    var valeur: String
+    var legende: String?
+    var teinte: Color?
+    var largeurMini: CGFloat = 0
+
+    var body: some View {
+        HStack(spacing: t * 0.16) {
+            if let symbole {
+                Image(systemName: symbole)
+                    .font(.system(size: t * 0.4, weight: .regular))
+                    .foregroundStyle(teinte.map(AnyShapeStyle.init) ?? AnyShapeStyle(.secondary))
+                    .frame(minWidth: t * 0.5)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                Text(court(valeur)).font(.system(size: t * 0.34, weight: .semibold)).monospacedDigit()
+                if let legende {
+                    Text(court(legende)).font(.system(size: max(9, t * 0.25))).foregroundStyle(.secondary)
+                }
+            }
+            .lineLimit(1)
+            .frame(minWidth: largeurMini * t / 40, alignment: .leading)
+        }
+        .fixedSize()
+    }
+    /// Un titre long ne doit pas élargir toute la barre.
+    private func court(_ s: String) -> String { s.count > 22 ? s.prefix(21).trimmingCharacters(in: .whitespaces) + "…" : s }
+}
+
+/// Vue de la barre selon l'état du widget.
+struct CadreCompact: View {
+    let moteur: Moteur
+    var body: some View {
+        let f = moteur.fiche
+        switch moteur.etat {
+        case .pret: moteur.compact()
+        case .chargement: Compact(symbole: f.symbole, valeur: "…", legende: f.nom)
+        case .vide(let t): Compact(symbole: f.symbole, valeur: t, legende: f.nom)
+        case .erreur: Compact(symbole: "exclamationmark.triangle", valeur: "—", legende: f.nom)
+        case .aActiver: Compact(symbole: f.symbole, valeur: "Activer", legende: f.nom)
+        case .refuse: Compact(symbole: "lock", valeur: "Refusé", legende: f.nom)
+        }
+    }
+}
+
+/// Panneau détaillé : en-tête, contenu selon l'état, options repliées.
+struct CadrePanneau: View {
+    let moteur: Moteur
+    let regler: (String, ValeurOption) -> Void
+    @State private var montrerOptions = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Label(moteur.fiche.nom, systemImage: moteur.fiche.symbole).font(.headline)
+                Spacer()
+                if !moteur.fiche.options.isEmpty {
+                    Button { montrerOptions.toggle() } label: {
+                        Image(systemName: montrerOptions ? "checkmark" : "slider.horizontal.3")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(montrerOptions ? "Terminer" : "Options")
+                }
+            }
+            if montrerOptions { FormulaireOptions(moteur: moteur, regler: regler) } else { contenu }
+        }
+        .padding(16)
+        .frame(width: 320, alignment: .leading)
+    }
+
+    @ViewBuilder private var contenu: some View {
+        switch moteur.etat {
+        case .pret, .vide: moteur.panneau()
+        case .chargement: HStack { ProgressView().controlSize(.small); Text("Lecture en cours").foregroundStyle(.secondary) }
+        case .erreur(let t):
+            Message(texte: t, bouton: "Réessayer") { moteur.etat = .chargement; moteur.activer(); moteur.tic() }
+        case .aActiver(let t): Message(texte: t, bouton: "Activer") { moteur.activer() }
+        case .refuse(let t):
+            Message(texte: t, bouton: "Ouvrir les Réglages") { ReglagesMac.ouvrir(moteur.fiche.autorisation) }
+        }
+    }
+}
+
+struct Message: View {
+    let texte: String
+    var bouton: String?
+    var action: () -> Void = {}
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(texte).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            if let bouton { Button(bouton, action: action) }
+        }
+    }
+}
+
+struct FormulaireOptions: View {
+    let moteur: Moteur
+    let regler: (String, ValeurOption) -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(moteur.fiche.options) { o in
+                switch o.genre {
+                case .bascule:
+                    Toggle(o.titre, isOn: Binding(get: { moteur.bascule(o.id) }, set: { regler(o.id, .bool($0)) }))
+                case .choix(let liste, _):
+                    Picker(o.titre, selection: Binding(get: { moteur.choix(o.id) }, set: { regler(o.id, .texte($0)) })) {
+                        ForEach(liste, id: \.valeur) { Text($0.titre).tag($0.valeur) }
+                    }
+                case .nombre(let r, let pas, _, let unite):
+                    Stepper(value: Binding(get: { moteur.nombre(o.id) }, set: { regler(o.id, .nombre($0)) }), in: r, step: pas) {
+                        Text("\(o.titre) : \(Formats.nombre(moteur.nombre(o.id))) \(unite)")
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Ligne « libellé … valeur » des panneaux.
+struct Ligne: View {
+    let titre: String
+    let valeur: String
+    var couleur: Color?
+    var body: some View {
+        HStack(spacing: 6) {
+            if let couleur { Circle().fill(couleur).frame(width: 7, height: 7) }
+            Text(titre).foregroundStyle(.secondary)
+            Spacer(minLength: 12)
+            Text(valeur).monospacedDigit().lineLimit(1)
+        }
+        .font(.callout)
+    }
+}
+
+/// Barre horizontale à une ou plusieurs parts (0…1).
+struct Jauge: View {
+    let parts: [(valeur: Double, couleur: Color)]
+    var body: some View {
+        GeometryReader { g in
+            HStack(spacing: 1) {
+                ForEach(parts.indices, id: \.self) { i in
+                    Rectangle().fill(parts[i].couleur).frame(width: max(0, g.size.width * parts[i].valeur.borne(0...1)))
+                }
+                Spacer(minLength: 0)
+            }
+        }
+        .frame(height: 8).background(.quaternary).clipShape(Capsule())
+    }
+}
+
+/// Courbe d'historique dessinée à la main, sans bibliothèque de graphiques.
+struct Courbe: View {
+    let valeurs: [Double]
+    var maximum: Double?
+    var couleur: Color = .accentColor
+    var capacite = 60
+    var body: some View {
+        Canvas { ctx, taille in
+            guard valeurs.count > 1 else { return }
+            let haut = max(maximum ?? valeurs.max() ?? 1, 0.0001)
+            let pas = taille.width / CGFloat(capacite - 1)
+            let depart = taille.width - pas * CGFloat(valeurs.count - 1)
+            var ligne = Path()
+            for (i, v) in valeurs.enumerated() {
+                let p = CGPoint(x: depart + CGFloat(i) * pas, y: (taille.height - 1) * (1 - (v / haut).borne(0...1)) + 0.5)
+                i == 0 ? ligne.move(to: p) : ligne.addLine(to: p)
+            }
+            var aire = ligne
+            aire.addLine(to: CGPoint(x: taille.width, y: taille.height))
+            aire.addLine(to: CGPoint(x: depart, y: taille.height))
+            ctx.fill(aire, with: .color(couleur.opacity(0.18)))
+            ctx.stroke(ligne, with: .color(couleur), lineWidth: 1.5)
+        }
+        .frame(height: 56)
+        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .accessibilityHidden(true)
+    }
+}
+
+extension Array {
+    /// Ajoute une valeur en gardant les plus récentes.
+    mutating func pousser(_ e: Element, max n: Int = 60) { append(e); if count > n { removeFirst(count - n) } }
+}

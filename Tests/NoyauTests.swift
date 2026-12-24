@@ -1,0 +1,167 @@
+import CoreGraphics
+import Foundation
+import Testing
+
+private func dossierTemporaire() -> URL {
+    let u = URL.temporaryDirectory.appending(path: "ledge-tests-\(UUID().uuidString)")
+    try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true)
+    return u
+}
+
+@Suite struct ConfigurationTests {
+    @Test func barreDeDepart() {
+        let c = Configuration()
+        #expect(c.actif.apps.map(\.id) == ["com.apple.finder", "com.apple.Safari"])
+        #expect(c.actif.widgets.map(\.type) == ["processeur", "memoire", "batterie", "evenement", "meteo"])
+        #expect(c.visibilite == .toujoursVisible)
+    }
+    @Test func allerRetour() throws {
+        let s = Stockage(dossier: dossierTemporaire())
+        var c = Configuration()
+        c.ajouter(Profil(nom: "Cours", apps: [.safari], widgets: [InstanceWidget(type: "meteo", options: ["ville": .texte("Lausanne"), "lat": .nombre(46.5), "x": .bool(true)])]))
+        c.visibilite = .eviteFenetres
+        try s.ecrire(c, "reglages")
+        guard case .lu(let l) = s.lire(Configuration.self, "reglages") else { Issue.record("non lu"); return }
+        #expect(l == c)
+    }
+    @Test func fichierAbimeMisDeCote() throws {
+        let s = Stockage(dossier: dossierTemporaire())
+        try Data("{ pas du json".utf8).write(to: s.url("reglages"))
+        guard case .abime(let copie?) = s.lire(Configuration.self, "reglages") else { Issue.record("attendu : abîmé"); return }
+        #expect(try String(contentsOf: copie, encoding: .utf8) == "{ pas du json")
+        #expect(!FileManager.default.fileExists(atPath: s.url("reglages").path))
+    }
+    @Test func elementAbimeIgnore() throws {
+        let j = """
+        {"version": 9, "inconnu": 1, "visibilite": "bizarre", "profils": [{"nom": "A", "apps": [{"id": 3}, {"id":"x","nom":"X","chemin":"/x"}],
+         "widgets": [{"type":"meteo"}, 12], "apparence": {"taille": 9000}}]}
+        """
+        let c = try JSONDecoder().decode(Configuration.self, from: Data(j.utf8))
+        #expect(c.actif.apps.map(\.id) == ["x"])
+        #expect(c.actif.widgets.map(\.type) == ["meteo"])
+        #expect(c.actif.apparence.taille == 64)
+        #expect(c.visibilite == .toujoursVisible)
+    }
+    @Test func profils() {
+        var c = Configuration()
+        let premier = c.profilActif
+        c.supprimerProfil(premier)
+        #expect(c.profils.count == 1)
+        c.ajouter(c.actif.copie(nom: "Code"))
+        #expect(c.actif.nom == "Code")
+        #expect(Set(c.profils.flatMap { $0.widgets.map(\.id) }).count == 10)
+        c.actif.apps = []
+        c.activer(premier)
+        #expect(c.actif.apps.count == 2)
+        c.renommer(premier, en: "  ")
+        #expect(c.actif.nom == "Perso")
+        c.supprimerProfil(premier)
+        #expect(c.actif.nom == "Code")
+    }
+}
+
+final class FauxDock: PreferencesDock {
+    var valeurs: [String: Any]
+    var relances = 0
+    var relanceMarche = true
+    init(_ v: [String: Any]) { valeurs = v }
+    func lire(_ cle: String) -> Any? { valeurs[cle] }
+    func ecrire(_ cle: String, _ valeur: Any?) { valeurs[cle] = valeur }
+    func appliquer() -> Bool { relances += 1; return relanceMarche }
+    func egal(_ v: [String: Any]) -> Bool { NSDictionary(dictionary: valeurs).isEqual(to: v) }
+}
+
+@Suite struct DockTests {
+    @Test func masquePuisRestaureAvecAbsences() throws {
+        let origine: [String: Any] = ["autohide": true, "autohide-time-modifier": 0.5]
+        let f = FauxDock(origine), g = GardienDock(dossier: dossierTemporaire(), preferences: f)
+        try g.masquer()
+        #expect(g.estMasque)
+        #expect(f.valeurs["autohide-delay"] as? Double == GardienDock.delaiLedge)
+        try g.masquer()
+        try g.restaurer()
+        #expect(f.egal(origine))
+        #expect(f.valeurs["autohide-delay"] == nil)
+        #expect(!g.estMasque)
+        #expect(FileManager.default.fileExists(atPath: g.premiere.path))
+    }
+    @Test func sauvegardeJamaisEcrasee() throws {
+        let f = FauxDock([:]), g = GardienDock(dossier: dossierTemporaire(), preferences: f)
+        try g.masquer()
+        let avant = try Data(contentsOf: g.sauvegarde)
+        f.valeurs["autohide-time-modifier"] = 3.0
+        try g.masquer()
+        #expect(try Data(contentsOf: g.sauvegarde) == avant)
+        try g.restaurer()
+        #expect(f.egal([:]))
+    }
+    @Test func sauvegardePerdueReprendLaPremiere() throws {
+        let origine: [String: Any] = ["autohide": false]
+        let f = FauxDock(origine), g = GardienDock(dossier: dossierTemporaire(), preferences: f)
+        try g.masquer()
+        try FileManager.default.removeItem(at: g.sauvegarde)
+        try g.masquer()
+        try g.restaurer()
+        #expect(f.egal(origine))
+    }
+    @Test func refuseSansAucuneSauvegarde() {
+        let f = FauxDock(["autohide-delay": GardienDock.delaiLedge])
+        let g = GardienDock(dossier: dossierTemporaire(), preferences: f)
+        #expect(throws: GardienDock.Erreur.dejaMasqueSansSauvegarde) { try g.masquer() }
+    }
+    @Test func relanceRateeGardeLaSauvegarde() throws {
+        let f = FauxDock(["autohide": false]), g = GardienDock(dossier: dossierTemporaire(), preferences: f)
+        try g.masquer()
+        f.relanceMarche = false
+        #expect(throws: GardienDock.Erreur.relanceImpossible) { try g.restaurer() }
+        #expect(g.estMasque)
+    }
+}
+
+@Suite struct CalculsTests {
+    @Test func processeur() {
+        let c = ChargeProcesseur(avant: TicsProcesseur(utilisateur: 100, systeme: 50, inactif: 1000),
+                                 apres: TicsProcesseur(utilisateur: 120, systeme: 60, inactif: 1070))
+        #expect(abs(c.total - 0.3) < 1e-9)
+        #expect(ChargeProcesseur(avant: .init(), apres: .init()).total == 0)
+        let boucle = ChargeProcesseur(avant: .init(utilisateur: (1 << 32) - 10), apres: .init(utilisateur: 10, inactif: 20))
+        #expect(abs(boucle.utilisateur - 0.5) < 1e-9)
+    }
+    @Test func debit() {
+        #expect(Calculs.debit(avant: 1000, apres: 5000, secondes: 2) == 2000)
+        #expect(Calculs.debit(avant: 5000, apres: 1000, secondes: 2) == 0)
+        #expect(Calculs.debit(avant: 0, apres: 1000, secondes: 0) == 0)
+    }
+    @Test func deplacement() {
+        let c: [CGFloat] = [10, 30, 50, 70]
+        #expect(Calculs.indexDepose(centres: c, depart: 0, position: 12) == 0)
+        #expect(Calculs.indexDepose(centres: c, depart: 0, position: 55) == 2)
+        #expect(Calculs.indexDepose(centres: c, depart: 3, position: 5) == 0)
+        #expect(Calculs.indexDepose(centres: [], depart: 2, position: 5) == 2)
+    }
+    @Test func toutQuitter() {
+        let ouvertes = ["com.apple.finder", "moi", "a", "b", "c"]
+        #expect(Calculs.ciblesToutQuitter(ouvertes: ouvertes, epinglees: ["a"], ledge: "moi") == ["b", "c"])
+        #expect(Calculs.ciblesToutQuitter(ouvertes: ouvertes, epinglees: [], ledge: "moi", autorisees: ["c", "moi", "com.apple.finder"]) == ["c"])
+        #expect(Calculs.ciblesToutQuitter(ouvertes: ouvertes, epinglees: [], ledge: "moi", autorisees: []).isEmpty)
+    }
+    @Test func placement() {
+        let e = CGRect(x: 0, y: 0, width: 1000, height: 600)
+        #expect(Calculs.cadreBarre(ecran: e, zoneUtile: e, taille: CGSize(width: 400, height: 50), marge: 8) == CGRect(x: 300, y: 8, width: 400, height: 50))
+        #expect(Calculs.cadreAuDessus(ancre: CGRect(x: 0, y: 8, width: 20, height: 50), taille: CGSize(width: 300, height: 200), ecran: e, ecart: 10).minX == 8)
+        #expect(Calculs.cadreAuDessus(ancre: CGRect(x: 980, y: 8, width: 20, height: 50), taille: CGSize(width: 300, height: 200), ecran: e, ecart: 10).maxX == 992)
+        #expect(Calculs.versAppKit(CGRect(x: 0, y: 0, width: 10, height: 100), hauteurEcranPrincipal: 600).minY == 500)
+        #expect(Calculs.echelle(largeurNaturelle: 900, disponible: 1000) == 1)
+        #expect(Calculs.echelle(largeurNaturelle: 2000, disponible: 1500) == 0.75)
+    }
+    @Test func formats() {
+        #expect(Formats.pourcent(0.123) == "12 %")
+        #expect(Formats.memoire(48 * 1024 * 1024 * 1024) == "48 Go")
+        #expect(Formats.debit(500) == "0 Ko/s")
+        #expect(Formats.debit(2_340_000) == "2,3 Mo/s")
+        #expect(Formats.chrono(65) == "1:05")
+        #expect(Formats.chrono(3723) == "1:02:03")
+        #expect(Formats.duree(7500) == "2 h 05")
+        #expect(Formats.duree(100_000) == "1 j 3 h")
+    }
+}

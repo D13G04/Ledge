@@ -1,0 +1,2 @@
+// Pour signer avec ton équipe Apple, crée Signature.local.xcconfig avec : DEVELOPMENT_TEAM = TON_IDENTIFIANT
+#include? "Signature.local.xcconfig"

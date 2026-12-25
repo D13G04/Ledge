@@ -165,3 +165,20 @@ final class FauxDock: PreferencesDock {
         #expect(Formats.duree(100_000) == "1 j 3 h")
     }
 }
+
+@Suite struct MeteoTests {
+    @Test func heures() {
+        let h = (0..<48).map { Double($0) * 3600 }
+        let p = Previsions(utc_offset_seconds: 3600,
+                           current: .init(temperature_2m: 1, apparent_temperature: 0, weather_code: 0, is_day: 1, wind_speed_10m: 3, relative_humidity_2m: 50),
+                           hourly: .init(time: h, temperature_2m: h, weather_code: h.map { _ in 0 }, precipitation_probability: h.map { _ in nil }),
+                           daily: .init(time: [], weather_code: [], temperature_2m_max: [], temperature_2m_min: []))
+        #expect(p.prochainesHeures(3, Date(timeIntervalSince1970: 2.5 * 3600)) == [2, 3, 4])
+        #expect(p.prochainesHeures(3, Date(timeIntervalSince1970: 47.5 * 3600)) == [47])
+    }
+    @Test func codes() {
+        #expect(CodeMeteo.texte(63) == "Pluie")
+        #expect(CodeMeteo.symbole(0, jour: false) == "moon.stars")
+        #expect(Previsions.url(.lausanne).absoluteString.contains("latitude=46.516&longitude=6.63282"))
+    }
+}

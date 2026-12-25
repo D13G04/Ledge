@@ -16,6 +16,8 @@ enum Arguments {
     static let donnees: URL? = valeur("--donnees").map { URL(filePath: $0, directoryHint: .isDirectory) }
     /// Limite « fermer » et « quitter » à ces identifiants (essais).
     static let cibles: [String]? = valeur("--cibles").map { $0.split(separator: ",").map(String.init) }
+    /// Mesure la consommation au repos.
+    static let mesure: URL? = valeur("--mesure").map { URL(filePath: $0) }
     /// Joue les essais automatiques et écrit leur résultat dans ce fichier.
     static let essais: URL? = valeur("--essais").map { URL(filePath: $0) }
 }

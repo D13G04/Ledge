@@ -83,7 +83,7 @@ enum Essais {
                 w.title = "Essai \(i)"; w.isReleasedWhenClosed = false; w.orderFront(nil); return w
             }
             await attendre(0.5)
-            let lues = await Fenetres.liste(pid: getpid())
+            let lues = Fenetres.lire(getpid())
             noter("Lecture des fenêtres (sur Ledge lui-même)", lues.filter { $0.titre.hasPrefix("Essai") }.count == 2, "\(lues.map(\.titre))")
             if lues.first?.titre.hasPrefix("Essai") == true {
                 let ok = Fenetres.fermer(getpid()); await attendre(0.5)
@@ -91,6 +91,31 @@ enum Essais {
             }
             miennes.forEach { $0.close() }
             noter("Valeurs affichées", true, ledge.magasin.profil.widgets.compactMap { ledge.widgets.moteurs[$0.id]?.description }.joined(separator: " ; "))
+
+            // Presse-papiers : essayé sur une planche privée, jamais sur celle de l'utilisateur.
+            let planche = NSPasteboard(name: .init("local.ledge.essai"))
+            let pp = MoteurPressePapiers(InstanceWidget(type: "presse-papiers"), .pressePapiers)
+            planche.clearContents(); planche.setString("bonjour", forType: .string); pp.lire(planche)
+            planche.declareTypes([.string, .init("org.nspasteboard.ConcealedType")], owner: nil); planche.setString("secret", forType: .string); pp.lire(planche)
+            noter("Presse-papiers : copie gardée, mot de passe ignoré", pp.copies.map(\.texte) == ["bonjour"])
+            pp.tic()
+            noter("Presse-papiers désactivé au départ", pp.periode == nil && { if case .aActiver = pp.etat { true } else { false } }())
+            planche.releaseGlobally()
+
+            // Minuteur
+            let mi = MoteurMinuteur(InstanceWidget(type: "minuteur"), .minuteur)
+            mi.stockage = ledge.magasin.stockage; mi.lancer()
+            noter("Minuteur : aucun rythme au repos", mi.periode == nil)
+            mi.lancerPour(3); await attendre(1.2); mi.basculerPause(); let p1 = mi.restant; await attendre(1.2)
+            noter("Minuteur : pause", mi.restant == p1 && p1 >= 1 && mi.periode == nil, "\(p1)")
+            mi.basculerPause(); await attendre(3)
+            noter("Minuteur : fin", mi.e.termine && mi.periode == nil)
+            mi.stopper()
+
+            // Notes : relues après un arrêt
+            let n1 = MoteurNotes(InstanceWidget(type: "notes"), .notes); n1.stockage = ledge.magasin.stockage; n1.lancer(); n1.texte = "Pain\nLait"; n1.stopper()
+            let n2 = MoteurNotes(InstanceWidget(type: "notes"), .notes); n2.stockage = ledge.magasin.stockage; n2.lancer()
+            noter("Notes retrouvées après redémarrage", n2.texte == "Pain\nLait"); n2.stopper()
 
             // Modes de visibilité
             ledge.magasin.modifier { $0.visibilite = .toujoursCachee }; await attendre(1)
@@ -120,9 +145,13 @@ enum Essais {
             noter("Profil vide : aucun moteur actif", ledge.widgets.moteurs.isEmpty && barre.barre.isVisible)
             ledge.magasin.modifier { $0.activer(ancien) }; await attendre(0.6)
             noter("Retour au profil d’origine", ledge.widgets.moteurs.count == attendus)
-            ledge.magasin.modifier { c in for f in Catalogue.tous { c.actif.widgets.append(InstanceWidget(type: f.id)) } }; await attendre(1.5)
+            ledge.magasin.modifier { c in for f in Catalogue.tous { c.actif.widgets.append(InstanceWidget(type: f.id)) } }; await attendre(6)
             noter("Barre trop large réduite à l’écran", barre.barre.frame.width - 2 * Mesures.debord <= e.width || ledge.interface.echelle <= 0.5,
                   "largeur \(barre.barre.frame.width), échelle \(ledge.interface.echelle)")
+            for f in Catalogue.tous {
+                let m = ledge.magasin.profil.widgets.last { $0.type == f.id }.flatMap { ledge.widgets.moteurs[$0.id] }
+                noter("Widget \(f.nom)", { if case .erreur = m?.etat { false } else { m != nil } }(), "\(m.map { "\($0.etat)" } ?? "absent") · \(m?.description ?? "")")
+            }
             NSApp.terminate(nil)
         }
 #endif

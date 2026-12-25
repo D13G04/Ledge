@@ -262,7 +262,8 @@ final class ControleurBarre: ActionsBarre {
 
     /// Plus aucun relevé quand personne ne peut voir la barre.
     private func majEnergie() {
-        let vue = visible && !ecranEteint && barre.occlusionState.contains(.visible)
+        // Une mesure doit porter sur une barre active, même écran verrouillé.
+        let vue = visible && (Arguments.mesure != nil || (!ecranEteint && barre.occlusionState.contains(.visible)))
         Horloge.partagee.suspendue = !vue
         if mode == .eviteFenetres, !ecranEteint {
             // Filet de sécurité pour les fenêtres déplacées au clavier.

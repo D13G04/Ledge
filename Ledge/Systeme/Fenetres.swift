@@ -19,7 +19,7 @@ nonisolated enum Fenetres {
 
     @concurrent static func liste(pid: pid_t) async -> [FenetreApp] { lire(pid) }
 
-    private static func lire(_ pid: pid_t) -> [FenetreApp] {
+    static func lire(_ pid: pid_t) -> [FenetreApp] {
         let app = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(app, 0.4)
         var fenetres = (attribut(app, kAXWindowsAttribute) as? [AXUIElement] ?? []).filter {

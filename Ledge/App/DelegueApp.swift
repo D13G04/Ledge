@@ -11,7 +11,7 @@ final class DelegueApp: NSObject, NSApplicationDelegate {
             Task { await Captures.produire(dans: dossier); NSApp.terminate(nil) }
             return
         }
-        if let id = Bundle.main.bundleIdentifier,
+        if Arguments.essais == nil, Arguments.mesure == nil, let id = Bundle.main.bundleIdentifier,
            NSRunningApplication.runningApplications(withBundleIdentifier: id).contains(where: { $0 != .current }) {
             NSApp.terminate(nil); return
         }
@@ -21,6 +21,7 @@ final class DelegueApp: NSObject, NSApplicationDelegate {
         let b = ControleurBarre(ledge: ledge)
         barre = b
         b.demarrer()
+        if let sortie = Arguments.mesure { Mesure.lancer(ledge: ledge, vers: sortie) }
         if let sortie = Arguments.essais { Essais.jouer(ledge: ledge, barre: b, sortie: sortie) }
     }
 

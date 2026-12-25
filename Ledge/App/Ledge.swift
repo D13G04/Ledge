@@ -58,4 +58,6 @@ import SwiftUI
     var section: SectionReglages = .apps
     /// Réduction appliquée quand la barre est plus large que l'écran.
     var echelle: CGFloat = 1
+    /// Largeur visible des widgets quand ils doivent défiler.
+    var largeurWidgets: CGFloat?
 }

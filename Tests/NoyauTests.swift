@@ -182,3 +182,21 @@ final class FauxDock: PreferencesDock {
         #expect(Previsions.url(.lausanne).absoluteString.contains("latitude=46.516&longitude=6.63282"))
     }
 }
+
+@Suite struct ConversionTests {
+    private func f(_ n: String) -> FamilleUnites { FamilleUnites.toutes.first { $0.id == n }! }
+    @Test func valeurs() {
+        #expect(abs(f("Température").convertir(100, de: "°C", vers: "°F")! - 212) < 0.001)
+        #expect(abs(f("Longueur").convertir(1, de: "mi", vers: "km")! - 1.609344) < 0.0001)
+        #expect(abs(f("Données").convertir(1, de: "Go", vers: "Mo")! - 1000) < 0.001)
+        #expect(f("Masse").convertir(1, de: "kg", vers: "km") == nil)
+    }
+    @Test func saisie() {
+        #expect(FamilleUnites.lire("1 234,5") == 1234.5)
+        #expect(FamilleUnites.lire("abc") == nil)
+        #expect(FamilleUnites.ecrire(0.5) == "0,5")
+    }
+    @Test func identifiantsUniques() {
+        for f in FamilleUnites.toutes { #expect(Set(f.unites.map(\.id)).count == f.unites.count) }
+    }
+}

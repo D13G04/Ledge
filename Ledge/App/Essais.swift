@@ -77,19 +77,25 @@ enum Essais {
                 noter("Tout quitter ne touche que l’app factice", avant.subtracting(apres) == [factice], "disparues : \(avant.subtracting(apres))")
             }
 
-            // Même code que pour les autres apps, essayé sur deux fenêtres de Ledge lui-même.
-            let miennes = (1...2).map { i in
-                let w = NSWindow(contentRect: NSRect(x: 100 * i, y: 400, width: 220, height: 120), styleMask: [.titled, .closable], backing: .buffered, defer: false)
-                w.title = "Essai \(i)"; w.isReleasedWhenClosed = false; w.orderFront(nil); return w
+            let verrouille = (CGSessionCopyCurrentDictionary() as? [String: Any])?["CGSSessionScreenIsLocked"] as? Bool ?? false
+            if verrouille {
+                // Écran verrouillé, macOS ne donne plus les fenêtres par l'accessibilité.
+                noter("Fenêtres : NON TESTÉ, écran verrouillé", true)
+            } else {
+                // Même code que pour les autres apps, essayé sur deux fenêtres de Ledge lui-même.
+                let miennes = (1...2).map { i in
+                    let w = NSWindow(contentRect: NSRect(x: 100 * i, y: 400, width: 220, height: 120), styleMask: [.titled, .closable], backing: .buffered, defer: false)
+                    w.title = "Essai \(i)"; w.isReleasedWhenClosed = false; w.orderFront(nil); return w
+                }
+                await attendre(0.5)
+                let lues = Fenetres.lire(getpid())
+                noter("Lecture des fenêtres (sur Ledge lui-même)", lues.filter { $0.titre.hasPrefix("Essai") }.count == 2, "\(lues.map(\.titre))")
+                if lues.first?.titre.hasPrefix("Essai") == true {
+                    let ok = Fenetres.fermer(getpid()); await attendre(0.5)
+                    noter("Fermeture par le bouton de la fenêtre (sur Ledge lui-même)", ok && miennes.filter(\.isVisible).count == 1)
+                }
+                miennes.forEach { $0.close() }
             }
-            await attendre(0.5)
-            let lues = Fenetres.lire(getpid())
-            noter("Lecture des fenêtres (sur Ledge lui-même)", lues.filter { $0.titre.hasPrefix("Essai") }.count == 2, "\(lues.map(\.titre))")
-            if lues.first?.titre.hasPrefix("Essai") == true {
-                let ok = Fenetres.fermer(getpid()); await attendre(0.5)
-                noter("Fermeture par le bouton de la fenêtre (sur Ledge lui-même)", ok && miennes.filter(\.isVisible).count == 1)
-            }
-            miennes.forEach { $0.close() }
             noter("Valeurs affichées", true, ledge.magasin.profil.widgets.compactMap { ledge.widgets.moteurs[$0.id]?.description }.joined(separator: " ; "))
 
             // Presse-papiers : essayé sur une planche privée, jamais sur celle de l'utilisateur.
@@ -111,6 +117,40 @@ enum Essais {
             mi.basculerPause(); await attendre(3)
             noter("Minuteur : fin", mi.e.termine && mi.periode == nil)
             mi.stopper()
+
+            // Pomodoro : quatre périodes de travail mènent à la longue pause
+            let po = MoteurPomodoro(InstanceWidget(type: "pomodoro"), .pomodoro)
+            po.stockage = ledge.magasin.stockage; po.lancer()
+            for _ in 0..<7 { po.finir(avecSon: false) }
+            noter("Pomodoro : longue pause après quatre périodes", po.e.phase == .longue && po.e.faits == 4 && po.restant == 900, "\(po.e)")
+            po.demarrerPhase(); noter("Pomodoro : rythme actif seulement en marche", po.periode == 1); po.suspendre(); po.stopper()
+
+            // Anti-veille : vérifié auprès de macOS
+            let av = MoteurAntiVeille(InstanceWidget(type: "anti-veille"), .antiVeille); av.lancer(); av.activer(jusqua: nil)
+            let a1 = await Commande.lire("/usr/bin/pmset", ["-g", "assertions"])?.contains("Ledge : anti-veille") ?? false
+            av.stopper()
+            let a2 = await Commande.lire("/usr/bin/pmset", ["-g", "assertions"])?.contains("Ledge : anti-veille") ?? true
+            noter("Anti-veille posé puis levé", a1 && !a2)
+
+            // Musique : annonces simulées, aucune app n'est commandée
+            let mu = MoteurMusique(InstanceWidget(type: "musique"), .musique); mu.lancer()
+            mu.recevoir("Music", "Playing", "Titre", "Artiste", "Album"); let m1 = mu.piste?.titre == "Titre" && mu.etat == .pret
+            mu.recevoir("Music", "Stopped", nil, nil, nil)
+            noter("Musique : titre reçu puis arrêt", m1 && mu.piste == nil); mu.stopper()
+
+            // Dépôt et liens
+            let de = MoteurDepot(InstanceWidget(type: "depot"), .depot); de.stockage = ledge.magasin.stockage; de.lancer()
+            de.deposer([sortie, sortie]); de.deposer([sortie])
+            noter("Dépôt sans doublon", Set(de.fichiers).count == de.fichiers.count && de.fichiers.count == 1, "\(de.fichiers.count)"); de.stopper()
+            noter("Liens : adresses filtrées", MoteurLiens.adresse("apple.com")?.absoluteString == "https://apple.com" && MoteurLiens.adresse("javascript:x") == nil && MoteurLiens.adresse("file:///etc") == nil && MoteurLiens.adresse("pas un lien") == nil)
+
+            // Éjection : seulement l'image disque d'essai montée par essayer.sh
+            let ej = MoteurEjecter(InstanceWidget(type: "ejecter"), .ejecter); ej.lancer()
+            if let v = ej.volumes.first(where: { $0.nom == "LedgeEssai" }) {
+                ej.ejecter(v); await attendre(3)
+                noter("Éjection de l’image disque d’essai", !ej.volumes.contains { $0.nom == "LedgeEssai" }, ej.echec ?? "")
+            } else { noter("Éjection de l’image disque d’essai", false, "volume absent") }
+            ej.stopper()
 
             // Notes : relues après un arrêt
             let n1 = MoteurNotes(InstanceWidget(type: "notes"), .notes); n1.stockage = ledge.magasin.stockage; n1.lancer(); n1.texte = "Pain\nLait"; n1.stopper()
@@ -146,7 +186,7 @@ enum Essais {
             ledge.magasin.modifier { $0.activer(ancien) }; await attendre(0.6)
             noter("Retour au profil d’origine", ledge.widgets.moteurs.count == attendus)
             ledge.magasin.modifier { c in for f in Catalogue.tous { c.actif.widgets.append(InstanceWidget(type: f.id)) } }; await attendre(6)
-            noter("Barre trop large réduite à l’écran", barre.barre.frame.width - 2 * Mesures.debord <= e.width || ledge.interface.echelle <= 0.5,
+            noter("Barre trop large réduite à l’écran", barre.barre.frame.width - 2 * Mesures.debord <= e.width,
                   "largeur \(barre.barre.frame.width), échelle \(ledge.interface.echelle)")
             for f in Catalogue.tous {
                 let m = ledge.magasin.profil.widgets.last { $0.type == f.id }.flatMap { ledge.widgets.moteurs[$0.id] }

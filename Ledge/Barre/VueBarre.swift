@@ -35,7 +35,11 @@ struct VueBarre: View {
             if !profil.widgets.isEmpty || edition {
                 if !profil.apps.isEmpty || edition { separateur }
                 HStack(spacing: m.espace * 1.6) {
-                    ForEach(profil.widgets) { w in widget(w) }
+                    if let l = ledge.interface.largeurWidgets, !edition {
+                        ScrollView(.horizontal) { rangeeWidgets }.scrollIndicators(.never).frame(width: l)
+                    } else {
+                        rangeeWidgets.onGeometryChange(for: CGFloat.self) { $0.size.width } action: { actions.largeurWidgets($0) }
+                    }
                     if edition { boutonPlus("Ajouter un widget") { ledge.interface.catalogueOuvert.toggle(); actions.catalogue() } }
                 }
             }
@@ -108,6 +112,10 @@ struct VueBarre: View {
     }
 
     // MARK: Widgets
+
+    private var rangeeWidgets: some View {
+        HStack(spacing: m.espace * 1.6) { ForEach(profil.widgets) { w in widget(w) } }
+    }
 
     @ViewBuilder private func widget(_ w: InstanceWidget) -> some View {
         if let moteur = ledge.widgets.moteurs[w.id] {

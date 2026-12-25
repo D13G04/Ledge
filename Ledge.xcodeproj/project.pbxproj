@@ -32,7 +32,6 @@
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Pour afficher tes prochains événements dans la barre.";
 				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Pour afficher et cocher tes rappels depuis la barre.";
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Pour commander la musique et ouvrir la corbeille depuis la barre.";
-				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Pour afficher et changer l’état du Bluetooth depuis la barre.";
 			}; name = Debug; };
 		1ED6E0000000000000000010 = {isa = XCBuildConfiguration; buildSettings = {
 				GENERATE_INFOPLIST_FILE = YES;
@@ -47,7 +46,6 @@
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Pour afficher tes prochains événements dans la barre.";
 				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Pour afficher et cocher tes rappels depuis la barre.";
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Pour commander la musique et ouvrir la corbeille depuis la barre.";
-				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Pour afficher et changer l’état du Bluetooth depuis la barre.";
 			}; name = Release; };
 		1ED6E000000000000000000E = {isa = XCConfigurationList; buildConfigurations = (1ED6E000000000000000000F, 1ED6E0000000000000000010); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		1ED6E0000000000000000011 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };

@@ -5,6 +5,7 @@ import SwiftUI
 protocol ActionsBarre: AnyObject {
     func tailleChange(_ t: CGSize)
     func tailleZone(_ t: CGSize)
+    func largeurWidgets(_ l: CGFloat)
     func cadreZone(_ r: CGRect)
     func cadreWidget(_ id: UUID, _ r: CGRect)
     func survolBarre(_ dedans: Bool)
@@ -27,6 +28,7 @@ final class ControleurBarre: ActionsBarre {
     private var tailleBarre = CGSize.zero
     private var tailleZoneVue = CGSize.zero
     private var tailleDetail = CGSize.zero
+    private var largeurWidgets: CGFloat = 0
     private var ancreZone = CGRect.zero
     private var ancres: [UUID: CGRect] = [:]
     private var ancreDetail: UUID?
@@ -91,6 +93,7 @@ final class ControleurBarre: ActionsBarre {
                 guard let self else { return }
                 if let id = self.ancreDetail, self.ledge.widgets.moteurs[id] == nil { self.fermerPanneau() }
                 self.ledge.interface.echelle = 1
+                self.ledge.interface.largeurWidgets = nil
                 self.appliquerMode()
                 self.suivreReglages()
             }
@@ -107,6 +110,7 @@ final class ControleurBarre: ActionsBarre {
         if !visible { evaluer() }
     }
     func tailleZone(_ t: CGSize) { tailleZoneVue = t; placerZone() }
+    func largeurWidgets(_ l: CGFloat) { largeurWidgets = l }
     func cadreZone(_ r: CGRect) { ancreZone = r; placerZone() }
     func cadreWidget(_ id: UUID, _ r: CGRect) { ancres[id] = r; if ancreDetail == id { placerDetail() } }
 
@@ -119,6 +123,10 @@ final class ControleurBarre: ActionsBarre {
         let naturelle = (tailleBarre.width - 2 * Mesures.debord) / actuelle
         let voulue = Calculs.echelle(largeurNaturelle: naturelle, disponible: e.frame.width - 24)
         if voulue < actuelle || (voulue == 1 && naturelle < (e.frame.width - 24) * 0.95 && actuelle < 1) { ledge.interface.echelle = voulue }
+        // Même réduite de moitié, une barre trop chargée dépasse : les widgets défilent alors.
+        let exces = tailleBarre.width - 2 * Mesures.debord - (e.frame.width - 24)
+        let base = ledge.interface.largeurWidgets ?? largeurWidgets
+        if actuelle <= 0.5, exces > 0.5, base > exces + 80 { ledge.interface.largeurWidgets = (base - exces).rounded(.down) }
     }
 
     private var cadreBarre: CGRect {
@@ -225,13 +233,16 @@ final class ControleurBarre: ActionsBarre {
         guard visible else { return }
         visible = false; souris = false
         fermerPanneau(); replierZone()
-        let fin: @MainActor () -> Void = { [weak self] in if let self, !self.visible { self.barre.orderOut(nil) } }
-        if reduireAnimations { fin() } else {
-            NSAnimationContext.runAnimationGroup({ c in
+        if reduireAnimations { barre.orderOut(nil) } else {
+            NSAnimationContext.runAnimationGroup { c in
                 c.duration = 0.16
                 barre.animator().alphaValue = 0
                 barre.animator().setFrame(cadreBarre.offsetBy(dx: 0, dy: -20), display: true)
-            }, completionHandler: { MainActor.assumeIsolated(fin) })
+            }
+            // Ne dépend pas de la fin d'animation, que macOS retarde écran verrouillé.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
+                if let self, !self.visible { self.barre.orderOut(nil) }
+            }
         }
         placerDeclencheur(); majEnergie()
     }

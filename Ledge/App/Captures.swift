@@ -111,6 +111,7 @@ enum Captures {
 final class ActionsMuettes: ActionsBarre {
     func tailleChange(_ t: CGSize) {}
     func tailleZone(_ t: CGSize) {}
+    func largeurWidgets(_ l: CGFloat) {}
     func cadreZone(_ r: CGRect) {}
     func cadreWidget(_ id: UUID, _ r: CGRect) {}
     func survolBarre(_ dedans: Bool) {}

@@ -14,6 +14,7 @@ enum ReglagesMac {
         ouvrir("x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?\(page)")
     }
     static func barreDesMenus() { ouvrir("x-apple.systempreferences:com.apple.ControlCenter-Settings.extension") }
+    static func page(_ id: String) { ouvrir("x-apple.systempreferences:\(id)") }
     private static func ouvrir(_ s: String) { if let u = URL(string: s) { NSWorkspace.shared.open(u) } }
 
     static func etat(_ a: Autorisation) -> String {

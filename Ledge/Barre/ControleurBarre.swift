@@ -38,6 +38,9 @@ final class ControleurBarre: ActionsBarre {
     private var moniteurSouris: Any?
     private var veille: UUID?
     private var souris = false
+    private var menuOuvert = false
+    private var dansZone = false
+    private var signature = ""
     private var rappelee = false
     private var ecranEteint = false
     private(set) var visible = false
@@ -71,6 +74,13 @@ final class ControleurBarre: ActionsBarre {
                   NSWorkspace.didTerminateApplicationNotification] {
             ecouter(w, n) { if $0.mode == .eviteFenetres { $0.evaluer() } }
         }
+        // Un menu contextuel sort de la barre : rien ne doit se refermer tant qu'il est ouvert.
+        ecouter(c, NSMenu.didBeginTrackingNotification) { $0.menuOuvert = true }
+        ecouter(c, NSMenu.didEndTrackingNotification) {
+            $0.menuOuvert = false
+            if !$0.dansZone { $0.survolZone(false) }
+            $0.verifierPlusTard()
+        }
         ledge.widgets.attirerAttention = { [weak self] in self?.rappeler(pendant: 6) }
         suivreReglages()
         appliquerMode()
@@ -92,12 +102,21 @@ final class ControleurBarre: ActionsBarre {
             DispatchQueue.main.async {
                 guard let self else { return }
                 if let id = self.ancreDetail, self.ledge.widgets.moteurs[id] == nil { self.fermerPanneau() }
-                self.ledge.interface.echelle = 1
-                self.ledge.interface.largeurWidgets = nil
-                self.appliquerMode()
+                self.reglagesChanges()
                 self.suivreReglages()
             }
         }
+    }
+
+    /// Ne refait le placement que pour ce qui le concerne, pas à chaque option d'un widget.
+    private func reglagesChanges() {
+        let p = ledge.magasin.profil
+        let nouvelle = "\(mode)|\(p.id)|\(p.widgets.map(\.id))|\(p.apps.map(\.id))|\(p.apparence.taille)"
+        guard nouvelle != signature else { return }
+        signature = nouvelle
+        ledge.interface.echelle = 1
+        ledge.interface.largeurWidgets = nil
+        appliquerMode()
     }
 
     // MARK: Placement
@@ -189,10 +208,11 @@ final class ControleurBarre: ActionsBarre {
         }
         evaluer()
         placerDeclencheur()
+        majEnergie()
     }
 
     private var occupee: Bool {
-        ledge.interface.edition || ledge.interface.zoneDeployee || detail.isVisible
+        ledge.interface.edition || ledge.interface.zoneDeployee || detail.isVisible || menuOuvert
     }
 
     /// Décide si la barre doit être affichée.
@@ -285,15 +305,17 @@ final class ControleurBarre: ActionsBarre {
     // MARK: Zone des apps
 
     func survolZone(_ dedans: Bool) {
+        dansZone = dedans
         fermetureZone?.cancel()
         if dedans { deployerZone() } else {
-            let t = DispatchWorkItem { [weak self] in self?.replierZone() }
+            let t = DispatchWorkItem { [weak self] in if let self, !self.menuOuvert { self.replierZone() } }
             fermetureZone = t
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: t)
         }
     }
     func deployerZone() {
-        guard !ledge.interface.zoneDeployee, !ledge.interface.edition, !ledge.appsNonEpinglees.isEmpty else { return }
+        guard !ledge.interface.zoneDeployee, !ledge.interface.edition, !ledge.appsNonEpinglees.isEmpty,
+              !detail.isKeyWindow else { return }
         fermerPanneau()
         ledge.interface.zoneDeployee = true
         ledge.apps.releverFenetres(ledge.appsNonEpinglees)
@@ -324,7 +346,7 @@ final class ControleurBarre: ActionsBarre {
         ancreDetail = id
         ledge.interface.widgetOuvert = id
         moteur.panneauOuvert = true
-        afficherDetail(CadrePanneau(moteur: moteur) { [weak self] cle, v in self?.ledge.magasin.regler(id, cle, v) })
+        afficherDetail(CadrePanneau(moteur: moteur) { [weak self] cle, v in self?.ledge.magasin.regler(id, [cle: v]) })
     }
 
     func catalogue() {

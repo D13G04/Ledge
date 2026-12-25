@@ -72,10 +72,10 @@ import SwiftUI
             c.actif.widgets.insert(c.actif.widgets.remove(at: de), at: vers)
         }
     }
-    func regler(_ id: UUID, _ cle: String, _ valeur: ValeurOption) {
+    func regler(_ id: UUID, _ options: [String: ValeurOption]) {
         modifier { c in
             guard let i = c.actif.widgets.firstIndex(where: { $0.id == id }) else { return }
-            c.actif.widgets[i].options[cle] = valeur
+            c.actif.widgets[i].options.merge(options) { $1 }
         }
     }
 

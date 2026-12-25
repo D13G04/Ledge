@@ -18,10 +18,7 @@ extension DefinitionWidget {
         return Lieu(nom: n, latitude: a, longitude: o, region: options["region"]?.texte)
     }
     func choisir(_ l: Lieu) {
-        enregistrerOption("region", .texte(l.region ?? ""))
-        enregistrerOption("latitude", .nombre(l.latitude))
-        enregistrerOption("longitude", .nombre(l.longitude))
-        enregistrerOption("ville", .texte(l.nom))
+        enregistrerOptions(["ville": .texte(l.nom), "region": .texte(l.region ?? ""), "latitude": .nombre(l.latitude), "longitude": .nombre(l.longitude)])
     }
     /// À redéfinir : lit et range les données.
     func charger(_ l: Lieu) async throws {}

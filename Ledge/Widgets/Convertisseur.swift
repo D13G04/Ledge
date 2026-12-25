@@ -32,7 +32,7 @@ extension DefinitionWidget {
                     unites("Vers", f, liaison("vers", vers))
                 }
                 HStack {
-                    Button("Inverser") { m.enregistrerOption("de", .texte(vers)); m.enregistrerOption("vers", .texte(de)) }
+                    Button("Inverser") { m.enregistrerOptions(["de": .texte(vers), "vers": .texte(de)]) }
                     Button("Copier") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(r ?? "", forType: .string) }.disabled(r == nil)
                 }
             }

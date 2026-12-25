@@ -58,7 +58,8 @@ struct DefinitionWidget: Identifiable {
     @ObservationIgnored private var abonnement: UUID?
     @ObservationIgnored private var observateurs: [(NotificationCenter, any NSObjectProtocol)] = []
     /// Permet à un widget de changer ses propres options.
-    @ObservationIgnored var enregistrerOption: (String, ValeurOption) -> Void = { _, _ in }
+    @ObservationIgnored var enregistrerOptions: ([String: ValeurOption]) -> Void = { _ in }
+    final func enregistrerOption(_ cle: String, _ v: ValeurOption) { enregistrerOptions([cle: v]) }
     @ObservationIgnored var attirerAttention: () -> Void = {}
     @ObservationIgnored var stockage: Stockage?
 
@@ -140,7 +141,7 @@ struct DefinitionWidget: Identifiable {
             } else if let fiche = Catalogue.fiche(w.type) {
                 let m = fiche.creer(w, fiche)
                 m.stockage = magasin.stockage
-                m.enregistrerOption = { [weak self] cle, v in self?.magasin.regler(w.id, cle, v) }
+                m.enregistrerOptions = { [weak self] o in self?.magasin.regler(w.id, o) }
                 m.attirerAttention = { [weak self] in self?.attirerAttention() }
                 moteurs[w.id] = m
                 m.lancer()

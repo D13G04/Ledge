@@ -177,6 +177,24 @@ enum Essais {
             // Édition et profils
             barre.commencerEdition(); await attendre(0.4)
             noter("Mode édition", ledge.interface.edition)
+            let ordre = ledge.magasin.profil.widgets.map(\.type)
+            if let a = barre.cadreConnu(ledge.magasin.profil.widgets[0].id), let z = barre.cadreConnu(ledge.magasin.profil.widgets[1].id) {
+                let h = barre.barre.frame.height
+                @MainActor func souris(_ t: NSEvent.EventType, _ x: CGFloat) {
+                    if let ev = NSEvent.mouseEvent(with: t, location: NSPoint(x: x, y: h - a.midY), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                   windowNumber: barre.barre.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) { barre.barre.sendEvent(ev) }
+                }
+                souris(.leftMouseDown, a.midX)
+                for i in 1...10 { souris(.leftMouseDragged, a.midX + (z.midX + 6 - a.midX) * CGFloat(i) / 10); await attendre(0.03) }
+                souris(.leftMouseUp, z.midX + 6); await attendre(0.4)
+                let nouvel = ledge.magasin.profil.widgets.map(\.type)
+                noter("Glisser un widget change l’ordre", nouvel.prefix(2) == [ordre[1], ordre[0]] && nouvel.count == ordre.count, "\(nouvel)")
+            }
+            if let premier = ledge.magasin.profil.widgets.first, let a = barre.cadreConnu(premier.id) {
+                await clic(barre.barre, NSPoint(x: a.minX + 2, y: barre.barre.frame.height - a.minY - 5))
+                noter("La pastille retire le widget", !ledge.magasin.profil.widgets.contains { $0.id == premier.id }, "\(ledge.magasin.profil.widgets.count) restants")
+                ledge.magasin.modifier { $0.actif.widgets.append(premier) }; await attendre(0.3)
+            }
             ledge.interface.catalogueOuvert = true; barre.catalogue(); await attendre(0.4)
             noter("Catalogue ouvert en édition", barre.detail.isVisible)
             barre.finirEdition(); await attendre(0.3)

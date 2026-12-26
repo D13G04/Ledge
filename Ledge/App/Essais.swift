@@ -75,12 +75,31 @@ enum Essais {
             barre.positionSouris = { NSEvent.mouseLocation }
 
             if let app {
-                if Fenetres.autorise {
+                // Vrai clic sur la croix de l'app factice : on repère sa case dans le panneau déployé.
+                barre.positionSouris = { NSPoint(x: barre.zone.frame.midX, y: barre.zone.frame.midY) }
+                barre.survolZone(true, .panneau); await attendre(0.6)
+                @MainActor func vues(_ v: NSView) -> [ZoneSurvol.Vue] {
+                    if let z = v as? ZoneSurvol.Vue { return [z] }
+                    return v.subviews.flatMap { vues($0) }
+                }
+                let toutes: [(ZoneSurvol.Vue, CGRect)] = vues(barre.zone.contentView!).map { v in (v, v.convert(v.bounds, to: nil)) }
+                let cases = toutes.filter { $0.1.width < 120 }
+                    .sorted { (g: (ZoneSurvol.Vue, CGRect), d: (ZoneSurvol.Vue, CGRect)) -> Bool in
+                        if abs(g.1.midY - d.1.midY) > 5 { return g.1.midY > d.1.midY }
+                        return g.1.midX < d.1.midX
+                    }
+                let rang = ledge.appsNonEpinglees.firstIndex { $0.id == factice } ?? -1
+                noter("Accessibilité", true, Fenetres.autorise ? "accordée" : "non accordée")
+                if Fenetres.autorise, cases.indices.contains(rang), cases.count == ledge.appsNonEpinglees.count {
+                    let (vue, r) = cases[rang]
+                    vue.action(true); await attendre(0.4)
                     let avant = await Fenetres.liste(pid: app.pid)
-                    ledge.apps.fermerFenetre(app); await attendre(1)
+                    await clic(barre.zone, NSPoint(x: r.minX + 8, y: r.maxY - 8)); await attendre(1)
                     let apres = await Fenetres.liste(pid: app.pid)
-                    noter("Fermer une fenêtre de l’app factice", apres.count == avant.count - 1 && ledge.apps.estOuverte(factice), "\(avant.count) → \(apres.count)")
-                } else { noter("Fermer une fenêtre : NON TESTÉ, Accessibilité non accordée", true) }
+                    noter("La croix ferme une fenêtre de l’app factice", apres.count == avant.count - 1 && ledge.apps.estOuverte(factice), "\(avant.count) → \(apres.count)")
+                } else { noter("Croix : NON TESTÉE", true, "cases \(cases.count), rang \(rang)") }
+                barre.positionSouris = { NSEvent.mouseLocation }
+                barre.replierZone()
                 let avant = Set(ledge.apps.liste.map(\.id))
                 ledge.apps.toutQuitter(epinglees: ledge.magasin.profil.apps.map(\.id)); await attendre(2)
                 let apres = Set(ledge.apps.liste.map(\.id))

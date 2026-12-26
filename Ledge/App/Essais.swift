@@ -90,14 +90,22 @@ enum Essais {
                     }
                 let rang = ledge.appsNonEpinglees.firstIndex { $0.id == factice } ?? -1
                 noter("Accessibilité", true, Fenetres.autorise ? "accordée" : "non accordée")
-                if Fenetres.autorise, cases.indices.contains(rang), cases.count == ledge.appsNonEpinglees.count {
+                if Fenetres.autorise {
+                    let avant = await Fenetres.liste(pid: app.pid)
+                    ledge.apps.fermerFenetre(app); await attendre(1)
+                    let apres = await Fenetres.liste(pid: app.pid)
+                    noter("Menu : fermer une fenêtre de l’app factice", apres.count == avant.count - 1 && ledge.apps.estOuverte(factice), "\(avant.count) → \(apres.count)")
+                }
+                if cases.indices.contains(rang), cases.count == ledge.appsNonEpinglees.count {
                     let (vue, r) = cases[rang]
                     vue.action(true); await attendre(0.4)
-                    let avant = await Fenetres.liste(pid: app.pid)
-                    await clic(barre.zone, NSPoint(x: r.minX + 8, y: r.maxY - 8)); await attendre(1)
-                    let apres = await Fenetres.liste(pid: app.pid)
-                    noter("La croix ferme une fenêtre de l’app factice", apres.count == avant.count - 1 && ledge.apps.estOuverte(factice), "\(avant.count) → \(apres.count)")
-                } else { noter("Croix : NON TESTÉE", true, "cases \(cases.count), rang \(rang)") }
+                    let avant = Set(ledge.apps.liste.map(\.id))
+                    await clic(barre.zone, NSPoint(x: r.minX + 8, y: r.maxY - 8)); await attendre(1.5)
+                    let disparues = avant.subtracting(ledge.apps.liste.map(\.id))
+                    noter("La croix quitte l’app factice, malgré plusieurs fenêtres", disparues == [factice], "\(disparues)")
+                } else { noter("La croix quitte l’app factice, malgré plusieurs fenêtres", false, "cases \(cases.count), rang \(rang)") }
+                _ = try? await NSWorkspace.shared.openApplication(at: url, configuration: c)
+                await attendre(1.5)
                 barre.positionSouris = { NSEvent.mouseLocation }
                 barre.replierZone()
                 let avant = Set(ledge.apps.liste.map(\.id))

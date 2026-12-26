@@ -55,14 +55,24 @@ enum Essais {
             await attendre(1.5)
             let app = ledge.appsNonEpinglees.first { $0.id == factice }
             noter("App ouverte détectée", app != nil)
-            barre.survolZone(true); await attendre(0.6)
+            // Position simulée : la vraie souris de l'utilisateur n'est ni lue ni déplacée.
+            var point = NSPoint(x: -500, y: -500)
+            barre.positionSouris = { point }
+            barre.survolZone(true, .barre); await attendre(0.6)
             noter("Zone déployée au survol", barre.zone.isVisible && barre.zone.frame.height > 50, "\(barre.zone.frame)")
             let ecart = barre.zone.frame.minY - (barre.barre.frame.maxY - Mesures.debord)
             noter("Zone contiguë à la barre", abs(ecart) <= 1, "écart \(ecart)")
-            barre.survolZone(false); await attendre(0.15); barre.survolZone(true); await attendre(0.5)
+            barre.survolZone(false, .barre); await attendre(0.15); barre.survolZone(true, .barre); await attendre(0.5)
             noter("Un court passage dehors ne referme pas", barre.zone.isVisible)
-            barre.survolZone(false); await attendre(0.6)
+            // Passage de la barre aux icônes, dans les deux ordres possibles des événements
+            point = NSPoint(x: barre.zone.frame.midX, y: barre.zone.frame.midY)
+            barre.survolZone(true, .panneau); barre.survolZone(false, .barre); await attendre(1.2)
+            noter("Zone ouverte, entrée signalée avant la sortie", barre.zone.isVisible)
+            barre.survolZone(false, .panneau); barre.survolZone(true, .barre); barre.survolZone(false, .barre); await attendre(1.2)
+            noter("Zone ouverte si l’entrée n’est pas signalée", barre.zone.isVisible)
+            barre.survolZone(true, .panneau); point = NSPoint(x: -500, y: -500); barre.survolZone(false, .panneau); await attendre(0.6)
             noter("Zone repliée à la sortie", !barre.zone.isVisible)
+            barre.positionSouris = { NSEvent.mouseLocation }
 
             if let app {
                 if Fenetres.autorise {

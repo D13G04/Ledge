@@ -1,6 +1,9 @@
 import AppKit
 import SwiftUI
 
+/// La zone des apps a deux parties : les petites icônes de la barre et le panneau déployé.
+enum SourceZone { case barre, panneau }
+
 /// Ce que les vues peuvent demander au contrôleur.
 protocol ActionsBarre: AnyObject {
     func tailleChange(_ t: CGSize)
@@ -9,7 +12,7 @@ protocol ActionsBarre: AnyObject {
     func cadreZone(_ r: CGRect)
     func cadreWidget(_ id: UUID, _ r: CGRect)
     func survolBarre(_ dedans: Bool)
-    func survolZone(_ dedans: Bool)
+    func survolZone(_ dedans: Bool, _ source: SourceZone)
     func basculerPanneau(_ id: UUID)
     func catalogue()
     func commencerEdition()
@@ -39,7 +42,9 @@ final class ControleurBarre: ActionsBarre {
     private var veille: UUID?
     private var souris = false
     private var menuOuvert = false
-    private var dansZone = false
+    private var sourcesZone: Set<SourceZone> = []
+    /// Remplacée dans les essais.
+    var positionSouris: () -> NSPoint = { NSEvent.mouseLocation }
     private var signature = ""
     private var rappelee = false
     private var ecranEteint = false
@@ -78,7 +83,7 @@ final class ControleurBarre: ActionsBarre {
         ecouter(c, NSMenu.didBeginTrackingNotification) { $0.menuOuvert = true }
         ecouter(c, NSMenu.didEndTrackingNotification) {
             $0.menuOuvert = false
-            if !$0.dansZone { $0.survolZone(false) }
+            $0.planifierFermeture()
             $0.verifierPlusTard()
         }
         ledge.widgets.attirerAttention = { [weak self] in self?.rappeler(pendant: 6) }
@@ -304,14 +309,36 @@ final class ControleurBarre: ActionsBarre {
 
     // MARK: Zone des apps
 
-    func survolZone(_ dedans: Bool) {
-        dansZone = dedans
-        fermetureZone?.cancel()
-        if dedans { deployerZone() } else {
-            let t = DispatchWorkItem { [weak self] in if let self, !self.menuOuvert { self.replierZone() } }
-            fermetureZone = t
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: t)
+    func survolZone(_ dedans: Bool, _ source: SourceZone) {
+        if dedans {
+            sourcesZone.insert(source)
+            fermetureZone?.cancel()
+            deployerZone()
+        } else {
+            sourcesZone.remove(source)
+            planifierFermeture()
         }
+    }
+
+    /// En passant de la barre au panneau, la sortie de l'une peut arriver après l'entrée dans l'autre.
+    /// La position réelle de la souris décide donc, pas le dernier événement reçu.
+    private func planifierFermeture() {
+        fermetureZone?.cancel()
+        guard ledge.interface.zoneDeployee else { return }
+        let t = DispatchWorkItem { [weak self] in
+            guard let self, !self.menuOuvert else { return }
+            guard self.sourisDansZone else { self.replierZone(); return }
+            // Dedans sans entrée signalée : aucune sortie ne viendra, il faut revérifier.
+            if self.sourcesZone.isEmpty { self.planifierFermeture() }
+        }
+        fermetureZone = t
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: t)
+    }
+
+    private var sourisDansZone: Bool {
+        let p = positionSouris(), d = Mesures.debord, z = zone.frame
+        let panneau = CGRect(x: z.minX + d, y: z.minY, width: z.width - 2 * d, height: z.height - d)
+        return panneau.insetBy(dx: -1, dy: -1).contains(p) || versEcran(ancreZone).insetBy(dx: -1, dy: -1).contains(p)
     }
     func deployerZone() {
         guard !ledge.interface.zoneDeployee, !ledge.interface.edition, !ledge.appsNonEpinglees.isEmpty,
@@ -325,6 +352,8 @@ final class ControleurBarre: ActionsBarre {
     func replierZone() {
         guard ledge.interface.zoneDeployee else { return }
         ledge.interface.zoneDeployee = false
+        fermetureZone?.cancel()
+        sourcesZone = []
         ledge.interface.confirmerToutQuitter = false
         zone.orderOut(nil)
         verifierPlusTard()

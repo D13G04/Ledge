@@ -158,7 +158,7 @@ struct VueBarre: View {
         }
         .frame(height: m.hauteur)
         .contentShape(Rectangle())
-        .survol { actions.survolZone($0) }
+        .survol { actions.survolZone($0, .barre) }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { actions.cadreZone($0) }
     }
 

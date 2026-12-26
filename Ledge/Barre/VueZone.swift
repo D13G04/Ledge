@@ -40,7 +40,7 @@ struct VueZone: View {
             Color.clear.frame(height: Self.pont)
         }
         .contentShape(Rectangle())
-        .survol { actions.survolZone($0) }
+        .survol { actions.survolZone($0, .panneau) }
         .padding([.horizontal, .top], Mesures.debord)
         .fixedSize()
         .onGeometryChange(for: CGSize.self) { $0.size } action: { actions.tailleZone($0) }

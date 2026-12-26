@@ -36,7 +36,6 @@ struct ZoneSurvol: NSViewRepresentable {
 
     final class Vue: NSView {
         var action: (Bool) -> Void = { _ in }
-        private var dedans = false
         override func updateTrackingAreas() {
             super.updateTrackingAreas()
             trackingAreas.forEach(removeTrackingArea)
@@ -46,7 +45,8 @@ struct ZoneSurvol: NSViewRepresentable {
         override func mouseExited(with event: NSEvent) { changer(false) }
         override func viewDidMoveToWindow() { if window == nil { changer(false) } }
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
-        private func changer(_ v: Bool) { if v != dedans { dedans = v; action(v) } }
+        // Chaque événement est transmis : une fenêtre retirée sous la souris n'annonce pas toujours sa sortie.
+        private func changer(_ v: Bool) { action(v) }
     }
 }
 

@@ -115,7 +115,7 @@ final class ActionsMuettes: ActionsBarre {
     func cadreZone(_ r: CGRect) {}
     func cadreWidget(_ id: UUID, _ r: CGRect) {}
     func survolBarre(_ dedans: Bool) {}
-    func survolZone(_ dedans: Bool) {}
+    func survolZone(_ dedans: Bool, _ source: SourceZone) {}
     func basculerPanneau(_ id: UUID) {}
     func catalogue() {}
     func commencerEdition() {}

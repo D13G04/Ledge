@@ -79,7 +79,7 @@ private struct ReglageApps: View {
                 List {
                     ForEach(ledge.magasin.profil.apps) { a in
                         HStack(spacing: 10) {
-                            Image(nsImage: Icones.icone(Icones.chemin(a))).resizable().frame(width: 28, height: 28)
+                            Image(nsImage: Icones.icone(Icones.chemin(a))).resizable().interpolation(.high).frame(width: 28, height: 28)
                             Text(a.nom)
                             Spacer()
                             Button { ledge.magasin.retirerApp(a.id) } label: { Image(systemName: "minus.circle") }

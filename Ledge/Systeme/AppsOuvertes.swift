@@ -95,16 +95,24 @@ struct AppOuverte: Identifiable, Equatable {
 
 /// Icônes gardées en mémoire à la taille utile, pas en pleine résolution.
 enum Icones {
+    /// Change quand le thème change : les vues relisent alors leurs icônes.
+    @Observable final class Version { fileprivate(set) var numero = 0 }
+    private static let version = Version()
     private static var cache: [String: NSImage] = [:]
+    private static var suivis: [NSKeyValueObservation] = []
+    private static var suiviReglage: SuiviReglage?
+
     static func icone(_ chemin: String) -> NSImage {
+        _ = version.numero
         if let i = cache[chemin] { return i }
         let source = NSWorkspace.shared.icon(forFile: chemin)
         let cote = 64.0
         let petite = NSImage(size: NSSize(width: cote, height: cote))
-        for e in [1.0, 2.0] {
-            guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(cote * e), pixelsHigh: Int(cote * e),
-                                             bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-                                             colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { continue }
+        // Une seule version, en haute résolution, même pour les petites icônes : macOS garde pour certaines apps
+        // (Word, par exemple) des petits formats clairs qui ignorent le thème sombre.
+        if let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(cote * 2), pixelsHigh: Int(cote * 2),
+                                      bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                      colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) {
             rep.size = petite.size
             NSGraphicsContext.saveGraphicsState()
             NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
@@ -116,6 +124,32 @@ enum Icones {
         cache[chemin] = petite
         return petite
     }
+
+    /// Suit le thème du Mac et le style d'icônes choisi dans Réglages Système.
+    static func suivreTheme() {
+        suivis = [NSApp.observe(\.effectiveAppearance) { _, _ in DispatchQueue.main.async { renouveler() } }]
+        suiviReglage = SuiviReglage(cle: "AppleIconAppearanceTheme") { renouveler() }
+    }
+    private static func renouveler() {
+        cache = [:]; version.numero += 1
+        // macOS prépare parfois les nouvelles icônes avec un léger retard.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { cache = [:]; version.numero += 1 }
+    }
+
+    /// Observe un réglage global par sa clé, sans relevé périodique.
+    private final class SuiviReglage: NSObject {
+        private let cle: String
+        private let action: @MainActor () -> Void
+        init(cle: String, action: @escaping @MainActor () -> Void) {
+            self.cle = cle; self.action = action
+            super.init()
+            UserDefaults.standard.addObserver(self, forKeyPath: cle, context: nil)
+        }
+        nonisolated override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
+            DispatchQueue.main.async { self.action() }
+        }
+    }
+
     static func chemin(_ app: AppEpinglee) -> String {
         NSWorkspace.shared.urlForApplication(withBundleIdentifier: app.id)?.path ?? app.chemin
     }

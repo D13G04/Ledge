@@ -58,7 +58,7 @@ private struct CaseApp: View {
         let fenetres = ledge.apps.fenetres[app.pid] ?? []
         Button { ledge.apps.activer(app) } label: {
             VStack(spacing: 3) {
-                Image(nsImage: Icones.icone(app.url?.path ?? "")).resizable().frame(width: taille, height: taille)
+                Image(nsImage: Icones.icone(app.url?.path ?? "")).resizable().interpolation(.high).frame(width: taille, height: taille)
                     .overlay(alignment: .bottomTrailing) {
                         if fenetres.count > 1 {
                             Text("\(fenetres.count)").font(.system(size: 10, weight: .semibold)).monospacedDigit()

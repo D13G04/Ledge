@@ -88,7 +88,7 @@ struct VueBarre: View {
         let ouverte = ledge.apps.estOuverte(app.id)
         let chemin = Icones.chemin(app)
         return Button { if !edition { AppsOuvertes.ouvrir(URL(filePath: chemin)) } } label: {
-            Image(nsImage: Icones.icone(chemin)).resizable().frame(width: m.taille, height: m.taille)
+            Image(nsImage: Icones.icone(chemin)).resizable().interpolation(.high).frame(width: m.taille, height: m.taille)
         }
         .buttonStyle(StyleIcone())
         .overlay(alignment: .bottom) {
@@ -147,7 +147,7 @@ struct VueBarre: View {
         HStack(spacing: m.espace * 0.6) {
             ForEach(ledge.appsNonEpinglees.prefix(8)) { app in
                 Button { ledge.apps.activer(app) } label: {
-                    Image(nsImage: Icones.icone(app.url?.path ?? "")).resizable().frame(width: m.petite, height: m.petite)
+                    Image(nsImage: Icones.icone(app.url?.path ?? "")).resizable().interpolation(.high).frame(width: m.petite, height: m.petite)
                 }
                 .buttonStyle(StyleIcone())
                 .accessibilityLabel(app.nom)

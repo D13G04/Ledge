@@ -33,7 +33,7 @@ extension DefinitionWidget {
                     VStack(spacing: 4) {
                         ForEach(fichiers, id: \.self) { f in
                             HStack {
-                                Image(nsImage: Icones.icone(f.path)).resizable().frame(width: 22, height: 22)
+                                Image(nsImage: Icones.icone(f.path)).resizable().interpolation(.high).frame(width: 22, height: 22)
                                 Text(f.lastPathComponent).lineLimit(1).truncationMode(.middle)
                                 Spacer(minLength: 0)
                                 Button { self.garder(self.fichiers.filter { $0 != f }) } label: { Image(systemName: "xmark").font(.caption) }

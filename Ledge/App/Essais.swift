@@ -48,6 +48,26 @@ enum Essais {
                 noter("Second clic ferme le panneau", !barre.detail.isVisible)
             } else { noter("Clic sur un widget ouvre son panneau", false, "cadre inconnu") }
 
+            // Une icône doit avoir le même aspect en petit (barre) et en grand (panneau)
+            @MainActor func clarte(_ i: NSImage, _ px: Int) -> Double {
+                guard let r = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: px, pixelsHigh: px, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+                                               isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return -1 }
+                NSGraphicsContext.saveGraphicsState()
+                NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: r)
+                i.draw(in: NSRect(x: 0, y: 0, width: px, height: px))
+                NSGraphicsContext.restoreGraphicsState()
+                var somme = 0.0
+                for x in 0..<px { for y in 0..<px { somme += Double(r.colorAt(x: x, y: y)?.brightnessComponent ?? 0) } }
+                return somme / Double(px * px)
+            }
+            var ecarts: [String] = []
+            let chemins = ledge.apps.liste.compactMap { $0.url?.path } + ["/Applications/Microsoft Word.app"].filter { FileManager.default.fileExists(atPath: $0) }
+            for ch in chemins {
+                let i = Icones.icone(ch)
+                if abs(clarte(i, 24) - clarte(i, 128)) > 0.06 { ecarts.append(ch) }
+            }
+            noter("Icônes identiques en petit et en grand", ecarts.isEmpty, "\(chemins.count) apps, écarts : \(ecarts)")
+
             // App factice dans la zone
             let url = Bundle.main.bundleURL.deletingLastPathComponent().appending(path: "AppFactice.app")
             let c = NSWorkspace.OpenConfiguration(); c.activates = false

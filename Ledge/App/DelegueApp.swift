@@ -16,6 +16,7 @@ final class DelegueApp: NSObject, NSApplicationDelegate {
             NSApp.terminate(nil); return
         }
         installerSignaux()
+        Icones.suivreTheme()
         ledge = Ledge(dossier: Arguments.donnees ?? Ledge.dossierStandard)
         ledge.dock.auLancement()
         let b = ControleurBarre(ledge: ledge)

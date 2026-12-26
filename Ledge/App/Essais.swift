@@ -223,6 +223,27 @@ enum Essais {
             barre.survolDeclencheur(false); await attendre(1)
             let surBarre = barre.barre.frame.contains(NSEvent.mouseLocation)
             noter("La barre se recache quand la souris sort", !barre.barre.isVisible || surBarre, surBarre ? "souris posée sur la barre" : "")
+            // La barre reste affichée pendant que les réglages sont ouverts
+            @MainActor func surLaBarre() -> Bool { b.contains(NSEvent.mouseLocation) }
+            ledge.ouvrirReglages(.apparence); await attendre(1.2)
+            let fenetre = NSApp.windows.first { $0.title == "Réglages de Ledge" || $0.contentViewController is NSHostingController<VueReglages> }
+            noter("Réglages ouverts : la barre cachée apparaît et reste", fenetre?.isVisible == true && barre.barre.isVisible)
+            let taille = ledge.magasin.profil.apparence.taille, avantTaille = barre.barre.frame.height
+            ledge.magasin.modifier { $0.actif.apparence.taille = taille + 12 }; await attendre(0.6)
+            noter("Réglages ouverts : un changement de taille se voit", barre.barre.isVisible && barre.barre.frame.height > avantTaille, "\(avantTaille) → \(barre.barre.frame.height)")
+            ledge.magasin.modifier { $0.actif.apparence.taille = taille }; await attendre(0.6)
+            barre.survolDeclencheur(true); barre.survolDeclencheur(false); await attendre(1)
+            noter("Réglages ouverts : la sortie de la souris ne cache pas la barre", barre.barre.isVisible)
+            ledge.magasin.modifier { $0.visibilite = .eviteFenetres }; await attendre(1)
+            noter("Réglages ouverts : visible aussi en mode éviter les fenêtres", barre.barre.isVisible)
+            ledge.magasin.modifier { $0.visibilite = .toujoursCachee }; await attendre(0.8)
+            noter("Réglages ouverts : visible en repassant à toujours cachée", barre.barre.isVisible)
+            fenetre?.miniaturize(nil); await attendre(1.8)
+            noter("Réglages réduits : la barre se recache", !barre.barre.isVisible || surLaBarre(), surLaBarre() ? "souris posée sur la barre" : "")
+            fenetre?.deminiaturize(nil); await attendre(1.5)
+            noter("Réglages rétablis : la barre revient", barre.barre.isVisible)
+            fenetre?.close(); await attendre(1.2)
+            noter("Réglages fermés : la barre se recache", !barre.barre.isVisible || surLaBarre(), surLaBarre() ? "souris posée sur la barre" : "")
             ledge.magasin.modifier { $0.visibilite = .eviteFenetres }; await attendre(1)
             let touchee = Fenetres.cadresVisibles(sauf: getpid()).contains {
                 Calculs.versAppKit($0, hauteurEcranPrincipal: e.height).intersects(b.insetBy(dx: Mesures.debord, dy: Mesures.debord - 2))

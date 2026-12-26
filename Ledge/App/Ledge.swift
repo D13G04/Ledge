@@ -28,6 +28,14 @@ import SwiftUI
         if reglages == nil { reglages = FenetreReglages(ledge: self) }
         if let section { interface.section = section }
         reglages?.montrer()
+        signalerReglages(ouverts: true)
+    }
+
+    /// La barre reste affichée tant que la fenêtre de réglages est à l'écran.
+    @ObservationIgnored var surReglages: () -> Void = {}
+    func signalerReglages(ouverts: Bool) {
+        interface.reglagesOuverts = ouverts
+        surReglages()
     }
 
     /// Choix d'une app dans un sélecteur de fichier.
@@ -55,6 +63,7 @@ import SwiftUI
     var zoneDeployee = false
     var catalogueOuvert = false
     var confirmerToutQuitter = false
+    var reglagesOuverts = false
     var section: SectionReglages = .apps
     /// Réduction appliquée quand la barre est plus large que l'écran.
     var echelle: CGFloat = 1

@@ -29,8 +29,19 @@ final class FenetreReglages {
         fenetre.contentViewController = NSHostingController(rootView: VueReglages(ledge: ledge))
         fenetre.setContentSize(NSSize(width: 780, height: 540))
         fenetre.center()
+        let c = NotificationCenter.default
+        for (n, ouverte) in [(NSWindow.willCloseNotification, false), (NSWindow.didMiniaturizeNotification, false),
+                             (NSWindow.didDeminiaturizeNotification, true)] {
+            c.addObserver(forName: n, object: fenetre, queue: .main) { [weak ledge] _ in
+                MainActor.assumeIsolated { ledge?.signalerReglages(ouverts: ouverte) }
+            }
+        }
     }
-    func montrer() { NSApp.activate(); fenetre.makeKeyAndOrderFront(nil) }
+    func montrer() {
+        // Les essais ne prennent pas le clavier à l'utilisateur.
+        if Arguments.essais == nil { NSApp.activate() }
+        fenetre.makeKeyAndOrderFront(nil)
+    }
 }
 
 struct VueReglages: View {
@@ -134,6 +145,8 @@ private struct ReglageVisibilite: View {
                 }
             }
             .pickerStyle(.radioGroup)
+            Text("La barre reste affichée tant que cette fenêtre est ouverte, pour que tu voies tes changements.")
+                .font(.callout).foregroundStyle(.secondary)
         }
         .formStyle(.grouped)
     }

@@ -87,6 +87,10 @@ final class ControleurBarre: ActionsBarre {
             $0.verifierPlusTard()
         }
         ledge.widgets.attirerAttention = { [weak self] in self?.rappeler(pendant: 6) }
+        ledge.surReglages = { [weak self] in
+            guard let self else { return }
+            if self.ledge.interface.reglagesOuverts { self.evaluer() } else { self.verifierPlusTard() }
+        }
         suivreReglages()
         appliquerMode()
     }
@@ -218,6 +222,7 @@ final class ControleurBarre: ActionsBarre {
 
     private var occupee: Bool {
         ledge.interface.edition || ledge.interface.zoneDeployee || detail.isVisible || menuOuvert
+            || ledge.interface.reglagesOuverts
     }
 
     /// Décide si la barre doit être affichée.

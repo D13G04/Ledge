@@ -96,6 +96,7 @@ extension DefinitionWidget {
     }
     private var texte: String { !actif ? "Inactif" : fin.map { "Jusqu’à \(Formats.heure($0))" } ?? "Actif" }
     override var description: String { "Anti-veille : \(texte.lowercased())" }
+    override var gabarit: Gabarit? { Gabarit(valeurs: ["Jusqu’à 88:88"], legendes: ["Anti-veille"]) }
     override func compact() -> AnyView { AnyView(Compact(symbole: fiche.symbole, valeur: texte, legende: "Anti-veille", teinte: actif ? .orange : nil)) }
     override func panneau() -> AnyView {
         AnyView(VStack(alignment: .leading, spacing: 10) {

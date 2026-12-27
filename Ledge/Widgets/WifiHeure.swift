@@ -26,6 +26,7 @@ extension DefinitionWidget {
     }
     private var qualite: String { switch signal { case (-55)...: "Très bon"; case (-67)...: "Bon"; case (-75)...: "Moyen"; default: "Faible" } }
     override var description: String { "Wi-Fi : signal \(qualite.lowercased())" }
+    override var gabarit: Gabarit? { Gabarit(valeurs: ["Très bon", "Faible"], legendes: ["Wi-Fi"]) }
     override func compact() -> AnyView { AnyView(Compact(symbole: fiche.symbole, valeur: qualite, legende: "Wi-Fi")) }
     override func panneau() -> AnyView {
         AnyView(VStack(alignment: .leading, spacing: 8) {

@@ -23,6 +23,7 @@ extension DefinitionWidget {
         }
     }
     override var description: String { "État thermique : \(texte.0)" }
+    override var gabarit: Gabarit? { Gabarit(valeurs: ["Normal", "Tiède", "Chaud", "Critique", "Inconnu"], legendes: ["Thermique"]) }
     override func compact() -> AnyView { AnyView(Compact(symbole: fiche.symbole, valeur: texte.0, legende: "Thermique", teinte: texte.2)) }
     override func panneau() -> AnyView {
         AnyView(VStack(alignment: .leading, spacing: 8) {

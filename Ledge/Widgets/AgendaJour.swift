@@ -20,6 +20,7 @@ extension DefinitionWidget {
         etat = l.isEmpty ? .vide("Libre") : .pret
     }
     override var description: String { suite.isEmpty ? "Rien de plus aujourd’hui" : "\(suite.count) événements restants aujourd’hui" }
+    override var gabarit: Gabarit? { Gabarit(valeurs: ["88 restants"], legendes: ["Aujourd’hui"]) }
     override func compact() -> AnyView {
         AnyView(Compact(symbole: fiche.symbole, valeur: suite.count == 1 ? "1 restant" : "\(suite.count) restants", legende: "Aujourd’hui"))
     }

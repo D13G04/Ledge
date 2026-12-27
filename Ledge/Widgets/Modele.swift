@@ -76,6 +76,8 @@ struct DefinitionWidget: Identifiable {
     func activer() {}
     func compact() -> AnyView { AnyView(EmptyView()) }
     func panneau() -> AnyView { AnyView(EmptyView()) }
+    /// À fournir dès que la valeur change toute seule.
+    var gabarit: Gabarit? { nil }
     /// Texte lu par VoiceOver et montré dans l'infobulle.
     var description: String { fiche.nom }
     var periode: Double? { fiche.periode.map { panneauOuvert ? $0.panneau : $0.barre } }

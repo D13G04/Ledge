@@ -15,6 +15,7 @@ extension DefinitionWidget {
         date = Date(timeIntervalSince1970: Double(t.tv_sec)); ecoule = Date.now.timeIntervalSince(date); etat = .pret
     }
     override var description: String { "Mac démarré depuis \(Formats.duree(ecoule))" }
+    override var gabarit: Gabarit? { Gabarit(valeurs: ["88 j 23 h"], legendes: ["Allumé depuis"]) }
     override func compact() -> AnyView { AnyView(Compact(symbole: fiche.symbole, valeur: Formats.duree(ecoule), legende: "Allumé depuis")) }
     override func panneau() -> AnyView {
         AnyView(VStack(alignment: .leading, spacing: 8) {

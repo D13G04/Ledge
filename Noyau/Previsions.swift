@@ -50,6 +50,7 @@ nonisolated enum CodeMeteo {
         default: "Inconnu"
         }
     }
+    static let tousSymboles = Array(Set((0...99).flatMap { [symbole($0), symbole($0, jour: false)] })).sorted()
     static func symbole(_ c: Int, jour: Bool = true) -> String {
         switch c {
         case 0: jour ? "sun.max" : "moon.stars"

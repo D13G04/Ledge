@@ -32,6 +32,7 @@ nonisolated struct ReleveAir: Decodable, Equatable, Sendable {
     }
     private var indice: Double { r?.current.european_aqi ?? 0 }
     override var description: String { "Air à \(lieu.nom) : \(Self.palier(indice).0.lowercased())" }
+    override var gabarit: Gabarit? { Gabarit(valeurs: ["Très mauvais"], legendes: ["Air, \(lieu.nom)"]) }
     override func compact() -> AnyView {
         AnyView(Compact(symbole: fiche.symbole, valeur: Self.palier(indice).0, legende: "Air, \(lieu.nom)", teinte: indice >= 60 ? Self.palier(indice).1 : nil))
     }

@@ -83,6 +83,7 @@ extension DefinitionWidget {
         Task { refus = await Commande.lire("/usr/bin/osascript", ["-e", "tell application \"\(app)\" to \(c)"]) == nil }
     }
     override var description: String { piste.map { "\($0.titre), \($0.artiste)" } ?? "Aucune musique en cours" }
+    override var gabarit: Gabarit? { Gabarit(valeurs: [Gabarit.titre], legendes: [Gabarit.titre], pochette: bascule("pochette")) }
     override func compact() -> AnyView {
         guard let p = piste else { return AnyView(EmptyView()) }
         guard bascule("pochette") else {

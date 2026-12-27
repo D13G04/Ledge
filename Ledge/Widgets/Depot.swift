@@ -19,6 +19,7 @@ extension DefinitionWidget {
         return !nouveaux.isEmpty
     }
     override var description: String { "Dépôt : \(fichiers.count) fichiers" }
+    override var gabarit: Gabarit? { Gabarit(valeurs: ["88 fichiers"], legendes: ["Dépôt"]) }
     override func compact() -> AnyView {
         AnyView(Compact(symbole: fiche.symbole, valeur: fichiers.isEmpty ? "Vide" : fichiers.count == 1 ? "1 fichier" : "\(fichiers.count) fichiers", legende: "Dépôt")
             .dropDestination(for: URL.self) { l, _ in self.deposer(l) })

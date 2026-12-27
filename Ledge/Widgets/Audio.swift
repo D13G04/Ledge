@@ -84,6 +84,7 @@ nonisolated enum Audio {
         volume = Double(v); muet = Audio.lire(appareil, Audio.muet, UInt32(0)) == 1; etat = .pret
     }
     override var description: String { muet ? "Son coupé" : "Volume : \(Formats.pourcent(volume))" }
+    override var gabarit: Gabarit? { Gabarit(valeurs: ["100 %", "Coupé"], legendes: ["Son"], symboles: ["speaker.slash", "speaker.wave.1", fiche.symbole]) }
     override func compact() -> AnyView {
         AnyView(Compact(symbole: muet || volume == 0 ? "speaker.slash" : volume < 0.5 ? "speaker.wave.1" : fiche.symbole, valeur: muet ? "Coupé" : Formats.pourcent(volume), legende: "Son"))
     }

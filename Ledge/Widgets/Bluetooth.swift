@@ -60,6 +60,7 @@ nonisolated struct Accessoire: Identifiable, Equatable, Sendable {
     private var avecBatterie: [Accessoire] { appareils.filter { !$0.niveaux.isEmpty } }
     override func ranger() { etat = avecBatterie.isEmpty ? .vide("Aucun") : .pret }
     override var description: String { avecBatterie.map { "\($0.nom) : \(Formats.pourcent($0.plusBas ?? 0))" }.joined(separator: ", ").siVide("Aucun accessoire connecté") }
+    override var gabarit: Gabarit? { Gabarit(valeurs: ["100 %"], legendes: [Gabarit.titre]) }
     override func compact() -> AnyView {
         guard let a = avecBatterie.min(by: { $0.plusBas! < $1.plusBas! }) else { return AnyView(EmptyView()) }
         return AnyView(Compact(symbole: a.symbole, valeur: Formats.pourcent(a.plusBas!), legende: a.nom, teinte: a.plusBas! < 0.15 ? .red : nil))
@@ -77,6 +78,7 @@ nonisolated struct Accessoire: Identifiable, Equatable, Sendable {
 
 @Observable final class MoteurBluetooth: MoteurListeBluetooth {
     override var description: String { actif ? "Bluetooth activé, \(appareils.count) appareils connectés" : "Bluetooth désactivé" }
+    override var gabarit: Gabarit? { Gabarit(valeurs: ["Désactivé", "8 appareils"], legendes: ["Bluetooth"]) }
     override func compact() -> AnyView {
         AnyView(Compact(symbole: fiche.symbole, valeur: !actif ? "Désactivé" : appareils.isEmpty ? "Activé" : appareils.count == 1 ? "1 appareil" : "\(appareils.count) appareils", legende: "Bluetooth"))
     }

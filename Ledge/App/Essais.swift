@@ -227,6 +227,34 @@ enum Essais {
             let n2 = MoteurNotes(InstanceWidget(type: "notes"), .notes); n2.stockage = ledge.magasin.stockage; n2.lancer()
             noter("Notes retrouvées après redémarrage", n2.texte == "Pain\nLait"); n2.stopper()
 
+            // Largeur fixe : la barre ne doit pas bouger quand une valeur change
+            @MainActor func largeur(_ v: some View) -> CGFloat { NSHostingView(rootView: v).fittingSize.width }
+            var mouvants: [String] = [], etroits: [String] = []
+            for m in ledge.widgets.moteurs.values.map(\.fiche.id).sorted() + ["reseau", "disque", "gpu", "minuteur", "pomodoro", "demarrage", "meteo"] {
+                guard let fi = Catalogue.fiche(m) else { continue }
+                let mo = fi.creer(InstanceWidget(type: m), fi)
+                guard let g = mo.gabarit else { mouvants.append("\(m) sans gabarit"); continue }
+                let l = Set(["0", "7 %", "100 %", "Une valeur bien trop longue"].map { largeur(Compact(symbole: fi.symbole, valeur: $0, legende: "x").environment(\.gabarit, g)) })
+                if l.count != 1 { mouvants.append("\(m) \(l)") }
+            }
+            noter("Largeur d’un widget indépendante de sa valeur", mouvants.isEmpty, "\(mouvants)")
+            for (texte, modele) in [0.0, 0.07, 0.99, 1].map({ (Formats.pourcent($0), "100 %") })
+                + [0, 5e3, 999e3, 1e6, 9.9e6, 88e6, 999e6].map({ ("↓ " + Formats.debit($0), "↓ 888 Mo/s") })
+                + [60, 7200, 86400 * 88.99].map({ (Formats.duree($0), "88 j 23 h") }) {
+                if largeur(Compact(valeur: texte)) > largeur(Compact(valeur: modele)) + 0.5 { etroits.append(texte) }
+            }
+            noter("Place réservée suffisante pour les valeurs extrêmes", etroits.isEmpty, "\(etroits)")
+            let reseau = InstanceWidget(type: "reseau")
+            ledge.magasin.modifier { $0.actif.widgets.append(reseau) }; await attendre(1.5)
+            var largeurs: Set<CGFloat> = [], releves: Set<String> = []
+            for _ in 0..<24 {
+                largeurs.insert(barre.barre.frame.width)
+                releves.insert(ledge.magasin.profil.widgets.compactMap { ledge.widgets.moteurs[$0.id]?.description }.joined(separator: " "))
+                await attendre(0.5)
+            }
+            noter("Largeur de la barre stable pendant 12 s de relevés", largeurs.count == 1 && releves.count > 1, "largeurs \(largeurs), \(releves.count) relevés différents")
+            ledge.magasin.modifier { $0.actif.widgets.removeAll { $0.id == reseau.id } }; await attendre(0.4)
+
             // Modes de visibilité
             ledge.magasin.modifier { $0.visibilite = .toujoursCachee }; await attendre(1)
             noter("Mode toujours cachée : barre cachée", !barre.barre.isVisible && barre.declencheur.isVisible, "souris \(NSEvent.mouseLocation), barre \(barre.barre.frame)")

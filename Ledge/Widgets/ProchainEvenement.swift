@@ -23,6 +23,7 @@ extension DefinitionWidget {
         etat = l.isEmpty ? .vide("Rien") : .pret
     }
     override var description: String { suite.first.map { "\($0.titre), \($0.quand())" } ?? fiche.nom }
+    override var gabarit: Gabarit? { Gabarit(valeurs: [Gabarit.titre], legendes: ["Prochain événement"]) }
     override func compact() -> AnyView {
         guard let e = suite.first else { return AnyView(EmptyView()) }
         return AnyView(Compact(symbole: fiche.symbole, valeur: e.titre, legende: e.quand()))

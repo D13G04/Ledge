@@ -73,8 +73,9 @@ actor SondeProcessus {
         }
     }
     override var description: String { parProcesseur.first.map { "La plus gourmande : \($0.nom), \(Formats.pourcent($0.processeur))" } ?? fiche.nom }
+    override var gabarit: Gabarit? { Gabarit(valeurs: [Gabarit.titre]) }
     override func compact() -> AnyView {
-        AnyView(Compact(symbole: fiche.symbole, valeur: parProcesseur.first?.nom ?? "—", legende: parProcesseur.first.map { Formats.pourcent($0.processeur) }, largeurMini: 70))
+        AnyView(Compact(symbole: fiche.symbole, valeur: parProcesseur.first?.nom ?? "—", legende: parProcesseur.first.map { Formats.pourcent($0.processeur) }))
     }
     override func panneau() -> AnyView {
         AnyView(VStack(alignment: .leading, spacing: 8) {

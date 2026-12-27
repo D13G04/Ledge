@@ -18,6 +18,7 @@ struct Tache: Codable, Identifiable, Equatable { var id = UUID(); var texte: Str
     }
     private var restantes: Int { liste.filter { !$0.faite }.count }
     override var description: String { "\(restantes) tâches à faire" }
+    override var gabarit: Gabarit? { Gabarit(valeurs: ["88 à faire", "Tout est fait"], legendes: ["Tâches"]) }
     override func compact() -> AnyView {
         AnyView(Compact(symbole: fiche.symbole, valeur: liste.isEmpty ? "Aucune" : restantes == 0 ? "Tout est fait" : "\(restantes) à faire", legende: "Tâches"))
     }

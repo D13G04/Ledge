@@ -84,8 +84,9 @@ nonisolated struct ReleveReseau: Equatable, Sendable {
     }
     override func panneauChange() { if panneauOuvert { liaison = ReleveReseau.principale() } }
     override var description: String { "Réseau : reçu \(Formats.debit(recu)), envoyé \(Formats.debit(envoye))" }
+    override var gabarit: Gabarit? { Gabarit(valeurs: ["↓ 888 Mo/s"], legendes: ["↑ 888 Mo/s"]) }
     override func compact() -> AnyView {
-        AnyView(Compact(symbole: fiche.symbole, valeur: "↓ \(Formats.debit(recu))", legende: "↑ \(Formats.debit(envoye))", largeurMini: 74))
+        AnyView(Compact(symbole: fiche.symbole, valeur: "↓ \(Formats.debit(recu))", legende: "↑ \(Formats.debit(envoye))"))
     }
     override func panneau() -> AnyView { AnyView(Panneau(m: self)) }
 

@@ -96,6 +96,7 @@ nonisolated struct ReleveBatterie: Equatable, Sendable {
         return releve.restant.map { "Encore \(Formats.duree(Double($0) * 60))" } ?? "Temps restant en calcul"
     }
     override var description: String { "Batterie : \(Formats.pourcent(releve.niveau)). \(statut)" }
+    override var gabarit: Gabarit? { Gabarit(valeurs: ["100 %"], legendes: ["Batterie"], symboles: ["battery.100percent", "battery.100percent.bolt"]) }
     override func compact() -> AnyView {
         AnyView(Compact(symbole: symbole, valeur: Formats.pourcent(releve.niveau), legende: "Batterie",
                         teinte: releve.niveau < 0.15 && !releve.surSecteur ? .red : nil))

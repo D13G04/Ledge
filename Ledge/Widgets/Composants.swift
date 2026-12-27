@@ -4,6 +4,19 @@ extension EnvironmentValues {
     /// Hauteur d'une icône de la barre : toutes les tailles en découlent.
     @Entry var tailleBarre: CGFloat = 40
     @Entry var enCapture = false
+    @Entry var gabarit: Gabarit?
+}
+
+/// Textes les plus larges qu'un widget peut montrer. Ils réservent sa place une fois pour toutes :
+/// la barre ne change pas de largeur quand une valeur change.
+struct Gabarit {
+    var valeurs: [String]
+    var legendes: [String] = []
+    /// Symboles possibles, quand le widget en change.
+    var symboles: [String] = []
+    var pochette = false
+    /// Largeur donnée aux titres, dont la longueur est imprévisible.
+    static let titre = "Réunion de projet"
 }
 
 /// Présentation commune d'un widget dans la barre : symbole, valeur, légende.
@@ -15,27 +28,39 @@ struct Compact: View {
     var valeur: String
     var legende: String?
     var teinte: Color?
-    var largeurMini: CGFloat = 0
+    @Environment(\.gabarit) private var gabarit
 
     var body: some View {
         HStack(spacing: t * 0.16) {
             if let pochette { VuePochette(image: pochette.image, cote: t * 0.74, enPause: pochette.enPause) } else if let symbole {
-                Image(systemName: symbole)
-                    .font(.system(size: t * 0.4, weight: .regular))
-                    .foregroundStyle(teinte.map(AnyShapeStyle.init) ?? AnyShapeStyle(.secondary))
-                    .frame(minWidth: t * 0.5)
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                Text(court(valeur)).font(.system(size: t * 0.34, weight: .semibold)).monospacedDigit()
-                if let legende {
-                    Text(court(legende)).font(.system(size: max(9, t * 0.25))).foregroundStyle(.secondary)
+                ZStack {
+                    ForEach(gabarit?.symboles ?? [], id: \.self) { image($0).hidden() }
+                    image(symbole).foregroundStyle(teinte.map(AnyShapeStyle.init) ?? AnyShapeStyle(.secondary))
                 }
+                .frame(minWidth: t * (gabarit?.pochette == true ? 0.74 : 0.5))
             }
-            .lineLimit(1)
-            .frame(minWidth: largeurMini * t / 40, alignment: .leading)
+            if let gabarit {
+                VStack(alignment: .leading, spacing: 0) {
+                    ZStack { ForEach(gabarit.valeurs, id: \.self) { ligneValeur($0) } }
+                    ZStack { ForEach(gabarit.legendes + ["X"], id: \.self) { ligneLegende($0) } }
+                }
+                .hidden()
+                .overlay(alignment: .leading) { textes }
+            } else { textes }
         }
+        .lineLimit(1)
         .fixedSize()
     }
+
+    private var textes: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ligneValeur(court(valeur))
+            if let legende { ligneLegende(court(legende)).foregroundStyle(.secondary) }
+        }
+    }
+    private func image(_ s: String) -> some View { Image(systemName: s).font(.system(size: t * 0.4, weight: .regular)) }
+    private func ligneValeur(_ s: String) -> some View { Text(s).font(.system(size: t * 0.34, weight: .semibold)).monospacedDigit() }
+    private func ligneLegende(_ s: String) -> some View { Text(s).font(.system(size: max(9, t * 0.25))).monospacedDigit() }
     /// Un titre long ne doit pas élargir toute la barre.
     private func court(_ s: String) -> String { s.count > 22 ? s.prefix(21).trimmingCharacters(in: .whitespaces) + "…" : s }
 }
@@ -61,7 +86,9 @@ struct CaseWidget: ViewModifier {
 /// Vue de la barre selon l'état du widget.
 struct CadreCompact: View {
     let moteur: Moteur
-    var body: some View {
+    var body: some View { contenu.environment(\.gabarit, moteur.gabarit) }
+
+    @ViewBuilder private var contenu: some View {
         let f = moteur.fiche
         switch moteur.etat {
         case .pret: moteur.compact()

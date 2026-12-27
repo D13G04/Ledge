@@ -50,6 +50,7 @@ extension DefinitionWidget {
     func vider() { copies = []; etat = .vide("Vide") }
 
     override var description: String { "Presse-papiers : \(copies.count) copies" }
+    override var gabarit: Gabarit? { Gabarit(valeurs: ["88 copies"], legendes: ["Presse-papiers"]) }
     override func compact() -> AnyView {
         AnyView(Compact(symbole: fiche.symbole, valeur: copies.count == 1 ? "1 copie" : "\(copies.count) copies", legende: "Presse-papiers"))
     }

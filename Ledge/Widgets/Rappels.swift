@@ -43,6 +43,7 @@ nonisolated struct Rappel: Identifiable, Equatable, Sendable { let id: String, t
         catch { etat = .erreur("Le rappel n’a pas pu être coché.") }
     }
     override var description: String { "\(liste.count) rappels à faire" }
+    override var gabarit: Gabarit? { Gabarit(valeurs: ["88 à faire"], legendes: ["Rappels"]) }
     override func compact() -> AnyView { AnyView(Compact(symbole: fiche.symbole, valeur: "\(liste.count) à faire", legende: "Rappels")) }
     override func panneau() -> AnyView {
         AnyView(VStack(alignment: .leading, spacing: 8) {

@@ -228,7 +228,7 @@ enum Essais {
 
             // Modes de visibilité
             ledge.magasin.modifier { $0.visibilite = .toujoursCachee }; await attendre(1)
-            noter("Mode toujours cachée : barre cachée", !barre.barre.isVisible && barre.declencheur.isVisible)
+            noter("Mode toujours cachée : barre cachée", !barre.barre.isVisible && barre.declencheur.isVisible, "souris \(NSEvent.mouseLocation), barre \(barre.barre.frame)")
             noter("Relevés suspendus quand la barre est cachée", Horloge.partagee.suspendue)
             barre.survolDeclencheur(true); await attendre(0.5)
             noter("La souris en bas rappelle la barre", barre.barre.isVisible)

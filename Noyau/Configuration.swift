@@ -69,13 +69,29 @@ struct InstanceWidget: Codable, Equatable, Identifiable {
     }
 }
 
+/// Matière de la barre et de ses panneaux.
+enum StyleVerre: String, Codable, CaseIterable, Identifiable {
+    case liquide, clair, teinte
+    var id: String { rawValue }
+    var titre: String {
+        switch self {
+        case .liquide: "Liquid Glass"
+        case .clair: "Liquid Glass clair"
+        case .teinte: "Verre teinté"
+        }
+    }
+}
+
 struct Apparence: Codable, Equatable {
+    var verre: StyleVerre = .liquide
     static let taillesPermises: ClosedRange<Double> = 28...64
     var taille: Double = 40
+    /// Ne sert qu'au verre teinté.
     var transparence: Double = 0.7
     var arrondi: Double = 0.6
 
-    init(taille: Double = 40, transparence: Double = 0.7, arrondi: Double = 0.6) {
+    init(taille: Double = 40, transparence: Double = 0.7, arrondi: Double = 0.6, verre: StyleVerre = .liquide) {
+        self.verre = verre
         self.taille = taille.borne(Self.taillesPermises)
         self.transparence = transparence.borne(0...1)
         self.arrondi = arrondi.borne(0...1)
@@ -84,7 +100,8 @@ struct Apparence: Codable, Equatable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.init(taille: (try? c.decode(Double.self, forKey: .taille)) ?? 40,
                   transparence: (try? c.decode(Double.self, forKey: .transparence)) ?? 0.7,
-                  arrondi: (try? c.decode(Double.self, forKey: .arrondi)) ?? 0.6)
+                  arrondi: (try? c.decode(Double.self, forKey: .arrondi)) ?? 0.6,
+                  verre: (try? c.decode(StyleVerre.self, forKey: .verre)) ?? .liquide)
     }
 }
 

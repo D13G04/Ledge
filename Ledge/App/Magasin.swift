@@ -80,7 +80,7 @@ import SwiftUI
     }
 
     /// Liaison directe vers un réglage de l'apparence du profil actif.
-    func apparence(_ chemin: WritableKeyPath<Apparence, Double>) -> Binding<Double> {
+    func apparence<V>(_ chemin: WritableKeyPath<Apparence, V>) -> Binding<V> {
         Binding(get: { self.profil.apparence[keyPath: chemin] },
                 set: { v in self.modifier { $0.actif.apparence[keyPath: chemin] = v } })
     }

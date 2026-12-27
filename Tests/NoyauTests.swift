@@ -34,12 +34,13 @@ private func dossierTemporaire() -> URL {
     @Test func elementAbimeIgnore() throws {
         let j = """
         {"version": 9, "inconnu": 1, "visibilite": "bizarre", "profils": [{"nom": "A", "apps": [{"id": 3}, {"id":"x","nom":"X","chemin":"/x"}],
-         "widgets": [{"type":"meteo"}, 12], "apparence": {"taille": 9000}}]}
+         "widgets": [{"type":"meteo"}, 12], "apparence": {"taille": 9000, "verre": "inconnu"}}]}
         """
         let c = try JSONDecoder().decode(Configuration.self, from: Data(j.utf8))
         #expect(c.actif.apps.map(\.id) == ["x"])
         #expect(c.actif.widgets.map(\.type) == ["meteo"])
         #expect(c.actif.apparence.taille == 64)
+        #expect(c.actif.apparence.verre == .liquide)
         #expect(c.visibilite == .toujoursVisible)
     }
     @Test func profils() {

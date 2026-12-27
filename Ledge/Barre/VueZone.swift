@@ -35,7 +35,7 @@ struct VueZone: View {
                 .frame(maxWidth: .infinity)
             }
             .padding(12)
-            .verre(rayon: 18, transparence: ledge.magasin.profil.apparence.transparence)
+            .verre(rayon: 18, ledge.magasin.profil.apparence)
             // La marge du bas rejoint la barre : la souris ne quitte pas la zone pendant le trajet.
             Color.clear.frame(height: Self.pont)
         }

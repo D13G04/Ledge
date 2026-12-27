@@ -46,11 +46,11 @@ enum Captures {
                 ForEach(Array(stride(from: 0, to: compacts.count, by: 5)), id: \.self) { i in
                     GridRow { ForEach(compacts[i..<min(i + 5, compacts.count)], id: \.instance) { CadreCompact(moteur: $0).modifier(CaseWidget()) } }
                 }
-            }.padding(16).verre(rayon: 18, transparence: 0.7).padding(16).fixedSize())
+            }.padding(16).verre(rayon: 18, Apparence()).padding(16).fixedSize())
 
             var images: [NSImage] = []
             for (id, m) in panneaux {
-                if let i = rendre("panneau-\(id)", CadrePanneau(moteur: m) { _, _ in }.verre(rayon: 18, transparence: 0.7).padding(16).fixedSize()) { images.append(i) }
+                if let i = rendre("panneau-\(id)", CadrePanneau(moteur: m) { _, _ in }.verre(rayon: 18, Apparence()).padding(16).fixedSize()) { images.append(i) }
             }
             for (n, debut) in stride(from: 0, to: images.count, by: 8).enumerated() {
                 _ = enregistrer(planche(Array(images[debut..<min(debut + 8, images.count)])), dossier.appending(path: "planche-panneaux-\(n + 1)-\(nom).png"))

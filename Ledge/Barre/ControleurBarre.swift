@@ -392,9 +392,9 @@ final class ControleurBarre: ActionsBarre {
     }
 
     private func afficherDetail(_ v: some View) {
-        let t = ledge.magasin.profil.apparence.transparence
+        let a = ledge.magasin.profil.apparence
         detail.contentView = VueHote(rootView: v
-            .verre(rayon: 18, transparence: t)
+            .verre(rayon: 18, a)
             .padding(Mesures.debord)
             .fixedSize()
             .onGeometryChange(for: CGSize.self) { $0.size } action: { [weak self] in self?.tailleDetail = $0; self?.placerDetail() })

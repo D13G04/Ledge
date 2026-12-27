@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Fond en verre natif, partagé par la barre et ses panneaux.
+/// Liquid Glass d'Apple, partagé par la barre et ses panneaux. Rien n'est posé dessus, sauf dans le style teinté.
 struct FondVerre: ViewModifier {
     var rayon: CGFloat
-    var transparence: Double
+    var apparence: Apparence
     @Environment(\.accessibilityReduceTransparency) private var reduire
     @Environment(\.enCapture) private var enCapture
 
@@ -16,15 +16,18 @@ struct FondVerre: ViewModifier {
             // Le verre ne se rend pas hors écran : simple approximation pour contrôler la mise en page.
             content.background(fond.opacity(0.82), in: forme).overlay(forme.strokeBorder(.white.opacity(0.25)))
         } else {
-            content
-                .background(fond.opacity((1 - transparence) * 0.8), in: forme)
-                .glassEffect(transparence > 0.85 ? .clear : .regular, in: forme)
+            switch apparence.verre {
+            case .liquide: content.glassEffect(.regular, in: forme)
+            case .clair: content.glassEffect(.clear, in: forme)
+            case .teinte:
+                content.background(fond.opacity((1 - apparence.transparence) * 0.8), in: forme).glassEffect(.regular, in: forme)
+            }
         }
     }
 }
 
 extension View {
-    func verre(rayon: CGFloat, transparence: Double) -> some View { modifier(FondVerre(rayon: rayon, transparence: transparence)) }
+    func verre(rayon: CGFloat, _ apparence: Apparence) -> some View { modifier(FondVerre(rayon: rayon, apparence: apparence)) }
     /// Suivi de la souris fiable même quand Ledge n'est pas l'app active.
     func survol(_ action: @escaping (Bool) -> Void) -> some View { background(ZoneSurvol(action: action)) }
 }

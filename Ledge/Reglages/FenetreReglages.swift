@@ -121,7 +121,10 @@ private struct ReglageApparence: View {
         Form {
             Section {
                 Slider(value: m.apparence(\.taille), in: Apparence.taillesPermises, step: 2) { Text("Taille") } minimumValueLabel: { Text("Petite") } maximumValueLabel: { Text("Grande") }
-                Slider(value: m.apparence(\.transparence), in: 0...1) { Text("Transparence") } minimumValueLabel: { Text("Opaque") } maximumValueLabel: { Text("Claire") }
+                Picker("Matière", selection: m.apparence(\.verre)) { ForEach(StyleVerre.allCases) { Text($0.titre).tag($0) } }
+                if m.profil.apparence.verre == .teinte {
+                    Slider(value: m.apparence(\.transparence), in: 0...1) { Text("Transparence") } minimumValueLabel: { Text("Opaque") } maximumValueLabel: { Text("Claire") }
+                }
                 Slider(value: m.apparence(\.arrondi), in: 0...1) { Text("Arrondi") } minimumValueLabel: { Text("Droit") } maximumValueLabel: { Text("Rond") }
             } footer: { Text("Ces réglages appartiennent au profil « \(m.profil.nom) ». Le thème clair ou sombre suit celui du Mac.") }
             Button("Revenir à l’apparence de départ") { m.modifier { $0.actif.apparence = Apparence() } }

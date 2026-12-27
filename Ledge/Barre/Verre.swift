@@ -4,6 +4,8 @@ import SwiftUI
 struct FondVerre: ViewModifier {
     var rayon: CGFloat
     var apparence: Apparence
+    /// Les panneaux de texte gardent un verre plus flou, pour rester lisibles.
+    var panneau: Bool
     @Environment(\.accessibilityReduceTransparency) private var reduire
     @Environment(\.enCapture) private var enCapture
 
@@ -17,8 +19,9 @@ struct FondVerre: ViewModifier {
             content.background(fond.opacity(0.82), in: forme).overlay(forme.strokeBorder(.white.opacity(0.25)))
         } else {
             switch apparence.verre {
-            case .liquide: content.glassEffect(.regular, in: forme)
-            case .clair: content.glassEffect(.clear, in: forme)
+            case .liquide where !panneau && VerreDock.disponible:
+                content.background(VerreDock(rayon: rayon)).overlay(Lisere(rayon: rayon))
+            case .liquide, .givre: content.glassEffect(.regular, in: forme)
             case .teinte:
                 content.background(fond.opacity((1 - apparence.transparence) * 0.8), in: forme).glassEffect(.regular, in: forme)
             }
@@ -27,7 +30,9 @@ struct FondVerre: ViewModifier {
 }
 
 extension View {
-    func verre(rayon: CGFloat, _ apparence: Apparence) -> some View { modifier(FondVerre(rayon: rayon, apparence: apparence)) }
+    func verre(rayon: CGFloat, _ apparence: Apparence, panneau: Bool = true) -> some View {
+        modifier(FondVerre(rayon: rayon, apparence: apparence, panneau: panneau))
+    }
     /// Suivi de la souris fiable même quand Ledge n'est pas l'app active.
     func survol(_ action: @escaping (Bool) -> Void) -> some View { background(ZoneSurvol(action: action)) }
 }

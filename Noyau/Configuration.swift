@@ -71,13 +71,13 @@ struct InstanceWidget: Codable, Equatable, Identifiable {
 
 /// Matière de la barre et de ses panneaux.
 enum StyleVerre: String, Codable, CaseIterable, Identifiable {
-    case liquide, clair, teinte
+    case liquide, givre, teinte
     var id: String { rawValue }
     var titre: String {
         switch self {
-        case .liquide: "Liquid Glass"
-        case .clair: "Liquid Glass clair"
-        case .teinte: "Verre teinté"
+        case .liquide: "Comme le Dock d’Apple"
+        case .givre: "Plus flou"
+        case .teinte: "Teinté"
         }
     }
 }

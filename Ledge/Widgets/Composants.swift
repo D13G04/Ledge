@@ -51,6 +51,8 @@ struct CaseWidget: ViewModifier {
             .frame(height: t)
             .padding(.horizontal, t * 0.2)
             .background(.primary.opacity(ouvert ? 0.18 : 0.08), in: forme)
+            // La barre est presque transparente : ce fond garde le texte lisible devant n'importe quelle fenêtre.
+            .background(Color(nsColor: .windowBackgroundColor).opacity(0.55), in: forme)
             .overlay(forme.strokeBorder(.primary.opacity(contraste == .increased ? 0.5 : 0.1), lineWidth: 1))
             .contentShape(forme)
     }

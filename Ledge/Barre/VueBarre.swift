@@ -62,7 +62,7 @@ struct VueBarre: View {
             apps.forEach { ledge.magasin.epingler($0) }
             return !apps.isEmpty
         }
-        .verre(rayon: m.rayon, profil.apparence)
+        .verre(rayon: m.rayon, profil.apparence, panneau: false)
         .survol { actions.survolBarre($0) }
         .padding(Mesures.debord)
         .fixedSize()

@@ -256,6 +256,12 @@ enum Essais {
             let taille = ledge.magasin.profil.apparence.taille, avantTaille = barre.barre.frame.height
             ledge.magasin.modifier { $0.actif.apparence.taille = taille + 12 }; await attendre(0.6)
             noter("Réglages ouverts : un changement de taille se voit", barre.barre.isVisible && barre.barre.frame.height > avantTaille, "\(avantTaille) → \(barre.barre.frame.height)")
+            @MainActor func verres(_ v: NSView) -> [VerreDock.Vue] {
+                if let d = v as? VerreDock.Vue { return [d] }
+                return v.subviews.flatMap { verres($0) }
+            }
+            let verre = barre.barre.contentView.flatMap { verres($0).first }
+            noter("Verre du Dock réglé, même après un changement de taille", VerreDock.disponible && verre?.flouActuel == VerreDock.Vue.flou, "flou \(String(describing: verre?.flouActuel))")
             ledge.magasin.modifier { $0.actif.apparence.taille = taille }; await attendre(0.6)
             barre.survolDeclencheur(true); barre.survolDeclencheur(false); await attendre(1)
             noter("Réglages ouverts : la sortie de la souris ne cache pas la barre", barre.barre.isVisible)

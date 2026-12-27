@@ -46,6 +46,8 @@ final class ControleurBarre: ActionsBarre {
     private var sourcesZone: Set<SourceZone> = []
     /// Remplacée dans les essais.
     var positionSouris: () -> NSPoint = { NSEvent.mouseLocation }
+    var boutonEnfonce: () -> Bool = { NSEvent.pressedMouseButtons & 1 != 0 }
+    private var glissement = false
     private var signature = ""
     private var rappelee = false
     private var ecranEteint = false
@@ -64,7 +66,10 @@ final class ControleurBarre: ActionsBarre {
         detail.surEchap = { [weak self] in self?.fermerPanneau() }
         // Une fenêtre presque transparente mais pas vide, pour recevoir la souris.
         declencheur.backgroundColor = NSColor.black.withAlphaComponent(0.005)
-        declencheur.contentView = VueHote(rootView: Color.clear.survol { [weak self] in self?.survolDeclencheur($0) })
+        let bord = VueDeclencheur()
+        bord.survol = { [weak self] in self?.survolDeclencheur($0) }
+        bord.glissement = { [weak self] in self?.glissementAuBord() }
+        declencheur.contentView = bord
         for p in [zone, detail] { p.level = .init(barre.level.rawValue + 1) }
         sentinelle.change = { [weak self] in
             guard let self else { return }
@@ -297,14 +302,41 @@ final class ControleurBarre: ActionsBarre {
         verification?.cancel()
         let t = DispatchWorkItem { [weak self] in
             guard let self else { return }
-            // Tant que la souris est sur la barre, sa sortie relancera ce contrôle.
-            let zoneBarre = self.corpsBarre.insetBy(dx: -4, dy: -10)
-            if self.souris || zoneBarre.contains(NSEvent.mouseLocation) { return }
+            if self.sourisPresDeLaBarre {
+                // Sa sortie relancera ce contrôle, sauf si son entrée n'a pas été annoncée (après un glissement).
+                if !self.souris { self.verifierPlusTard() }
+                return
+            }
             if self.occupee { return }
             self.rappelee = false; self.evaluer()
         }
         verification = t
         DispatchQueue.main.asyncAfter(deadline: .now() + delai, execute: t)
+    }
+
+    private var sourisPresDeLaBarre: Bool {
+        let p = positionSouris()
+        if corpsBarre.insetBy(dx: -4, dy: -10).contains(p) { return true }
+        guard let e = ecran?.frame else { return false }
+        return p.y <= e.minY + 3 && p.x >= e.minX && p.x <= e.maxX
+    }
+
+    /// Un fichier tenu à la souris atteint le bas de l'écran.
+    func glissementAuBord() {
+        guard mode != .toujoursVisible, !glissement else { return }
+        glissement = true
+        rappeler()
+        suivreGlissement()
+    }
+    /// Suivi limité à la durée du geste : macOS n'annonce pas sa fin aux autres apps.
+    private func suivreGlissement() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+            guard let self, self.glissement else { return }
+            if self.boutonEnfonce(), self.sourisPresDeLaBarre { self.suivreGlissement(); return }
+            self.glissement = false
+            self.souris = false
+            self.verifierPlusTard()
+        }
     }
 
     /// Plus aucun relevé quand personne ne peut voir la barre.

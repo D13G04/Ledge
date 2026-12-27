@@ -4,6 +4,7 @@ import SwiftUI
 /// Essais de l'app réelle, joués dans son propre processus (`--essais fichier.json`, version Debug).
 /// « Fermer » et « Tout quitter » ne visent que l'app factice, imposée par `--cibles`.
 enum Essais {
+    private static func declencheurTypes(_ b: ControleurBarre) -> [NSPasteboard.PasteboardType] { b.declencheur.contentView?.registeredDraggedTypes ?? [] }
     struct Resultat: Codable { let nom: String; let reussi: Bool; let detail: String }
 
     static func jouer(ledge: Ledge, barre: ControleurBarre, sortie: URL) {
@@ -235,6 +236,28 @@ enum Essais {
             barre.survolDeclencheur(false); await attendre(1)
             let surBarre = barre.barre.frame.contains(NSEvent.mouseLocation)
             noter("La barre se recache quand la souris sort", !barre.barre.isVisible || surBarre, surBarre ? "souris posée sur la barre" : "")
+            @MainActor func etatBarre() -> String {
+                "souris \(NSEvent.mouseLocation), zone \(ledge.interface.zoneDeployee), panneau \(barre.detail.isVisible), réglages \(ledge.interface.reglagesOuverts)"
+            }
+            // Un fichier tenu à la souris : position et bouton simulés, rien n'est déplacé
+            let types = declencheurTypes(barre)
+            noter("Glissement : le bas de l’écran reconnaît les fichiers", types.contains(.fileURL) && barre.declencheur.isVisible)
+            var main = NSPoint(x: b.midX, y: 0), tenu = true
+            barre.positionSouris = { main }; barre.boutonEnfonce = { tenu }
+            barre.glissementAuBord(); await attendre(0.5)
+            noter("Glissement : la barre cachée apparaît", barre.barre.isVisible)
+            main = NSPoint(x: b.midX, y: b.midY); await attendre(1.6)
+            noter("Glissement : la barre reste ouverte sous le fichier", barre.barre.isVisible)
+            tenu = false; await attendre(1.2)
+            noter("Glissement : la barre reste ouverte juste après le dépôt", barre.barre.isVisible)
+            main = NSPoint(x: b.midX, y: 500); await attendre(1.4)
+            noter("Glissement : la barre se recache ensuite", !barre.barre.isVisible, etatBarre())
+            tenu = true; main = NSPoint(x: 5, y: 0); barre.glissementAuBord(); await attendre(1.2)
+            noter("Glissement : ouverte aussi depuis un coin", barre.barre.isVisible)
+            main = NSPoint(x: 5, y: 500); await attendre(1.4)
+            noter("Glissement abandonné : la barre se recache", !barre.barre.isVisible)
+            barre.positionSouris = { NSEvent.mouseLocation }; barre.boutonEnfonce = { NSEvent.pressedMouseButtons & 1 != 0 }
+
             if Arguments.essaiVueEnsemble {
                 func numeros() -> [(proprietaire: String, niveau: Int, numero: Int)] {
                     (CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []).map {
@@ -270,7 +293,7 @@ enum Essais {
             ledge.magasin.modifier { $0.visibilite = .toujoursCachee }; await attendre(0.8)
             noter("Réglages ouverts : visible en repassant à toujours cachée", barre.barre.isVisible)
             fenetre?.miniaturize(nil); await attendre(1.8)
-            noter("Réglages réduits : la barre se recache", !barre.barre.isVisible || surLaBarre(), surLaBarre() ? "souris posée sur la barre" : "")
+            noter("Réglages réduits : la barre se recache", !barre.barre.isVisible || surLaBarre(), etatBarre())
             fenetre?.deminiaturize(nil); await attendre(1.5)
             noter("Réglages rétablis : la barre revient", barre.barre.isVisible)
             fenetre?.close(); await attendre(1.2)

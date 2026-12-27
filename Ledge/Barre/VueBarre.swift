@@ -34,7 +34,7 @@ struct VueBarre: View {
             }
             if !profil.widgets.isEmpty || edition {
                 if !profil.apps.isEmpty || edition { separateur }
-                HStack(spacing: m.espace * 1.6) {
+                HStack(spacing: m.espace * 0.7) {
                     if let l = ledge.interface.largeurWidgets, !edition {
                         ScrollView(.horizontal) { rangeeWidgets }.scrollIndicators(.never).frame(width: l)
                     } else {
@@ -114,7 +114,7 @@ struct VueBarre: View {
     // MARK: Widgets
 
     private var rangeeWidgets: some View {
-        HStack(spacing: m.espace * 1.6) { ForEach(profil.widgets) { w in widget(w) } }
+        HStack(spacing: m.espace * 0.7) { ForEach(profil.widgets) { w in widget(w) } }
     }
 
     @ViewBuilder private func widget(_ w: InstanceWidget) -> some View {
@@ -122,10 +122,7 @@ struct VueBarre: View {
             let ouvert = ledge.interface.widgetOuvert == w.id
             Button { if !edition { actions.basculerPanneau(w.id) } } label: {
                 CadreCompact(moteur: moteur)
-                    .frame(height: m.taille)
-                    .padding(.horizontal, m.taille * 0.12)
-                    .background(.primary.opacity(ouvert ? 0.1 : 0), in: RoundedRectangle(cornerRadius: m.taille * 0.22))
-                    .contentShape(Rectangle())
+                    .modifier(CaseWidget(ouvert: ouvert))
             }
             .buttonStyle(.plain)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { actions.cadreWidget(w.id, $0) }

@@ -9,6 +9,8 @@ extension EnvironmentValues {
 /// Présentation commune d'un widget dans la barre : symbole, valeur, légende.
 struct Compact: View {
     @Environment(\.tailleBarre) private var t
+    struct Vignette { var image: CGImage?, enPause = false }
+    var pochette: Vignette?
     var symbole: String?
     var valeur: String
     var legende: String?
@@ -17,7 +19,7 @@ struct Compact: View {
 
     var body: some View {
         HStack(spacing: t * 0.16) {
-            if let symbole {
+            if let pochette { VuePochette(image: pochette.image, cote: t * 0.74, enPause: pochette.enPause) } else if let symbole {
                 Image(systemName: symbole)
                     .font(.system(size: t * 0.4, weight: .regular))
                     .foregroundStyle(teinte.map(AnyShapeStyle.init) ?? AnyShapeStyle(.secondary))
@@ -36,6 +38,22 @@ struct Compact: View {
     }
     /// Un titre long ne doit pas élargir toute la barre.
     private func court(_ s: String) -> String { s.count > 22 ? s.prefix(21).trimmingCharacters(in: .whitespaces) + "…" : s }
+}
+
+/// Case propre à chaque widget, pour les distinguer d'un coup d'œil.
+struct CaseWidget: ViewModifier {
+    @Environment(\.tailleBarre) private var t
+    @Environment(\.colorSchemeContrast) private var contraste
+    var ouvert = false
+    func body(content: Content) -> some View {
+        let forme = RoundedRectangle(cornerRadius: t * 0.24, style: .continuous)
+        content
+            .frame(height: t)
+            .padding(.horizontal, t * 0.2)
+            .background(.primary.opacity(ouvert ? 0.18 : 0.08), in: forme)
+            .overlay(forme.strokeBorder(.primary.opacity(contraste == .increased ? 0.5 : 0.1), lineWidth: 1))
+            .contentShape(forme)
+    }
 }
 
 /// Vue de la barre selon l'état du widget.

@@ -20,6 +20,12 @@ enum Captures {
             m.lancer()
             panneaux.append((f.id, m))
         }
+        // Morceau d'exemple, pour contrôler la pochette dans la barre et dans le panneau
+        let w = InstanceWidget(type: "musique")
+        ledge.magasin.modifier { $0.actif.widgets.append(w) }
+        for m in panneaux.map(\.1) + [ledge.widgets.moteurs[w.id]].compactMap(\.self) {
+            (m as? MoteurMusique)?.recevoir("Spotify", "Playing", "Never Gonna Give You Up", "Rick Astley", "Whenever You Need Somebody", "spotify:track:4cOdK2wGLETKBW3PvgPWqT")
+        }
         try? await Task.sleep(for: .seconds(7))
 
         for (nom, apparence) in [("clair", NSAppearance.Name.aqua), ("fonce", .darkAqua)] {
@@ -36,9 +42,9 @@ enum Captures {
             ledge.interface.confirmerToutQuitter = false
 
             let compacts = panneaux.map(\.1)
-            _ = rendre("compacts", Grid(alignment: .leading, horizontalSpacing: 26, verticalSpacing: 16) {
+            _ = rendre("compacts", Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 8) {
                 ForEach(Array(stride(from: 0, to: compacts.count, by: 5)), id: \.self) { i in
-                    GridRow { ForEach(compacts[i..<min(i + 5, compacts.count)], id: \.instance) { CadreCompact(moteur: $0) } }
+                    GridRow { ForEach(compacts[i..<min(i + 5, compacts.count)], id: \.instance) { CadreCompact(moteur: $0).modifier(CaseWidget()) } }
                 }
             }.padding(16).verre(rayon: 18, transparence: 0.7).padding(16).fixedSize())
 

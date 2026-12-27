@@ -193,7 +193,19 @@ enum Essais {
             let mu = MoteurMusique(InstanceWidget(type: "musique"), .musique); mu.lancer()
             mu.recevoir("Music", "Playing", "Titre", "Artiste", "Album"); let m1 = mu.piste?.titre == "Titre" && mu.etat == .pret
             mu.recevoir("Music", "Stopped", nil, nil, nil)
-            noter("Musique : titre reçu puis arrêt", m1 && mu.piste == nil); mu.stopper()
+            noter("Musique : titre reçu puis arrêt", m1 && mu.piste == nil)
+            // Pochette d'un morceau public de Spotify, sans commander l'app
+            let morceau = "spotify:track:4cOdK2wGLETKBW3PvgPWqT"
+            mu.recevoir("Spotify", "Playing", "Titre", "Artiste", "Album", morceau)
+            for _ in 0..<40 where mu.pochette == nil { await attendre(0.2) }
+            let im = mu.pochette
+            noter("Musique : pochette Spotify reçue", (im?.width ?? 0) > 100 && (im?.width ?? 0) <= 256, "\(im?.width ?? 0) × \(im?.height ?? 0)")
+            mu.recevoir("Spotify", "Paused", "Titre", "Artiste", "Album", morceau)
+            noter("Musique : pochette gardée en pause", mu.pochette === im && im != nil)
+            mu.recevoir("Spotify", "Playing", "Local", "Artiste", "Album", "spotify:local:a:b:c:1"); let vide = mu.pochette == nil
+            await attendre(0.5)
+            noter("Musique : pas de pochette d’un autre morceau", vide && mu.pochette == nil)
+            mu.recevoir("Spotify", "Stopped", nil, nil, nil); mu.stopper()
 
             // Dépôt et liens
             let de = MoteurDepot(InstanceWidget(type: "depot"), .depot); de.stockage = ledge.magasin.stockage; de.lancer()

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Seul point de sortie vers Internet : Open-Meteo, sans clé, sans cookie ni identifiant.
+/// Seul point de sortie vers Internet, sans clé, cookie ni identifiant : Open-Meteo, et Spotify pour les pochettes.
 nonisolated enum Internet {
     private static let session: URLSession = {
         let c = URLSessionConfiguration.ephemeral
@@ -13,6 +13,16 @@ nonisolated enum Internet {
         let (d, r) = try await session.data(from: u)
         guard (r as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
         return try JSONDecoder().decode(t, from: d)
+    }
+
+    nonisolated private struct Apercu: Decodable, Sendable { var thumbnail_url: URL }
+    /// Seul le numéro public du morceau est envoyé, et l'image n'est lue que chez Spotify.
+    @concurrent static func pochetteSpotify(morceau: String) async -> Data? {
+        guard let a = try? await lire(Apercu.self, URL(string: "https://open.spotify.com/oembed?url=spotify:track:\(morceau)")!),
+              a.thumbnail_url.scheme == "https", let h = a.thumbnail_url.host(),
+              [".spotifycdn.com", ".scdn.co"].contains(where: h.hasSuffix),
+              let (d, r) = try? await session.data(from: a.thumbnail_url), (r as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        return d
     }
 
     nonisolated private struct Villes: Decodable, Sendable {

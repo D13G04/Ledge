@@ -105,6 +105,27 @@ final class FauxDock: PreferencesDock {
         try g.restaurer()
         #expect(f.egal(origine))
     }
+    /// Sauvegardes faites avant que Ledge ne réduise le Dock : la taille ne doit jamais se perdre.
+    @Test func anciennesSauvegardes() throws {
+        let origine: [String: Any] = ["autohide": true, "tilesize": 55]
+        let f = FauxDock(origine), g = GardienDock(dossier: dossierTemporaire(), preferences: f)
+        let ancienne = try PropertyListSerialization.data(fromPropertyList: ["autohide": true], format: .xml, options: 0)
+        try ancienne.write(to: g.premiere)
+        // Masquage en cours d'une ancienne version : la taille n'est pas touchée
+        try ancienne.write(to: g.sauvegarde)
+        try g.masquer()
+        #expect(f.valeurs["tilesize"] as? Int == 55)
+        try g.restaurer()
+        #expect(f.egal(origine))
+        // Cycle suivant, avec perte de la sauvegarde en cours
+        try g.masquer()
+        #expect(f.valeurs["tilesize"] as? Int == GardienDock.tailleLedge)
+        try FileManager.default.removeItem(at: g.sauvegarde)
+        try g.masquer()
+        try g.restaurer()
+        #expect(f.egal(origine))
+        #expect(try Data(contentsOf: g.premiere) == ancienne)
+    }
     @Test func refuseSansAucuneSauvegarde() {
         let f = FauxDock(["autohide-delay": GardienDock.delaiLedge])
         let g = GardienDock(dossier: dossierTemporaire(), preferences: f)

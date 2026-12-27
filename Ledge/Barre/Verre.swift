@@ -53,12 +53,12 @@ struct ZoneSurvol: NSViewRepresentable {
     }
 }
 
-/// Fenêtre flottante sans bord qui n'active jamais Ledge.
+/// Fenêtre flottante sans bord qui n'active jamais Ledge. Juste au-dessus du Dock d'Apple, qui revient dans la vue d'ensemble.
 final class PanneauFlottant: NSPanel {
     var accepteClavier = false
     var surEchap: () -> Void = {}
 
-    init(niveau: NSWindow.Level = .init(Int(CGWindowLevelForKey(.dockWindow)))) {
+    init(niveau: NSWindow.Level = .init(Int(CGWindowLevelForKey(.dockWindow)) + 1)) {
         super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
         level = niveau
         isOpaque = false

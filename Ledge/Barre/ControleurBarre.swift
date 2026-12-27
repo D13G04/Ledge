@@ -27,6 +27,7 @@ final class ControleurBarre: ActionsBarre {
     let detail = PanneauFlottant()
     /// Bande invisible en bas de l'écran qui rappelle la barre cachée.
     let declencheur = PanneauFlottant()
+    private let sentinelle = Sentinelle()
 
     private var tailleBarre = CGSize.zero
     private var tailleZoneVue = CGSize.zero
@@ -65,6 +66,11 @@ final class ControleurBarre: ActionsBarre {
         declencheur.backgroundColor = NSColor.black.withAlphaComponent(0.005)
         declencheur.contentView = VueHote(rootView: Color.clear.survol { [weak self] in self?.survolDeclencheur($0) })
         for p in [zone, detail] { p.level = .init(barre.level.rawValue + 1) }
+        sentinelle.change = { [weak self] in
+            guard let self else { return }
+            if self.sentinelle.vueEnsemble { self.evaluer() } else { self.verifierPlusTard() }
+        }
+        sentinelle.demarrer()
 
         let c = NotificationCenter.default, w = NSWorkspace.shared.notificationCenter
         ecouter(c, NSApplication.didChangeScreenParametersNotification) { $0.placer(); $0.evaluer() }
@@ -222,7 +228,7 @@ final class ControleurBarre: ActionsBarre {
 
     private var occupee: Bool {
         ledge.interface.edition || ledge.interface.zoneDeployee || detail.isVisible || menuOuvert
-            || ledge.interface.reglagesOuverts
+            || ledge.interface.reglagesOuverts || sentinelle.vueEnsemble
     }
 
     /// Décide si la barre doit être affichée.

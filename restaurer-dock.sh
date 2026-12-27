@@ -7,7 +7,10 @@ set -u
 dossier="${LEDGE_DOSSIER:-$HOME/Library/Application Support/Ledge}"
 domaine="${LEDGE_DOMAINE:-com.apple.dock}"
 sauvegarde="$dossier/dock-origine.plist"
-[[ "${1:-}" == "--premiere" ]] && sauvegarde="$dossier/dock-premiere-sauvegarde.plist"
+if [[ "${1:-}" == "--premiere" ]]; then
+  sauvegarde="$dossier/dock-premiere-sauvegarde.plist"
+  [[ -f "$dossier/dock-premiere-sauvegarde-2.plist" ]] && sauvegarde="$dossier/dock-premiere-sauvegarde-2.plist"
+fi
 
 if pgrep -x Ledge >/dev/null && [[ "$domaine" == "com.apple.dock" ]]; then
   echo "Ledge est ouvert : quitte-le d'abord, il remettra le Dock lui-même."; exit 1
@@ -17,7 +20,10 @@ if [[ ! -f "$sauvegarde" ]]; then
 fi
 plutil -lint -s "$sauvegarde" || { echo "Sauvegarde illisible : $sauvegarde"; exit 1 }
 
-for cle in autohide autohide-delay autohide-time-modifier; do
+cles=(autohide autohide-delay autohide-time-modifier)
+# Les sauvegardes récentes couvrent aussi la taille du Dock.
+plutil -type ledge-cles "$sauvegarde" >/dev/null 2>&1 && cles+=(tilesize)
+for cle in $cles; do
   if type=$(plutil -type "$cle" "$sauvegarde" 2>/dev/null); then
     valeur=$(plutil -extract "$cle" raw -o - "$sauvegarde")
     case "$type" in

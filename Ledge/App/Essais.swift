@@ -235,6 +235,19 @@ enum Essais {
             barre.survolDeclencheur(false); await attendre(1)
             let surBarre = barre.barre.frame.contains(NSEvent.mouseLocation)
             noter("La barre se recache quand la souris sort", !barre.barre.isVisible || surBarre, surBarre ? "souris posée sur la barre" : "")
+            if Arguments.essaiVueEnsemble {
+                func numeros() -> [(proprietaire: String, niveau: Int, numero: Int)] {
+                    (CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []).map {
+                        ($0[kCGWindowOwnerName as String] as? String ?? "", $0[kCGWindowLayer as String] as? Int ?? 0, $0[kCGWindowNumber as String] as? Int ?? 0) }
+                }
+                _ = await Commande.lire("/usr/bin/open", ["-a", "Mission Control"]); await attendre(1.8)
+                let l = numeros(), rangBarre = l.firstIndex { $0.numero == barre.barre.windowNumber }, rangDock = l.firstIndex { $0.proprietaire == "Dock" && $0.niveau == 20 }
+                noter("Vue d’ensemble : la barre cachée apparaît", barre.barre.isVisible)
+                noter("Vue d’ensemble : la barre passe devant le Dock", rangBarre != nil && rangDock != nil && rangBarre! < rangDock!, "\(String(describing: rangBarre)) / \(String(describing: rangDock))")
+                _ = await Commande.lire("/usr/bin/open", ["-a", "Mission Control"]); await attendre(2)
+                noter("Vue d’ensemble quittée : la barre se recache", !barre.barre.isVisible, "souris \(NSEvent.mouseLocation)")
+            }
+
             // La barre reste affichée pendant que les réglages sont ouverts
             @MainActor func surLaBarre() -> Bool { b.contains(NSEvent.mouseLocation) }
             ledge.ouvrirReglages(.apparence); await attendre(1.2)

@@ -18,6 +18,8 @@ enum Arguments {
     static let cibles: [String]? = valeur("--cibles").map { $0.split(separator: ",").map(String.init) }
     /// Mesure la consommation au repos.
     static let mesure: URL? = valeur("--mesure").map { URL(filePath: $0) }
+    /// Ajoute aux essais l'ouverture réelle de la vue d'ensemble, visible à l'écran.
+    static let essaiVueEnsemble = liste.contains("--vue-ensemble")
     /// Joue les essais automatiques et écrit leur résultat dans ce fichier.
     static let essais: URL? = valeur("--essais").map { URL(filePath: $0) }
 }

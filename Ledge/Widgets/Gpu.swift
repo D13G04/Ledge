@@ -3,7 +3,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let gpu = DefinitionWidget(
-        id: "gpu", nom: "Puce graphique", categorie: .stats, symbole: "cube.transparent", couleur: .mint,
+        id: "gpu", nom: "Puce graphique", categorie: .stats, symbole: "cube.transparent", couleur: .teal,
         resume: "Charge de la puce graphique.", exemple: "8 %", periode: (5, 2), creer: MoteurGpu.init)
 }
 

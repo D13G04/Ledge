@@ -2,7 +2,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let air = DefinitionWidget(
-        id: "air", nom: "Qualité de l’air", categorie: .organisation, symbole: "aqi.medium", couleur: .mint,
+        id: "air", nom: "Qualité de l’air", categorie: .organisation, symbole: "aqi.medium", couleur: .teal,
         resume: "Indice européen et polluants pour la ville choisie.", exemple: "Bon", periode: (300, 300), creer: MoteurAir.init)
 }
 

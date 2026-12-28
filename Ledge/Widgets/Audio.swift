@@ -7,7 +7,7 @@ extension DefinitionWidget {
         id: "son", nom: "Son", categorie: .systeme, symbole: "speaker.wave.2", couleur: .pink,
         resume: "Volume de la sortie audio.", exemple: "50 %", creer: MoteurSon.init)
     static let sortieAudio = DefinitionWidget(
-        id: "sortie-audio", nom: "Sortie audio", categorie: .systeme, symbole: "hifispeaker", couleur: .purple,
+        id: "sortie-audio", nom: "Sortie audio", categorie: .systeme, symbole: "hifispeaker", couleur: .pink,
         resume: "Choisit où le son est joué.", exemple: "Haut-parleurs", creer: MoteurSortieAudio.init)
 }
 

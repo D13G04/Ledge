@@ -2,7 +2,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let convertisseur = DefinitionWidget(
-        id: "convertisseur", nom: "Convertisseur", categorie: .outils, symbole: "arrow.left.arrow.right", couleur: .teal,
+        id: "convertisseur", nom: "Convertisseur", categorie: .outils, symbole: "arrow.left.arrow.right", couleur: .orange,
         resume: "Longueurs, masses, températures, volumes, vitesses et données.", exemple: "Convertir", creer: MoteurConvertisseur.init)
 }
 

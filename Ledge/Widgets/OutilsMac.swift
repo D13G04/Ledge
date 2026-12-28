@@ -3,17 +3,17 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let capture = DefinitionWidget(
-        id: "capture", nom: "Capture d’écran", categorie: .outils, symbole: "camera.viewfinder", couleur: .indigo,
+        id: "capture", nom: "Capture d’écran", categorie: .outils, symbole: "camera.viewfinder", couleur: .gray,
         resume: "Ouvre l’outil de capture de macOS.", exemple: "Capturer", creer: MoteurCapture.init)
     static let raccourcis = DefinitionWidget(
-        id: "raccourcis", nom: "Raccourcis Apple", categorie: .outils, symbole: "square.2.layers.3d", couleur: .purple,
+        id: "raccourcis", nom: "Raccourcis Apple", categorie: .outils, symbole: "square.2.layers.3d", couleur: .indigo,
         resume: "Lance tes raccourcis depuis la barre.", exemple: "14 raccourcis", creer: MoteurRaccourcis.init)
     static let antiVeille = DefinitionWidget(
-        id: "anti-veille", nom: "Anti-veille", categorie: .outils, symbole: "cup.and.heat.waves", couleur: .brown,
+        id: "anti-veille", nom: "Anti-veille", categorie: .outils, symbole: "cup.and.heat.waves", couleur: .gray,
         resume: "Empêche le Mac de s’endormir, pour un temps ou jusqu’à nouvel ordre.", exemple: "Inactif",
         options: [OptionWidget(id: "ecran", titre: "Garder aussi l’écran allumé", genre: .bascule(true))], creer: MoteurAntiVeille.init)
     static let pipette = DefinitionWidget(
-        id: "pipette", nom: "Pipette de couleur", categorie: .outils, symbole: "eyedropper", couleur: .teal,
+        id: "pipette", nom: "Pipette de couleur", categorie: .outils, symbole: "eyedropper", couleur: .gray,
         resume: "Relève une couleur à l’écran et copie son code.", exemple: "#3A7BD5", creer: MoteurPipette.init)
 }
 

@@ -55,7 +55,7 @@ extension DefinitionWidget {
             ForEach(charges.indices, id: \.self) { i in
                 HStack {
                     Text(self.nom(i)).font(.callout).foregroundStyle(.secondary).frame(width: 140, alignment: .leading)
-                    Jauge(parts: [(self.charges[i], .accentColor)])
+                    Jauge(parts: [(self.charges[i], self.fiche.couleur)])
                     Text(Formats.pourcent(self.charges[i])).font(.callout).monospacedDigit().frame(width: 46, alignment: .trailing)
                 }
             }
@@ -72,6 +72,7 @@ extension DefinitionWidget {
                         .overlay(alignment: .bottom) { Capsule().fill(couleur ?? .primary).frame(height: max(2, t * 0.6 * valeurs[i])) }
                 }
             }
+            .padding(.leading, t * 0.14)
         }
     }
 }

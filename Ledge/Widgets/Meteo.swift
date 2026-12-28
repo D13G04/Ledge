@@ -2,7 +2,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let meteo = DefinitionWidget(
-        id: "meteo", nom: "Météo", categorie: .organisation, symbole: "cloud.sun", couleur: .cyan,
+        id: "meteo", nom: "Météo", categorie: .organisation, symbole: "cloud.sun", couleur: .blue,
         resume: "Temps actuel et prévisions pour la ville choisie.", exemple: "4°",
         periode: (300, 300), creer: MoteurMeteo.init)
 }

@@ -2,7 +2,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let depot = DefinitionWidget(
-        id: "depot", nom: "Dépôt de fichiers", categorie: .outils, symbole: "tray.and.arrow.down", couleur: .cyan,
+        id: "depot", nom: "Dépôt de fichiers", categorie: .outils, symbole: "tray.and.arrow.down", couleur: .blue,
         resume: "Pose des fichiers ici, reprends-les plus tard.", exemple: "2 fichiers", creer: MoteurDepot.init)
 }
 

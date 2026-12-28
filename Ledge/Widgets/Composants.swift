@@ -32,9 +32,9 @@ struct Compact: View {
     @Environment(\.gabarit) private var gabarit
 
     var body: some View {
-        HStack(spacing: t * 0.2) {
-            if let pochette { VuePochette(image: pochette.image, cote: t * 0.74, enPause: pochette.enPause) } else if let symbole {
-                Medaillon(symbole: symbole, jauge: jauge, teinte: teinte).frame(width: t * (gabarit?.pochette == true ? 0.74 : 0.64))
+        HStack(spacing: t * 0.18) {
+            if let pochette { VuePochette(image: pochette.image, cote: t * 0.62, enPause: pochette.enPause).frame(width: t * Medaillon.part) } else if let symbole {
+                Medaillon(symbole: symbole, jauge: jauge, teinte: teinte)
             }
             if let gabarit {
                 VStack(alignment: .leading, spacing: 0) {
@@ -45,6 +45,7 @@ struct Compact: View {
                 .overlay(alignment: .leading) { textes }
             } else { textes }
         }
+        .padding(.leading, pochette == nil && symbole == nil ? t * 0.14 : 0)
         .lineLimit(1)
         .fixedSize()
     }
@@ -52,11 +53,11 @@ struct Compact: View {
     private var textes: some View {
         VStack(alignment: .leading, spacing: 0) {
             ligneValeur(court(valeur))
-            if let legende { ligneLegende(court(legende)).foregroundStyle(.primary.opacity(0.7)) }
+            if let legende { ligneLegende(court(legende)).foregroundStyle(.primary.opacity(0.65)) }
         }
     }
     private func ligneValeur(_ s: String) -> some View { Text(s).font(.system(size: t * 0.33, weight: .semibold)).monospacedDigit() }
-    private func ligneLegende(_ s: String) -> some View { Text(s).font(.system(size: max(9, t * 0.235), weight: .medium)).monospacedDigit() }
+    private func ligneLegende(_ s: String) -> some View { Text(s).font(.system(size: max(9, t * 0.245))).monospacedDigit() }
     /// Un titre long ne doit pas élargir toute la barre.
     private func court(_ s: String) -> String { s.count > 22 ? s.prefix(21).trimmingCharacters(in: .whitespaces) + "…" : s }
 }
@@ -65,38 +66,36 @@ struct Compact: View {
 /// Même taille partout, pour un rythme régulier dans la barre.
 struct Medaillon: View {
     @Environment(\.tailleBarre) private var t
-    @Environment(\.colorScheme) private var theme
     @Environment(\.couleurWidget) private var couleur
     @Environment(\.self) private var environnement
+    /// Diamètre, en part de la hauteur de la case.
+    static let part = 0.74
     let symbole: String
     var jauge: Double?
     var teinte: Color?
 
     var body: some View {
-        let sombre = theme == .dark
-        let base = teinte ?? couleur ?? .gray
-        // Un peu plus soutenue sur fond clair, pour rester lisible.
-        let vive = sombre ? base : base.mix(with: .black, by: 0.06)
+        let vive = teinte ?? couleur ?? .gray
         ZStack {
             if let jauge {
-                let trait = t * 0.075
-                Circle().inset(by: trait / 2).stroke(vive.opacity(0.28), lineWidth: trait)
+                let trait = t * 0.085
+                Circle().inset(by: trait / 2).stroke(vive.opacity(0.25), lineWidth: trait)
                 Circle().inset(by: trait / 2).trim(from: 0, to: jauge.borne(0...1))
                     .stroke(vive, style: StrokeStyle(lineWidth: trait, lineCap: .round)).rotationEffect(.degrees(-90))
-                Image(systemName: symbole).font(.system(size: t * 0.22, weight: .semibold)).foregroundStyle(.primary.opacity(0.92))
+                Image(systemName: symbole).font(.system(size: t * 0.26, weight: .medium)).foregroundStyle(.primary)
             } else {
                 let r = vive.resolve(in: environnement)
                 let claire = 0.2126 * r.red + 0.7152 * r.green + 0.0722 * r.blue > 0.72
-                Circle().fill(LinearGradient(colors: [vive.mix(with: .white, by: 0.12), vive.mix(with: .black, by: 0.14)], startPoint: .top, endPoint: .bottom))
-                Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.45), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom), lineWidth: 0.75)
-                Image(systemName: symbole).font(.system(size: t * 0.28, weight: .semibold)).foregroundStyle(claire ? .black.opacity(0.75) : .white)
+                Circle().fill(vive.gradient)
+                Image(systemName: symbole).font(.system(size: t * 0.34, weight: .medium)).foregroundStyle(claire ? .black.opacity(0.8) : .white)
             }
         }
-        .frame(width: t * 0.64, height: t * 0.64)
+        .symbolVariant(.fill)
+        .frame(width: t * Medaillon.part, height: t * Medaillon.part)
     }
 }
 
-/// Case propre à chaque widget : un creux dans le verre, qui laisse passer le fond.
+/// Case propre à chaque widget, comme un module du Centre de contrôle : une capsule de matière unie, sans contour ni relief.
 struct CaseWidget: ViewModifier {
     @Environment(\.tailleBarre) private var t
     @Environment(\.colorScheme) private var theme
@@ -104,22 +103,15 @@ struct CaseWidget: ViewModifier {
     var ouvert = false
 
     func body(content: Content) -> some View {
-        let forme = RoundedRectangle(cornerRadius: t * 0.27, style: .continuous)
+        let forme = Capsule()
         let sombre = theme == .dark
-        // Juste assez de matière pour lire le texte devant une fenêtre blanche ou noire.
-        let fond = sombre ? Color.black.opacity(ouvert ? 0.12 : 0.28) : Color.white.opacity(ouvert ? 0.6 : 0.36)
-        let reflet = Color.white.opacity(sombre ? (ouvert ? 0.2 : 0.07) : 0.3)
-        let bord = contraste == .increased ? 0.7 : sombre ? 0.32 : 0.8
         content
-            .shadow(color: sombre ? .black.opacity(0.35) : .white.opacity(0.35), radius: 1.5, y: 0.5)
             .frame(height: t)
-            .padding(.leading, t * 0.17).padding(.trailing, t * 0.26)
-            .background(LinearGradient(colors: [reflet, .clear], startPoint: .top, endPoint: .bottom), in: forme)
-            .background(fond.shadow(.inner(color: .black.opacity(sombre ? 0.4 : 0.12), radius: 2.5, y: 1)), in: forme)
-            .overlay(forme.strokeBorder(LinearGradient(stops: [.init(color: .white.opacity(bord * 0.45), location: 0), .init(color: .white.opacity(bord * 0.2), location: 0.5),
-                                                               .init(color: .white.opacity(bord), location: 1)], startPoint: .top, endPoint: .bottom), lineWidth: 0.75))
-            // Sur fond clair, un trait fin remplace le reflet, qui ne s'y voit pas.
-            .overlay(forme.strokeBorder(.black.opacity(sombre ? 0 : contraste == .increased ? 0.5 : 0.09), lineWidth: 0.75))
+            .padding(.leading, t * (1 - Medaillon.part) / 2).padding(.trailing, t * 0.34)
+            // Le voile noir garde le texte lisible devant une page blanche, le blanc détache la case.
+            .background(.white.opacity(sombre ? (ouvert ? 0.26 : 0.12) : (ouvert ? 0.8 : 0.4)), in: forme)
+            .background(.black.opacity(sombre ? 0.3 : 0.11), in: forme)
+            .overlay { if contraste == .increased { forme.strokeBorder(.primary.opacity(0.6), lineWidth: 1) } }
             .contentShape(forme)
     }
 }
@@ -151,7 +143,8 @@ struct CadrePanneau: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label { Text(moteur.fiche.nom) } icon: { Image(systemName: moteur.fiche.symbole).foregroundStyle(moteur.fiche.couleur) }.font(.headline)
+                Medaillon(symbole: moteur.fiche.symbole).environment(\.tailleBarre, 36).accessibilityHidden(true)
+                Text(moteur.fiche.nom).font(.headline)
                 Spacer()
                 if !moteur.fiche.options.isEmpty {
                     Button { montrerOptions.toggle() } label: {
@@ -165,6 +158,7 @@ struct CadrePanneau: View {
         }
         .padding(16)
         .frame(width: 320, alignment: .leading)
+        .environment(\.couleurWidget, moteur.fiche.couleur)
     }
 
     @ViewBuilder private var contenu: some View {
@@ -251,9 +245,11 @@ struct Jauge: View {
 struct Courbe: View {
     let valeurs: [Double]
     var maximum: Double?
-    var couleur: Color = .accentColor
+    var couleur: Color?
+    @Environment(\.couleurWidget) private var couleurWidget
     var capacite = 60
     var body: some View {
+        let couleur = couleur ?? couleurWidget ?? .accentColor
         Canvas { ctx, taille in
             guard valeurs.count > 1 else { return }
             let haut = max(maximum ?? valeurs.max() ?? 1, 0.0001)

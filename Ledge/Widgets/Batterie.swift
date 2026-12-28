@@ -3,7 +3,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let batterie = DefinitionWidget(
-        id: "batterie", nom: "Batterie", categorie: .stats, symbole: "battery.75percent",
+        id: "batterie", nom: "Batterie", categorie: .stats, symbole: "battery.75percent", couleur: .green,
         resume: "Niveau, temps restant et état de santé.", exemple: "73 %", creer: MoteurBatterie.init)
 }
 

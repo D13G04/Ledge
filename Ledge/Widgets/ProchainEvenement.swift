@@ -3,7 +3,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let evenement = DefinitionWidget(
-        id: "evenement", nom: "Prochain événement", categorie: .organisation, symbole: "calendar",
+        id: "evenement", nom: "Prochain événement", categorie: .organisation, symbole: "calendar", couleur: .red,
         resume: "Le prochain rendez-vous de ton calendrier.", exemple: "14:30",
         periode: (60, 60), autorisation: .calendrier,
         options: [OptionWidget(id: "journees", titre: "Compter les journées entières", genre: .bascule(false))],

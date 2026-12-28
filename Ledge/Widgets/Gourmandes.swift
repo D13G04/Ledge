@@ -2,7 +2,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let gourmandes = DefinitionWidget(
-        id: "gourmandes", nom: "Apps gourmandes", categorie: .stats, symbole: "flame",
+        id: "gourmandes", nom: "Apps gourmandes", categorie: .stats, symbole: "flame", couleur: .yellow,
         resume: "Les apps qui utilisent le plus le processeur et la mémoire.", exemple: "Safari",
         periode: (10, 3), creer: MoteurGourmandes.init)
 }

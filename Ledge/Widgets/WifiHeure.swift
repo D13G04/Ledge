@@ -3,10 +3,10 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let wifi = DefinitionWidget(
-        id: "wifi", nom: "Wi-Fi", categorie: .systeme, symbole: "wifi",
+        id: "wifi", nom: "Wi-Fi", categorie: .systeme, symbole: "wifi", couleur: .blue,
         resume: "Qualité du signal et vitesse de la liaison.", exemple: "Très bon", periode: (30, 3), creer: MoteurWifi.init)
     static let heure = DefinitionWidget(
-        id: "heure", nom: "Heure", categorie: .systeme, symbole: "clock",
+        id: "heure", nom: "Heure", categorie: .systeme, symbole: "clock", couleur: .gray,
         resume: "Heure et date, utile si la barre des menus est masquée.", exemple: "14:30", periode: (60, 60), creer: MoteurHeure.init)
 }
 

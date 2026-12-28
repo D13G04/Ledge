@@ -2,7 +2,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let processeur = DefinitionWidget(
-        id: "processeur", nom: "Processeur", categorie: .stats, symbole: "cpu",
+        id: "processeur", nom: "Processeur", categorie: .stats, symbole: "cpu", couleur: .blue,
         resume: "Charge totale du processeur et son évolution.", exemple: "12 %",
         periode: (4, 1.5), creer: MoteurProcesseur.init)
 }

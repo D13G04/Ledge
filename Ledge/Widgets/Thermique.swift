@@ -2,7 +2,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let thermique = DefinitionWidget(
-        id: "thermique", nom: "État thermique", categorie: .stats, symbole: "thermometer.medium",
+        id: "thermique", nom: "État thermique", categorie: .stats, symbole: "thermometer.medium", couleur: .green,
         resume: "Indique si le Mac ralentit pour refroidir.", exemple: "Normal", creer: MoteurThermique.init)
 }
 

@@ -2,7 +2,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let memoire = DefinitionWidget(
-        id: "memoire", nom: "Mémoire", categorie: .stats, symbole: "memorychip",
+        id: "memoire", nom: "Mémoire", categorie: .stats, symbole: "memorychip", couleur: .purple,
         resume: "Mémoire utilisée, compressée et fichier d’échange.", exemple: "61 %",
         periode: (5, 2),
         options: [OptionWidget(id: "unite", titre: "Afficher", genre: .choix([("pourcent", "Pourcentage"), ("go", "Gigaoctets")], "pourcent"))],

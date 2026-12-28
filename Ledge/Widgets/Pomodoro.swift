@@ -2,7 +2,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let pomodoro = DefinitionWidget(
-        id: "pomodoro", nom: "Pomodoro", categorie: .organisation, symbole: "circle.dotted.circle",
+        id: "pomodoro", nom: "Pomodoro", categorie: .organisation, symbole: "circle.dotted.circle", couleur: .pink,
         resume: "Alterne périodes de travail et pauses.", exemple: "24:10",
         options: [OptionWidget(id: "travail", titre: "Travail", genre: .nombre(5...90, pas: 5, 25, unite: "min")),
                   OptionWidget(id: "pause", titre: "Pause", genre: .nombre(1...30, pas: 1, 5, unite: "min")),
@@ -49,7 +49,7 @@ extension DefinitionWidget {
     override var gabarit: Gabarit? { Gabarit(valeurs: ["88:88"], legendes: ["Longue pause"]) }
     override func compact() -> AnyView {
         AnyView(Compact(symbole: e.phase == .travail ? fiche.symbole : "cup.and.saucer", valeur: Formats.chrono(restant), legende: nomPhase,
-                        teinte: e.fin != nil ? .accentColor : nil, jauge: Double(restant) / Double(max(duree(e.phase), 1))))
+                        jauge: Double(restant) / Double(max(duree(e.phase), 1))))
     }
     override func panneau() -> AnyView {
         AnyView(VStack(alignment: .leading, spacing: 10) {

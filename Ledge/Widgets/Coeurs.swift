@@ -3,7 +3,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let coeurs = DefinitionWidget(
-        id: "coeurs", nom: "Processeur par cœur", categorie: .stats, symbole: "chart.bar",
+        id: "coeurs", nom: "Processeur par cœur", categorie: .stats, symbole: "chart.bar", couleur: .blue,
         resume: "La charge de chaque cœur, côte à côte.", exemple: "14 cœurs",
         periode: (4, 1.5), creer: MoteurCoeurs.init)
 }
@@ -63,12 +63,13 @@ extension DefinitionWidget {
     }
     private struct Barres: View {
         @Environment(\.tailleBarre) private var t
+        @Environment(\.couleurWidget) private var couleur
         let valeurs: [Double]
         var body: some View {
             HStack(alignment: .bottom, spacing: 2) {
                 ForEach(valeurs.indices, id: \.self) { i in
                     Capsule().fill(.primary.opacity(0.15)).frame(width: t * 0.09, height: t * 0.6)
-                        .overlay(alignment: .bottom) { Capsule().fill(.primary.opacity(0.75)).frame(height: max(2, t * 0.6 * valeurs[i])) }
+                        .overlay(alignment: .bottom) { Capsule().fill(couleur ?? .primary).frame(height: max(2, t * 0.6 * valeurs[i])) }
                 }
             }
         }

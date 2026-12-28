@@ -38,6 +38,8 @@ struct DefinitionWidget: Identifiable {
     let nom: String
     let categorie: CategorieWidget
     let symbole: String
+    /// Couleur de son icône. L'orange et le rouge vif d'une alerte passent devant.
+    var couleur: Color = .blue
     let resume: String
     /// Valeur d'exemple montrée dans le catalogue.
     let exemple: String

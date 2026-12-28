@@ -2,7 +2,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let notes = DefinitionWidget(
-        id: "notes", nom: "Notes rapides", categorie: .outils, symbole: "note.text",
+        id: "notes", nom: "Notes rapides", categorie: .outils, symbole: "note.text", couleur: .yellow,
         resume: "Un bloc-notes toujours à portée, le même dans tous les profils.", exemple: "Pain, lait", creer: MoteurNotes.init)
 }
 

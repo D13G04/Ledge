@@ -43,7 +43,7 @@ struct VueCatalogue: View {
             let present = ledge.magasin.profil.widgets.contains { $0.type == fiche.id }
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Compact(symbole: fiche.symbole, valeur: fiche.exemple, legende: fiche.nom).environment(\.tailleBarre, 38)
+                    Compact(symbole: fiche.symbole, valeur: fiche.exemple, legende: fiche.nom).environment(\.tailleBarre, 38).environment(\.couleurWidget, fiche.couleur)
                     Spacer(minLength: 4)
                     Button { present ? ledge.magasin.retirerType(fiche.id) : ledge.magasin.ajouterWidget(fiche.id) } label: {
                         Image(systemName: present ? "checkmark.circle.fill" : "plus.circle").font(.title3)

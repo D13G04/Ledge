@@ -3,13 +3,13 @@ import UniformTypeIdentifiers
 
 extension DefinitionWidget {
     static let liens = DefinitionWidget(
-        id: "liens", nom: "Liens favoris", categorie: .outils, symbole: "link",
+        id: "liens", nom: "Liens favoris", categorie: .outils, symbole: "link", couleur: .blue,
         resume: "Tes sites les plus utiles, ouverts en un clic.", exemple: "4 liens", creer: MoteurLiens.init)
     static let textes = DefinitionWidget(
-        id: "textes", nom: "Textes à réutiliser", categorie: .outils, symbole: "text.quote",
+        id: "textes", nom: "Textes à réutiliser", categorie: .outils, symbole: "text.quote", couleur: .purple,
         resume: "Adresses, formules, signatures : un clic pour copier.", exemple: "3 textes", creer: MoteurTextes.init)
     static let dossiers = DefinitionWidget(
-        id: "dossiers", nom: "Dossiers favoris", categorie: .outils, symbole: "folder",
+        id: "dossiers", nom: "Dossiers favoris", categorie: .outils, symbole: "folder", couleur: .cyan,
         resume: "Ouvre tes dossiers habituels dans le Finder.", exemple: "3 dossiers", creer: MoteurDossiers.init)
 }
 

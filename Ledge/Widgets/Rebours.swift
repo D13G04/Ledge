@@ -2,7 +2,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let rebours = DefinitionWidget(
-        id: "rebours", nom: "Compte à rebours", categorie: .organisation, symbole: "calendar.badge.clock",
+        id: "rebours", nom: "Compte à rebours", categorie: .organisation, symbole: "calendar.badge.clock", couleur: .indigo,
         resume: "Nombre de jours jusqu’à une date de ton choix.", exemple: "12 jours", creer: MoteurRebours.init)
 }
 

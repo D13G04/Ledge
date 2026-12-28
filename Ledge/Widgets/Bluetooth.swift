@@ -2,11 +2,11 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let accessoires = DefinitionWidget(
-        id: "accessoires", nom: "Batterie des accessoires", categorie: .stats, symbole: "airpods",
+        id: "accessoires", nom: "Batterie des accessoires", categorie: .stats, symbole: "airpods", couleur: .green,
         resume: "Niveau des écouteurs, claviers et souris connectés.", exemple: "82 %",
         periode: (600, 60), creer: MoteurAccessoires.init)
     static let bluetooth = DefinitionWidget(
-        id: "bluetooth", nom: "Bluetooth", categorie: .systeme, symbole: "dot.radiowaves.left.and.right",
+        id: "bluetooth", nom: "Bluetooth", categorie: .systeme, symbole: "dot.radiowaves.left.and.right", couleur: .blue,
         resume: "État du Bluetooth et appareils connectés.", exemple: "Activé",
         periode: (300, 30), creer: MoteurBluetooth.init)
 }

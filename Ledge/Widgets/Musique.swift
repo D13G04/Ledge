@@ -2,7 +2,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let musique = DefinitionWidget(
-        id: "musique", nom: "Musique en cours", categorie: .outils, symbole: "music.note",
+        id: "musique", nom: "Musique en cours", categorie: .outils, symbole: "music.note", couleur: .pink,
         resume: "Titre et pochette en cours dans Musique ou Spotify, avec les commandes.", exemple: "Titre",
         autorisation: .automatisation,
         options: [.init(id: "pochette", titre: "Afficher la pochette", genre: .bascule(true))], creer: MoteurMusique.init)

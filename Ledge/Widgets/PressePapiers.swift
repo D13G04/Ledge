@@ -2,7 +2,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let pressePapiers = DefinitionWidget(
-        id: "presse-papiers", nom: "Presse-papiers", categorie: .outils, symbole: "doc.on.clipboard",
+        id: "presse-papiers", nom: "Presse-papiers", categorie: .outils, symbole: "doc.on.clipboard", couleur: .orange,
         resume: "Tes dernières copies, gardées en mémoire seulement.", exemple: "5 copies",
         periode: (2, 2), creer: MoteurPressePapiers.init)
 }

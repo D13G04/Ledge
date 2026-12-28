@@ -2,11 +2,11 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let corbeille = DefinitionWidget(
-        id: "corbeille", nom: "Corbeille", categorie: .outils, symbole: "trash",
+        id: "corbeille", nom: "Corbeille", categorie: .outils, symbole: "trash", couleur: .gray,
         resume: "Glisse des fichiers dessus pour les jeter, ouvre ou vide la corbeille.", exemple: "Corbeille",
         autorisation: .automatisation, creer: MoteurCorbeille.init)
     static let ejecter = DefinitionWidget(
-        id: "ejecter", nom: "Disques à éjecter", categorie: .outils, symbole: "eject",
+        id: "ejecter", nom: "Disques à éjecter", categorie: .outils, symbole: "eject", couleur: .gray,
         resume: "Disques externes et images disque, à éjecter en un clic.", exemple: "1 disque", creer: MoteurEjecter.init)
 }
 

@@ -3,7 +3,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let disque = DefinitionWidget(
-        id: "disque", nom: "Disque", categorie: .stats, symbole: "internaldrive",
+        id: "disque", nom: "Disque", categorie: .stats, symbole: "internaldrive", couleur: .indigo,
         resume: "Espace libre du disque de démarrage et activité.", exemple: "235 Go",
         periode: (60, 2), creer: MoteurDisque.init)
 }

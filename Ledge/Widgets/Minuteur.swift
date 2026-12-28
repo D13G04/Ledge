@@ -2,7 +2,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let minuteur = DefinitionWidget(
-        id: "minuteur", nom: "Minuteur", categorie: .outils, symbole: "timer",
+        id: "minuteur", nom: "Minuteur", categorie: .outils, symbole: "timer", couleur: .teal,
         resume: "Compte à rebours avec un son à la fin.", exemple: "4:32", creer: MoteurMinuteur.init)
 }
 
@@ -44,7 +44,7 @@ extension DefinitionWidget {
     override var gabarit: Gabarit? { Gabarit(valeurs: [e.duree >= 3600 ? "8:88:88" : "88:88", "Terminé"], legendes: ["En pause", "Minuteur"]) }
     override func compact() -> AnyView {
         AnyView(Compact(symbole: e.termine ? "bell" : fiche.symbole, valeur: e.termine ? "Terminé" : Formats.chrono(restant),
-                        legende: e.pause != nil ? "En pause" : "Minuteur", teinte: e.termine ? .orange : e.fin != nil ? .accentColor : nil, jauge: e.termine ? 1 : Double(restant) / Double(max(e.duree, 1))))
+                        legende: e.pause != nil ? "En pause" : "Minuteur", teinte: e.termine ? .orange : nil, jauge: e.termine ? 1 : Double(restant) / Double(max(e.duree, 1))))
     }
     override func panneau() -> AnyView { AnyView(Panneau(m: self)) }
 

@@ -3,7 +3,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let rappels = DefinitionWidget(
-        id: "rappels", nom: "Rappels", categorie: .organisation, symbole: "checklist",
+        id: "rappels", nom: "Rappels", categorie: .organisation, symbole: "checklist", couleur: .orange,
         resume: "Tes rappels du jour et en retard, à cocher.", exemple: "2 à faire",
         autorisation: .rappels,
         options: [OptionWidget(id: "portee", titre: "Montrer", genre: .choix([("jour", "Aujourd’hui et en retard"), ("tous", "Tous les rappels")], "jour"))],

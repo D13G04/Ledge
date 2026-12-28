@@ -3,7 +3,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let agenda = DefinitionWidget(
-        id: "agenda", nom: "Agenda du jour", categorie: .organisation, symbole: "list.bullet.rectangle",
+        id: "agenda", nom: "Agenda du jour", categorie: .organisation, symbole: "list.bullet.rectangle", couleur: .red,
         resume: "Ce qui reste au programme aujourd’hui.", exemple: "3 restants",
         periode: (60, 60), autorisation: .calendrier, creer: MoteurAgenda.init)
 }

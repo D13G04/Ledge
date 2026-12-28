@@ -2,7 +2,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let taches = DefinitionWidget(
-        id: "taches", nom: "Liste de tâches", categorie: .organisation, symbole: "checkmark.circle",
+        id: "taches", nom: "Liste de tâches", categorie: .organisation, symbole: "checkmark.circle", couleur: .green,
         resume: "Une petite liste à cocher, propre à Ledge.", exemple: "2 à faire", creer: MoteurTaches.init)
 }
 

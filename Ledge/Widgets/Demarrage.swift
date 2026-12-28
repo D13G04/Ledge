@@ -2,7 +2,7 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let demarrage = DefinitionWidget(
-        id: "demarrage", nom: "Depuis le démarrage", categorie: .stats, symbole: "power",
+        id: "demarrage", nom: "Depuis le démarrage", categorie: .stats, symbole: "power", couleur: .gray,
         resume: "Temps écoulé depuis l’allumage du Mac.", exemple: "3 j 4 h", periode: (60, 60), creer: MoteurDemarrage.init)
 }
 

@@ -3,7 +3,7 @@ import SystemConfiguration
 
 extension DefinitionWidget {
     static let reseau = DefinitionWidget(
-        id: "reseau", nom: "Réseau", categorie: .stats, symbole: "arrow.up.arrow.down",
+        id: "reseau", nom: "Réseau", categorie: .stats, symbole: "arrow.up.arrow.down", couleur: .teal,
         resume: "Débit reçu et envoyé en direct.", exemple: "↓ 1,2 Mo/s",
         periode: (4, 1.5), creer: MoteurReseau.init)
 }

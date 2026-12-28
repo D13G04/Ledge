@@ -5,6 +5,7 @@ extension EnvironmentValues {
     @Entry var tailleBarre: CGFloat = 40
     @Entry var enCapture = false
     @Entry var gabarit: Gabarit?
+    @Entry var couleurWidget: Color?
 }
 
 /// Textes les plus larges qu'un widget peut montrer. Ils réservent sa place une fois pour toutes :
@@ -60,30 +61,36 @@ struct Compact: View {
     private func court(_ s: String) -> String { s.count > 22 ? s.prefix(21).trimmingCharacters(in: .whitespaces) + "…" : s }
 }
 
-/// Symbole d'un widget : au centre d'un anneau quand il mesure une part, sinon sur une pastille de verre.
+/// Symbole d'un widget : au centre d'un anneau quand il mesure une part, sinon sur une pastille de sa couleur.
 /// Même taille partout, pour un rythme régulier dans la barre.
 struct Medaillon: View {
     @Environment(\.tailleBarre) private var t
     @Environment(\.colorScheme) private var theme
+    @Environment(\.couleurWidget) private var couleur
+    @Environment(\.self) private var environnement
     let symbole: String
     var jauge: Double?
     var teinte: Color?
 
     var body: some View {
-        let encre = teinte.map(AnyShapeStyle.init) ?? AnyShapeStyle(.primary.opacity(0.92))
+        let sombre = theme == .dark
+        let base = teinte ?? couleur ?? .gray
+        // Un peu plus soutenue sur fond clair, pour rester lisible.
+        let vive = sombre ? base : base.mix(with: .black, by: 0.06)
         ZStack {
             if let jauge {
-                let trait = t * 0.06
-                Circle().inset(by: trait / 2).stroke(.primary.opacity(0.16), lineWidth: trait)
+                let trait = t * 0.075
+                Circle().inset(by: trait / 2).stroke(vive.opacity(0.28), lineWidth: trait)
                 Circle().inset(by: trait / 2).trim(from: 0, to: jauge.borne(0...1))
-                    .stroke(encre, style: StrokeStyle(lineWidth: trait, lineCap: .round)).rotationEffect(.degrees(-90))
+                    .stroke(vive, style: StrokeStyle(lineWidth: trait, lineCap: .round)).rotationEffect(.degrees(-90))
+                Image(systemName: symbole).font(.system(size: t * 0.22, weight: .semibold)).foregroundStyle(.primary.opacity(0.92))
             } else {
-                let clair = theme == .dark ? 1.0 : 2.4
-                Circle().fill(LinearGradient(colors: [.white.opacity(0.2 * clair), .white.opacity(0.07 * clair)], startPoint: .top, endPoint: .bottom))
-                Circle().fill(.black.opacity(theme == .dark ? 0 : 0.06))
-                Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.38 * clair), .white.opacity(0.04)], startPoint: .top, endPoint: .bottom), lineWidth: 0.75)
+                let r = vive.resolve(in: environnement)
+                let claire = 0.2126 * r.red + 0.7152 * r.green + 0.0722 * r.blue > 0.72
+                Circle().fill(LinearGradient(colors: [vive.mix(with: .white, by: 0.12), vive.mix(with: .black, by: 0.14)], startPoint: .top, endPoint: .bottom))
+                Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.45), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom), lineWidth: 0.75)
+                Image(systemName: symbole).font(.system(size: t * 0.28, weight: .semibold)).foregroundStyle(claire ? .black.opacity(0.75) : .white)
             }
-            Image(systemName: symbole).font(.system(size: t * (jauge == nil ? 0.27 : 0.22), weight: .semibold)).foregroundStyle(encre)
         }
         .frame(width: t * 0.64, height: t * 0.64)
     }
@@ -120,7 +127,7 @@ struct CaseWidget: ViewModifier {
 /// Vue de la barre selon l'état du widget.
 struct CadreCompact: View {
     let moteur: Moteur
-    var body: some View { contenu.environment(\.gabarit, moteur.gabarit) }
+    var body: some View { contenu.environment(\.gabarit, moteur.gabarit).environment(\.couleurWidget, moteur.fiche.couleur) }
 
     @ViewBuilder private var contenu: some View {
         let f = moteur.fiche
@@ -128,9 +135,9 @@ struct CadreCompact: View {
         case .pret: moteur.compact()
         case .chargement: Compact(symbole: f.symbole, valeur: "…", legende: f.nom)
         case .vide(let t): Compact(symbole: f.symbole, valeur: t, legende: f.nom)
-        case .erreur: Compact(symbole: "exclamationmark.triangle", valeur: "—", legende: f.nom)
+        case .erreur: Compact(symbole: "exclamationmark.triangle", valeur: "—", legende: f.nom, teinte: .orange)
         case .aActiver: Compact(symbole: f.symbole, valeur: "Activer", legende: f.nom)
-        case .refuse: Compact(symbole: "lock", valeur: "Refusé", legende: f.nom)
+        case .refuse: Compact(symbole: "lock", valeur: "Refusé", legende: f.nom, teinte: .gray)
         }
     }
 }
@@ -144,7 +151,7 @@ struct CadrePanneau: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label(moteur.fiche.nom, systemImage: moteur.fiche.symbole).font(.headline)
+                Label { Text(moteur.fiche.nom) } icon: { Image(systemName: moteur.fiche.symbole).foregroundStyle(moteur.fiche.couleur) }.font(.headline)
                 Spacer()
                 if !moteur.fiche.options.isEmpty {
                     Button { montrerOptions.toggle() } label: {

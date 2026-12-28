@@ -21,7 +21,8 @@ struct FondVerre: ViewModifier {
         } else {
             switch apparence.verre {
             case .liquide where !panneau && VerreDock.disponible:
-                content.background(forme.fill(.black.opacity(theme == .dark ? 0.16 : 0))).background(VerreDock(rayon: rayon)).overlay(Lisere(rayon: rayon))
+                content.background(VerreDock(rayon: rayon))
+                    .overlay { if theme != .dark || LisereDock.filtre == nil { Lisere(rayon: rayon) } }
             case .liquide, .givre: content.glassEffect(.regular, in: forme)
             case .teinte:
                 content.background(fond.opacity((1 - apparence.transparence) * 0.8), in: forme).glassEffect(.regular, in: forme)

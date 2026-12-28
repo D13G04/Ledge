@@ -120,7 +120,7 @@ struct MatiereCase<Forme: InsettableShape>: ViewModifier {
         content
             // Le voile noir garde le texte lisible devant une page blanche, le blanc détache la case.
             .background(.white.opacity(sombre ? (ouvert ? 0.26 : 0.12) : 0.4), in: forme)
-            .background(.black.opacity(sombre ? 0.3 : ouvert ? 0.24 : 0.11), in: forme)
+            .background(.black.opacity(sombre ? (ouvert ? 0.3 : 0.44) : ouvert ? 0.24 : 0.11), in: forme)
             .overlay { if contraste == .increased { forme.strokeBorder(.primary.opacity(0.6), lineWidth: 1) } }
             .contentShape(forme)
     }

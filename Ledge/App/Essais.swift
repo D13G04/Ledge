@@ -355,7 +355,7 @@ enum Essais {
                 return v.subviews.flatMap { verres($0) }
             }
             let verre = barre.barre.contentView.flatMap { verres($0).first }
-            noter("Verre du Dock réglé, même après un changement de taille", VerreDock.disponible && verre?.flouActuel == VerreDock.Vue.flou, "flou \(String(describing: verre?.flouActuel))")
+            noter("Verre du Dock réglé, même après un changement de taille", VerreDock.disponible && verre?.regle == true && LisereDock.filtre != nil)
             ledge.magasin.modifier { $0.actif.apparence.taille = taille }; await attendre(0.6)
             barre.survolDeclencheur(true); barre.survolDeclencheur(false); await attendre(1)
             noter("Réglages ouverts : la sortie de la souris ne cache pas la barre", barre.barre.isVisible)

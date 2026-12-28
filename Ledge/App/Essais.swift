@@ -227,6 +227,13 @@ enum Essais {
             let n2 = MoteurNotes(InstanceWidget(type: "notes"), .notes); n2.stockage = ledge.magasin.stockage; n2.lancer()
             noter("Notes retrouvées après redémarrage", n2.texte == "Pain\nLait"); n2.stopper()
 
+            // Dossier des apps ouvertes : même largeur quel que soit leur nombre
+            let connues = ledge.appsNonEpinglees
+            let tailles = Set([1, 2, 4, 5, 7, 12].map { n in
+                NSHostingView(rootView: DossierApps(apps: (0..<n).compactMap { connues.isEmpty ? nil : connues[$0 % connues.count] }, taille: 48)).fittingSize.width
+            })
+            noter("Dossier des apps de largeur fixe", tailles == [48], "\(tailles)")
+
             // Largeur fixe : la barre ne doit pas bouger quand une valeur change
             @MainActor func largeur(_ v: some View) -> CGFloat { NSHostingView(rootView: v).fittingSize.width }
             var mouvants: [String] = [], etroits: [String] = []

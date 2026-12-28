@@ -98,19 +98,29 @@ struct Medaillon: View {
 /// Case propre à chaque widget, comme un module du Centre de contrôle : une capsule de matière unie, sans contour ni relief.
 struct CaseWidget: ViewModifier {
     @Environment(\.tailleBarre) private var t
-    @Environment(\.colorScheme) private var theme
-    @Environment(\.colorSchemeContrast) private var contraste
     var ouvert = false
 
     func body(content: Content) -> some View {
-        let forme = Capsule()
-        let sombre = theme == .dark
         content
             .frame(height: t)
             .padding(.leading, t * (1 - Medaillon.part) / 2).padding(.trailing, t * 0.34)
+            .modifier(MatiereCase(forme: Capsule(), ouvert: ouvert))
+    }
+}
+
+/// Matière commune aux cases de la barre : widgets et dossier des apps ouvertes.
+struct MatiereCase<Forme: InsettableShape>: ViewModifier {
+    @Environment(\.colorScheme) private var theme
+    @Environment(\.colorSchemeContrast) private var contraste
+    let forme: Forme
+    var ouvert = false
+
+    func body(content: Content) -> some View {
+        let sombre = theme == .dark
+        content
             // Le voile noir garde le texte lisible devant une page blanche, le blanc détache la case.
-            .background(.white.opacity(sombre ? (ouvert ? 0.26 : 0.12) : (ouvert ? 0.8 : 0.4)), in: forme)
-            .background(.black.opacity(sombre ? 0.3 : 0.11), in: forme)
+            .background(.white.opacity(sombre ? (ouvert ? 0.26 : 0.12) : 0.4), in: forme)
+            .background(.black.opacity(sombre ? 0.3 : ouvert ? 0.24 : 0.11), in: forme)
             .overlay { if contraste == .increased { forme.strokeBorder(.primary.opacity(0.6), lineWidth: 1) } }
             .contentShape(forme)
     }

@@ -10,7 +10,6 @@ struct Mesures {
     var espace: CGFloat { taille * 0.2 }
     var hauteur: CGFloat { taille + margeV * 2 }
     var rayon: CGFloat { hauteur / 2 * arrondi }
-    var petite: CGFloat { taille * 0.6 }
     /// Marge transparente autour de la barre pour ne pas couper l'ombre du verre.
     static let debord: CGFloat = 16
 }
@@ -141,18 +140,12 @@ struct VueBarre: View {
     // MARK: Apps ouvertes
 
     private var zoneOuvertes: some View {
-        HStack(spacing: m.espace * 0.6) {
-            ForEach(ledge.appsNonEpinglees.prefix(8)) { app in
-                Button { ledge.apps.activer(app) } label: {
-                    Image(nsImage: Icones.icone(app.url?.path ?? "")).resizable().interpolation(.high).frame(width: m.petite, height: m.petite)
-                }
-                .buttonStyle(StyleIcone())
-                .accessibilityLabel(app.nom)
-            }
-            if ledge.appsNonEpinglees.count > 8 {
-                Text("+\(ledge.appsNonEpinglees.count - 8)").font(.system(size: m.taille * 0.28, weight: .medium)).foregroundStyle(.secondary)
-            }
+        let apps = ledge.appsNonEpinglees
+        return Button { actions.survolZone(true, .barre) } label: {
+            DossierApps(apps: apps, taille: m.taille, ouvert: ledge.interface.zoneDeployee)
         }
+        .buttonStyle(StyleIcone())
+        .accessibilityLabel("Apps ouvertes").accessibilityValue(apps.map(\.nom).joined(separator: ", "))
         .frame(height: m.hauteur)
         .contentShape(Rectangle())
         .survol { actions.survolZone($0, .barre) }

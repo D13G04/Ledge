@@ -13,3 +13,4 @@ for x in json.load(open(sys.argv[1])): print("OK " if x["reussi"] else "KO ", x[
 
 [[ -d /Volumes/LedgeEssai ]] && hdiutil detach -quiet /Volumes/LedgeEssai
 rm -f "$d/essai.dmg"
+"${0:A:h}/oublier-copies.sh"

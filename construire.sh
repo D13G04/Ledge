@@ -5,3 +5,6 @@ cd "${0:A:h}"
 reglages=(-project Ledge.xcodeproj -scheme Ledge -derivedDataPath "${LEDGE_PRODUITS:-${TMPDIR:-/tmp}/ledge-produits}" -destination "platform=macOS,arch=arm64")
 if [[ "${1:-}" == test ]]; then xcodebuild "${reglages[@]}" -quiet test
 else xcodebuild "${reglages[@]}" -configuration "${1:-Debug}" -quiet build; fi
+sortie=$?
+./oublier-copies.sh
+exit $sortie

@@ -1,0 +1,116 @@
+{
+ "fill-specializations": [
+  {
+   "value": {
+    "linear-gradient": [
+     "srgb:1.00000,1.00000,1.00000,1.00000",
+     "srgb:0.92941,0.94118,0.96078,1.00000"
+    ],
+    "orientation": {
+     "start": {
+      "x": 0.5,
+      "y": 0
+     },
+     "stop": {
+      "x": 0.5,
+      "y": 1
+     }
+    }
+   }
+  },
+  {
+   "appearance": "dark",
+   "value": {
+    "linear-gradient": [
+     "srgb:0.14118,0.14118,0.14118,1.00000",
+     "srgb:0.05490,0.05490,0.05490,1.00000"
+    ],
+    "orientation": {
+     "start": {
+      "x": 0.5,
+      "y": 0
+     },
+     "stop": {
+      "x": 0.5,
+      "y": 1
+     }
+    }
+   }
+  }
+ ],
+ "groups": [
+  {
+   "layers": [
+    {
+     "name": "barre",
+     "image-name": "barre.svg",
+     "glass": true,
+     "fill": {
+      "linear-gradient": [
+       "srgb:0.36078,0.76078,1.00000,1.00000",
+       "srgb:0.05882,0.48235,1.00000,1.00000"
+      ],
+      "orientation": {
+       "start": {
+        "x": 0.5,
+        "y": 0
+       },
+       "stop": {
+        "x": 0.5,
+        "y": 1
+       }
+      }
+     }
+    }
+   ],
+   "shadow": {
+    "kind": "layer-color",
+    "opacity": 0.5
+   },
+   "specular": true,
+   "translucency": {
+    "enabled": true,
+    "value": 0.5
+   }
+  },
+  {
+   "layers": [
+    {
+     "name": "app",
+     "image-name": "app.svg",
+     "glass": true,
+     "fill": {
+      "linear-gradient": [
+       "srgb:1.00000,0.81569,0.29020,1.00000",
+       "srgb:1.00000,0.58431,0.00000,1.00000"
+      ],
+      "orientation": {
+       "start": {
+        "x": 0.5,
+        "y": 0
+       },
+       "stop": {
+        "x": 0.5,
+        "y": 1
+       }
+      }
+     }
+    }
+   ],
+   "shadow": {
+    "kind": "layer-color",
+    "opacity": 0.5
+   },
+   "specular": true,
+   "translucency": {
+    "enabled": true,
+    "value": 0.2
+   }
+  }
+ ],
+ "supported-platforms": {
+  "squares": [
+   "macOS"
+  ]
+ }
+}

@@ -143,6 +143,7 @@ struct VueBarre: View {
         let apps = ledge.appsNonEpinglees
         return Button { actions.survolZone(true, .barre) } label: {
             DossierApps(apps: apps, taille: m.taille, ouvert: ledge.interface.zoneDeployee)
+                .animation(.easeInOut(duration: ControleurBarre.duree), value: ledge.interface.zoneDeployee)
         }
         .buttonStyle(StyleIcone())
         .accessibilityLabel("Apps ouvertes").accessibilityValue(apps.map(\.nom).joined(separator: ", "))

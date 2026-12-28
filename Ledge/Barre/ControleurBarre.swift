@@ -34,6 +34,8 @@ final class ControleurBarre: ActionsBarre {
     private var tailleDetail = CGSize.zero
     private var largeurWidgets: CGFloat = 0
     private var ancreZone = CGRect.zero
+    /// Place finale de la zone, même pendant son animation.
+    private var cadreZoneFinal = CGRect.zero
     private var ancres: [UUID: CGRect] = [:]
     private var ancreDetail: UUID?
     private var fermetureZone: DispatchWorkItem?
@@ -189,10 +191,16 @@ final class ControleurBarre: ActionsBarre {
     }
 
     private func placerZone() {
-        guard ledge.interface.zoneDeployee, let e = ecran, tailleZoneVue.width > 0 else { return }
+        // Rien à refaire si la place est la même : cela couperait l'animation en cours.
+        guard ledge.interface.zoneDeployee, let cadre = cadreZoneVoulu, cadre != cadreZoneFinal else { return }
+        cadreZoneFinal = cadre
+        zone.setFrame(cadre, display: true)
+    }
+    private var cadreZoneVoulu: CGRect? {
+        guard let e = ecran, tailleZoneVue.width > 0 else { return nil }
         var ancre = versEcran(ancreZone)
         ancre.size.height = corpsBarre.maxY - ancre.minY
-        zone.setFrame(Calculs.cadreAuDessus(ancre: ancre, taille: tailleZoneVue, ecran: e.frame, ecart: 0), display: true)
+        return Calculs.cadreAuDessus(ancre: ancre, taille: tailleZoneVue, ecran: e.frame, ecart: 0)
     }
 
     private func placerDetail() {
@@ -231,8 +239,9 @@ final class ControleurBarre: ActionsBarre {
         majEnergie()
     }
 
-    private var occupee: Bool {
-        ledge.interface.edition || ledge.interface.zoneDeployee || detail.isVisible || menuOuvert
+    private var occupee: Bool { ledge.interface.zoneDeployee || occupeeHorsZone }
+    private var occupeeHorsZone: Bool {
+        ledge.interface.edition || detail.isVisible || menuOuvert
             || ledge.interface.reglagesOuverts || sentinelle.vueEnsemble
     }
 
@@ -262,7 +271,7 @@ final class ControleurBarre: ActionsBarre {
         barre.orderFrontRegardless()
         if !reduireAnimations {
             NSAnimationContext.runAnimationGroup({ c in
-                c.duration = 0.16
+                Self.regler(c, entree: true)
                 barre.animator().alphaValue = 1
                 barre.animator().setFrame(cadreBarre, display: true)
             }, completionHandler: { [weak self] in MainActor.assumeIsolated { self?.placer() } })
@@ -276,16 +285,23 @@ final class ControleurBarre: ActionsBarre {
         fermerPanneau(); replierZone()
         if reduireAnimations { barre.orderOut(nil) } else {
             NSAnimationContext.runAnimationGroup { c in
-                c.duration = 0.16
+                Self.regler(c, entree: false)
                 barre.animator().alphaValue = 0
                 barre.animator().setFrame(cadreBarre.offsetBy(dx: 0, dy: -20), display: true)
             }
             // Ne dépend pas de la fin d'animation, que macOS retarde écran verrouillé.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.duree + 0.04) { [weak self] in
                 if let self, !self.visible { self.barre.orderOut(nil) }
             }
         }
         placerDeclencheur(); majEnergie()
+    }
+
+    /// Même durée et même courbe pour la barre et la zone : elles partent et arrivent ensemble.
+    static let duree = 0.22
+    private static func regler(_ c: NSAnimationContext, entree: Bool) {
+        c.duration = duree
+        c.timingFunction = entree ? CAMediaTimingFunction(controlPoints: 0.25, 0.46, 0.45, 0.94) : CAMediaTimingFunction(name: .easeInEaseOut)
     }
 
     func survolDeclencheur(_ dedans: Bool) { dedans ? rappeler() : verifierPlusTard() }
@@ -370,16 +386,26 @@ final class ControleurBarre: ActionsBarre {
         guard ledge.interface.zoneDeployee else { return }
         let t = DispatchWorkItem { [weak self] in
             guard let self, !self.menuOuvert else { return }
-            guard self.sourisDansZone else { self.replierZone(); return }
+            guard self.sourisDansZone else { self.quitterZone(); return }
             // Dedans sans entrée signalée : aucune sortie ne viendra, il faut revérifier.
             if self.sourcesZone.isEmpty { self.planifierFermeture() }
         }
         fermetureZone = t
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: t)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: t)
+    }
+
+    /// La souris a quitté la zone. Si elle a aussi quitté une barre qui se cache, les deux partent en même temps.
+    private func quitterZone() {
+        let barreAussi = mode != .toujoursVisible && !sourisPresDeLaBarre && !occupeeHorsZone
+        replierZone()
+        guard barreAussi else { return }
+        verification?.cancel()
+        rappelee = false
+        evaluer()
     }
 
     private var sourisDansZone: Bool {
-        let p = positionSouris(), d = Mesures.debord, z = zone.frame
+        let p = positionSouris(), d = Mesures.debord, z = cadreZoneFinal
         let panneau = CGRect(x: z.minX + d, y: z.minY, width: z.width - 2 * d, height: z.height - d)
         return panneau.insetBy(dx: -1, dy: -1).contains(p) || versEcran(ancreZone).insetBy(dx: -1, dy: -1).contains(p)
     }
@@ -389,16 +415,40 @@ final class ControleurBarre: ActionsBarre {
         fermerPanneau()
         ledge.interface.zoneDeployee = true
         ledge.apps.releverFenetres(ledge.appsNonEpinglees)
-        placerZone()
-        apparaitre(zone)
+        cadreZoneFinal = cadreZoneVoulu ?? zone.frame
+        zone.ignoresMouseEvents = false
+        if reduireAnimations { zone.alphaValue = 1; zone.setFrame(cadreZoneFinal, display: true); zone.orderFrontRegardless(); return }
+        // Rappelée pendant qu'elle part, elle repart de là où elle est.
+        if !zone.isVisible {
+            zone.alphaValue = 0
+            zone.setFrame(cadreZoneFinal.offsetBy(dx: 0, dy: -Self.glisse), display: true)
+        }
+        zone.orderFrontRegardless()
+        NSAnimationContext.runAnimationGroup { c in
+            Self.regler(c, entree: true)
+            zone.animator().alphaValue = 1
+            zone.animator().setFrame(cadreZoneFinal, display: true)
+        }
     }
+    private static let glisse: CGFloat = 12
     func replierZone() {
         guard ledge.interface.zoneDeployee else { return }
         ledge.interface.zoneDeployee = false
         fermetureZone?.cancel()
         sourcesZone = []
         ledge.interface.confirmerToutQuitter = false
-        zone.orderOut(nil)
+        // En partant, elle ne doit plus réagir à la souris, sinon elle se rouvrirait.
+        zone.ignoresMouseEvents = true
+        if reduireAnimations { zone.orderOut(nil) } else {
+            NSAnimationContext.runAnimationGroup { c in
+                Self.regler(c, entree: false)
+                zone.animator().alphaValue = 0
+                zone.animator().setFrame(cadreZoneFinal.offsetBy(dx: 0, dy: -Self.glisse), display: true)
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.duree + 0.04) { [weak self] in
+                if let self, !self.ledge.interface.zoneDeployee { self.zone.orderOut(nil) }
+            }
+        }
         verifierPlusTard()
     }
 

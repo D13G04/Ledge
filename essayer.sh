@@ -4,7 +4,7 @@
 P="${LEDGE_PRODUITS:-${TMPDIR:-/tmp}/ledge-produits}/Build/Products/Debug"
 d=$(mktemp -d); r="$d/resultat.json"
 hdiutil create -quiet -size 4m -fs HFS+ -volname LedgeEssai "$d/essai.dmg" && hdiutil attach -quiet "$d/essai.dmg"
-(sleep 100; pkill -f "$P/Ledge.app/Contents/MacOS/Ledge") &   # garde-fou si l’app se bloque
+(sleep 115; pkill -f "$P/Ledge.app/Contents/MacOS/Ledge") &   # garde-fou si l’app se bloque
 garde=$!
 open -W -n "$P/Ledge.app" --args --garder-dock --donnees "$d" --cibles local.ledge.AppFactice --essais "$r" "$@"
 kill $garde 2>/dev/null

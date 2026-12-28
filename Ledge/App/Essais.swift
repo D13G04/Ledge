@@ -291,6 +291,39 @@ enum Essais {
             noter("Glissement : ouverte aussi depuis un coin", barre.barre.isVisible)
             main = NSPoint(x: 5, y: 500); await attendre(1.4)
             noter("Glissement abandonné : la barre se recache", !barre.barre.isVisible)
+            // La zone et la barre apparaissent et partent en douceur, et partent ensemble. Souris simulée.
+            @MainActor func suivre(_ duree: Double) async -> [(t: Double, zone: Double, barre: Double)] {
+                let debut = ProcessInfo.processInfo.systemUptime
+                var l: [(t: Double, zone: Double, barre: Double)] = []
+                while ProcessInfo.processInfo.systemUptime - debut < duree {
+                    l.append((ProcessInfo.processInfo.systemUptime - debut, barre.zone.isVisible ? barre.zone.alphaValue : 0, barre.barre.isVisible ? barre.barre.alphaValue : 0))
+                    await attendre(0.015)
+                }
+                return l
+            }
+            tenu = false; main = NSPoint(x: b.midX, y: b.midY)
+            barre.survolDeclencheur(true); await attendre(0.6)
+            barre.survolZone(true, .barre)
+            let montee = await suivre(0.45)
+            noter("Zone : apparition progressive", montee.filter { $0.zone > 0.02 && $0.zone < 0.98 }.count >= 3 && montee.last?.zone == 1, "\(montee.map { ($0.zone * 100).rounded() / 100 })")
+            // Passage dans la zone, puis sortie de tout
+            main = NSPoint(x: barre.zone.frame.midX, y: barre.zone.frame.midY)
+            barre.survolZone(true, .panneau); barre.survolZone(false, .barre); await attendre(0.6)
+            noter("Zone ouverte et barre présente sous la souris", barre.zone.isVisible && barre.barre.isVisible)
+            main = NSPoint(x: b.midX, y: 600); barre.survolZone(false, .panneau)
+            let depart = await suivre(0.8)
+            let departZone = depart.first { $0.zone < 0.98 }?.t ?? -1, departBarre = depart.first { $0.barre < 0.98 }?.t ?? -9
+            let finZone = depart.first { $0.zone == 0 }?.t ?? -1, finBarre = depart.first { $0.barre == 0 }?.t ?? -9
+            noter("Zone : disparition progressive", depart.filter { $0.zone > 0.02 && $0.zone < 0.98 }.count >= 3)
+            noter("Zone et barre partent et finissent ensemble", abs(departZone - departBarre) < 0.04 && abs(finZone - finBarre) < 0.04,
+                  "départ \(departZone) / \(departBarre), fin \(finZone) / \(finBarre)")
+            // Retour pendant le départ
+            main = NSPoint(x: b.midX, y: b.midY); barre.survolDeclencheur(true); await attendre(0.5)
+            barre.survolZone(true, .barre); await attendre(0.5)
+            barre.replierZone(); await attendre(0.1); barre.survolZone(true, .barre); await attendre(0.6)
+            noter("Zone rappelée pendant son départ", barre.zone.isVisible && barre.zone.alphaValue == 1 && !barre.zone.ignoresMouseEvents)
+            main = NSPoint(x: b.midX, y: 600); barre.survolZone(false, .barre); await attendre(1.2)
+            noter("Zone et barre cachées ensuite", !barre.zone.isVisible && !barre.barre.isVisible)
             barre.positionSouris = { NSEvent.mouseLocation }; barre.boutonEnfonce = { NSEvent.pressedMouseButtons & 1 != 0 }
 
             if Arguments.essaiVueEnsemble {

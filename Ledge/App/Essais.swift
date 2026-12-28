@@ -31,6 +31,9 @@ enum Essais {
             noter("Barre sans activation", !NSApp.isActive)
             noter("Widgets de départ créés", ledge.widgets.moteurs.count == attendus, "\(ledge.widgets.moteurs.count)")
 
+            let inscrites = NSApp.windows.filter { $0.isVisible && !$0.isExcludedFromWindowsMenu }
+            noter("Aucune fenêtre interne proposée à Spotlight", inscrites.isEmpty, "\(inscrites.map { "\(type(of: $0)) \($0.title)" })")
+
             // Clic réel (événement envoyé à la fenêtre) sur le premier widget
             @MainActor func clic(_ f: NSWindow, _ p: NSPoint) async {
                 for t in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {

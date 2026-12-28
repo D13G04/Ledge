@@ -75,6 +75,8 @@ final class PanneauFlottant: NSPanel {
         becomesKeyOnlyIfNeeded = true
         animationBehavior = .none
         isMovable = false
+        // Sinon macOS inscrit chaque panneau dans Spotlight, comme autant de fenêtres nommées « Ledge ».
+        isExcludedFromWindowsMenu = true
     }
     override var canBecomeKey: Bool { accepteClavier }
     override var canBecomeMain: Bool { false }

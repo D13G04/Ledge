@@ -41,10 +41,10 @@ extension DefinitionWidget {
     func regler(_ minutes: Int) { changer(Etat(duree: minutes * 60)) }
 
     override var description: String { e.termine ? "Minuteur terminé" : "Minuteur : \(Formats.chrono(restant))" }
-    override var gabarit: Gabarit? { Gabarit(valeurs: [e.duree >= 3600 ? "8:88:88" : "88:88", "Terminé"], legendes: ["En pause", "Minuteur"], symboles: [fiche.symbole, "bell"]) }
+    override var gabarit: Gabarit? { Gabarit(valeurs: [e.duree >= 3600 ? "8:88:88" : "88:88", "Terminé"], legendes: ["En pause", "Minuteur"]) }
     override func compact() -> AnyView {
         AnyView(Compact(symbole: e.termine ? "bell" : fiche.symbole, valeur: e.termine ? "Terminé" : Formats.chrono(restant),
-                        legende: e.pause != nil ? "En pause" : "Minuteur", teinte: e.termine ? .orange : e.fin != nil ? .accentColor : nil))
+                        legende: e.pause != nil ? "En pause" : "Minuteur", teinte: e.termine ? .orange : e.fin != nil ? .accentColor : nil, jauge: e.termine ? 1 : Double(restant) / Double(max(e.duree, 1))))
     }
     override func panneau() -> AnyView { AnyView(Panneau(m: self)) }
 

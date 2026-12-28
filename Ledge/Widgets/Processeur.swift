@@ -58,7 +58,7 @@ nonisolated enum SondeProcesseur {
     override var description: String { "Processeur : \(Formats.pourcent(charge.total))" }
     override var gabarit: Gabarit? { Gabarit(valeurs: ["100 %"], legendes: ["Processeur"]) }
     override func compact() -> AnyView {
-        AnyView(Compact(symbole: fiche.symbole, valeur: Formats.pourcent(charge.total), legende: "Processeur"))
+        AnyView(Compact(symbole: fiche.symbole, valeur: Formats.pourcent(charge.total), legende: "Processeur", jauge: charge.total))
     }
     override func panneau() -> AnyView { AnyView(Panneau(m: self)) }
 

@@ -59,7 +59,7 @@ extension DefinitionWidget {
     override var description: String {
         p.map { "\(lieu.nom) : \(degres($0.current.temperature_2m)), \(CodeMeteo.texte($0.current.weather_code).lowercased())" } ?? "Météo"
     }
-    override var gabarit: Gabarit? { Gabarit(valeurs: ["-88°"], legendes: [lieu.nom], symboles: CodeMeteo.tousSymboles) }
+    override var gabarit: Gabarit? { Gabarit(valeurs: ["-88°"], legendes: [lieu.nom]) }
     override func compact() -> AnyView {
         guard let c = p?.current else { return AnyView(EmptyView()) }
         return AnyView(Compact(symbole: CodeMeteo.symbole(c.weather_code, jour: c.is_day == 1), valeur: degres(c.temperature_2m), legende: lieu.nom))

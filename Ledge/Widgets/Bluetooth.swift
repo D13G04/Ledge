@@ -63,7 +63,7 @@ nonisolated struct Accessoire: Identifiable, Equatable, Sendable {
     override var gabarit: Gabarit? { Gabarit(valeurs: ["100 %"], legendes: [Gabarit.titre]) }
     override func compact() -> AnyView {
         guard let a = avecBatterie.min(by: { $0.plusBas! < $1.plusBas! }) else { return AnyView(EmptyView()) }
-        return AnyView(Compact(symbole: a.symbole, valeur: Formats.pourcent(a.plusBas!), legende: a.nom, teinte: a.plusBas! < 0.15 ? .red : nil))
+        return AnyView(Compact(symbole: a.symbole, valeur: Formats.pourcent(a.plusBas!), legende: a.nom, teinte: a.plusBas! < 0.15 ? .red : nil, jauge: a.plusBas!))
     }
     override func panneau() -> AnyView {
         AnyView(VStack(alignment: .leading, spacing: 10) {

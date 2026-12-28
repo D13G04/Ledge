@@ -16,7 +16,7 @@ struct VerreDock: NSViewRepresentable {
     func updateNSView(_ v: Vue, context: Context) { v.verre.cornerRadius = rayon; v.needsLayout = true }
 
     final class Vue: NSView {
-        static let flou = 1.5
+        static let flou = 1.2
         let verre = NSGlassEffectView()
 
         init() {

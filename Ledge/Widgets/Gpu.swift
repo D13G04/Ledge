@@ -31,7 +31,7 @@ extension DefinitionWidget {
     private func echec() { etat = .erreur("Ce Mac ne publie pas la charge de sa puce graphique.") }
     override var description: String { "Puce graphique : \(Formats.pourcent(charge))" }
     override var gabarit: Gabarit? { Gabarit(valeurs: ["100 %"], legendes: ["Graphique"]) }
-    override func compact() -> AnyView { AnyView(Compact(symbole: fiche.symbole, valeur: Formats.pourcent(charge), legende: "Graphique")) }
+    override func compact() -> AnyView { AnyView(Compact(symbole: fiche.symbole, valeur: Formats.pourcent(charge), legende: "Graphique", jauge: charge)) }
     override func panneau() -> AnyView {
         AnyView(VStack(alignment: .leading, spacing: 8) {
             Text(Formats.pourcent(charge)).font(.system(size: 30, weight: .semibold)).monospacedDigit()

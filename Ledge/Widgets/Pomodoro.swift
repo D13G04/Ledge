@@ -46,10 +46,10 @@ extension DefinitionWidget {
 
     private var nomPhase: String { switch e.phase { case .travail: "Travail"; case .pause: "Pause"; case .longue: "Longue pause" } }
     override var description: String { "Pomodoro, \(nomPhase.lowercased()) : \(Formats.chrono(restant))" }
-    override var gabarit: Gabarit? { Gabarit(valeurs: ["88:88"], legendes: ["Longue pause"], symboles: [fiche.symbole, "cup.and.saucer"]) }
+    override var gabarit: Gabarit? { Gabarit(valeurs: ["88:88"], legendes: ["Longue pause"]) }
     override func compact() -> AnyView {
         AnyView(Compact(symbole: e.phase == .travail ? fiche.symbole : "cup.and.saucer", valeur: Formats.chrono(restant), legende: nomPhase,
-                        teinte: e.fin != nil ? .accentColor : nil))
+                        teinte: e.fin != nil ? .accentColor : nil, jauge: Double(restant) / Double(max(duree(e.phase), 1))))
     }
     override func panneau() -> AnyView {
         AnyView(VStack(alignment: .leading, spacing: 10) {

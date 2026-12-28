@@ -85,10 +85,6 @@ nonisolated struct ReleveBatterie: Equatable, Sendable {
         releve = r; etat = .pret
     }
 
-    private var symbole: String {
-        if releve.surSecteur { return "battery.100percent.bolt" }
-        return switch releve.niveau { case ..<0.13: "battery.0percent"; case ..<0.38: "battery.25percent"; case ..<0.63: "battery.50percent"; case ..<0.88: "battery.75percent"; default: "battery.100percent" }
-    }
     private var statut: String {
         if releve.chargee { return "Chargée" }
         if releve.enCharge { return releve.restant.map { "Pleine dans \(Formats.duree(Double($0) * 60))" } ?? "En charge" }
@@ -96,10 +92,10 @@ nonisolated struct ReleveBatterie: Equatable, Sendable {
         return releve.restant.map { "Encore \(Formats.duree(Double($0) * 60))" } ?? "Temps restant en calcul"
     }
     override var description: String { "Batterie : \(Formats.pourcent(releve.niveau)). \(statut)" }
-    override var gabarit: Gabarit? { Gabarit(valeurs: ["100 %"], legendes: ["Batterie"], symboles: ["battery.100percent", "battery.100percent.bolt"]) }
+    override var gabarit: Gabarit? { Gabarit(valeurs: ["100 %"], legendes: ["Batterie"]) }
     override func compact() -> AnyView {
-        AnyView(Compact(symbole: symbole, valeur: Formats.pourcent(releve.niveau), legende: "Batterie",
-                        teinte: releve.niveau < 0.15 && !releve.surSecteur ? .red : nil))
+        AnyView(Compact(symbole: releve.surSecteur ? "bolt.fill" : "battery.100percent", valeur: Formats.pourcent(releve.niveau), legende: "Batterie",
+                        teinte: releve.niveau < 0.15 && !releve.surSecteur ? .red : nil, jauge: releve.niveau))
     }
     override func panneau() -> AnyView { AnyView(Panneau(m: self)) }
 

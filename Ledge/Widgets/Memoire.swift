@@ -55,7 +55,7 @@ nonisolated struct ReleveMemoire: Equatable, Sendable {
     private var valeur: String { choix("unite") == "go" ? Formats.memoire(releve.utilisee) : Formats.pourcent(releve.part) }
     override var description: String { "Mémoire : \(Formats.memoire(releve.utilisee)) sur \(Formats.memoire(releve.totale))" }
     override var gabarit: Gabarit? { Gabarit(valeurs: choix("unite") == "go" ? ["88,8 Go", "1 023 Mo"] : ["100 %"], legendes: ["Mémoire"]) }
-    override func compact() -> AnyView { AnyView(Compact(symbole: fiche.symbole, valeur: valeur, legende: "Mémoire", teinte: teinte)) }
+    override func compact() -> AnyView { AnyView(Compact(symbole: fiche.symbole, valeur: valeur, legende: "Mémoire", teinte: teinte, jauge: releve.part)) }
     override func panneau() -> AnyView { AnyView(Panneau(m: self)) }
 
     private struct Panneau: View {

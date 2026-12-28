@@ -12,8 +12,6 @@ extension EnvironmentValues {
 struct Gabarit {
     var valeurs: [String]
     var legendes: [String] = []
-    /// Symboles possibles, quand le widget en change.
-    var symboles: [String] = []
     var pochette = false
     /// Largeur donnée aux titres, dont la longueur est imprévisible.
     static let titre = "Réunion de projet"
@@ -28,16 +26,14 @@ struct Compact: View {
     var valeur: String
     var legende: String?
     var teinte: Color?
+    /// Part de 0 à 1, montrée par un anneau autour du symbole.
+    var jauge: Double?
     @Environment(\.gabarit) private var gabarit
 
     var body: some View {
-        HStack(spacing: t * 0.16) {
+        HStack(spacing: t * 0.2) {
             if let pochette { VuePochette(image: pochette.image, cote: t * 0.74, enPause: pochette.enPause) } else if let symbole {
-                ZStack {
-                    ForEach(gabarit?.symboles ?? [], id: \.self) { image($0).hidden() }
-                    image(symbole).foregroundStyle(teinte.map(AnyShapeStyle.init) ?? AnyShapeStyle(.secondary))
-                }
-                .frame(minWidth: t * (gabarit?.pochette == true ? 0.74 : 0.5))
+                Medaillon(symbole: symbole, jauge: jauge, teinte: teinte).frame(width: t * (gabarit?.pochette == true ? 0.74 : 0.64))
             }
             if let gabarit {
                 VStack(alignment: .leading, spacing: 0) {
@@ -55,30 +51,68 @@ struct Compact: View {
     private var textes: some View {
         VStack(alignment: .leading, spacing: 0) {
             ligneValeur(court(valeur))
-            if let legende { ligneLegende(court(legende)).foregroundStyle(.secondary) }
+            if let legende { ligneLegende(court(legende)).foregroundStyle(.primary.opacity(0.7)) }
         }
     }
-    private func image(_ s: String) -> some View { Image(systemName: s).font(.system(size: t * 0.4, weight: .regular)) }
-    private func ligneValeur(_ s: String) -> some View { Text(s).font(.system(size: t * 0.34, weight: .semibold)).monospacedDigit() }
-    private func ligneLegende(_ s: String) -> some View { Text(s).font(.system(size: max(9, t * 0.25))).monospacedDigit() }
+    private func ligneValeur(_ s: String) -> some View { Text(s).font(.system(size: t * 0.33, weight: .semibold)).monospacedDigit() }
+    private func ligneLegende(_ s: String) -> some View { Text(s).font(.system(size: max(9, t * 0.235), weight: .medium)).monospacedDigit() }
     /// Un titre long ne doit pas élargir toute la barre.
     private func court(_ s: String) -> String { s.count > 22 ? s.prefix(21).trimmingCharacters(in: .whitespaces) + "…" : s }
 }
 
-/// Case propre à chaque widget, pour les distinguer d'un coup d'œil.
+/// Symbole d'un widget : au centre d'un anneau quand il mesure une part, sinon sur une pastille de verre.
+/// Même taille partout, pour un rythme régulier dans la barre.
+struct Medaillon: View {
+    @Environment(\.tailleBarre) private var t
+    @Environment(\.colorScheme) private var theme
+    let symbole: String
+    var jauge: Double?
+    var teinte: Color?
+
+    var body: some View {
+        let encre = teinte.map(AnyShapeStyle.init) ?? AnyShapeStyle(.primary.opacity(0.92))
+        ZStack {
+            if let jauge {
+                let trait = t * 0.06
+                Circle().inset(by: trait / 2).stroke(.primary.opacity(0.16), lineWidth: trait)
+                Circle().inset(by: trait / 2).trim(from: 0, to: jauge.borne(0...1))
+                    .stroke(encre, style: StrokeStyle(lineWidth: trait, lineCap: .round)).rotationEffect(.degrees(-90))
+            } else {
+                let clair = theme == .dark ? 1.0 : 2.4
+                Circle().fill(LinearGradient(colors: [.white.opacity(0.2 * clair), .white.opacity(0.07 * clair)], startPoint: .top, endPoint: .bottom))
+                Circle().fill(.black.opacity(theme == .dark ? 0 : 0.06))
+                Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.38 * clair), .white.opacity(0.04)], startPoint: .top, endPoint: .bottom), lineWidth: 0.75)
+            }
+            Image(systemName: symbole).font(.system(size: t * (jauge == nil ? 0.27 : 0.22), weight: .semibold)).foregroundStyle(encre)
+        }
+        .frame(width: t * 0.64, height: t * 0.64)
+    }
+}
+
+/// Case propre à chaque widget : un creux dans le verre, qui laisse passer le fond.
 struct CaseWidget: ViewModifier {
     @Environment(\.tailleBarre) private var t
+    @Environment(\.colorScheme) private var theme
     @Environment(\.colorSchemeContrast) private var contraste
     var ouvert = false
+
     func body(content: Content) -> some View {
-        let forme = RoundedRectangle(cornerRadius: t * 0.24, style: .continuous)
+        let forme = RoundedRectangle(cornerRadius: t * 0.27, style: .continuous)
+        let sombre = theme == .dark
+        // Juste assez de matière pour lire le texte devant une fenêtre blanche ou noire.
+        let fond = sombre ? Color.black.opacity(ouvert ? 0.12 : 0.28) : Color.white.opacity(ouvert ? 0.6 : 0.36)
+        let reflet = Color.white.opacity(sombre ? (ouvert ? 0.2 : 0.07) : 0.3)
+        let bord = contraste == .increased ? 0.7 : sombre ? 0.32 : 0.8
         content
+            .shadow(color: sombre ? .black.opacity(0.35) : .white.opacity(0.35), radius: 1.5, y: 0.5)
             .frame(height: t)
-            .padding(.horizontal, t * 0.2)
-            .background(.primary.opacity(ouvert ? 0.18 : 0.08), in: forme)
-            // La barre est presque transparente : ce fond garde le texte lisible devant n'importe quelle fenêtre.
-            .background(Color(nsColor: .windowBackgroundColor).opacity(0.55), in: forme)
-            .overlay(forme.strokeBorder(.primary.opacity(contraste == .increased ? 0.5 : 0.1), lineWidth: 1))
+            .padding(.leading, t * 0.17).padding(.trailing, t * 0.26)
+            .background(LinearGradient(colors: [reflet, .clear], startPoint: .top, endPoint: .bottom), in: forme)
+            .background(fond.shadow(.inner(color: .black.opacity(sombre ? 0.4 : 0.12), radius: 2.5, y: 1)), in: forme)
+            .overlay(forme.strokeBorder(LinearGradient(stops: [.init(color: .white.opacity(bord * 0.45), location: 0), .init(color: .white.opacity(bord * 0.2), location: 0.5),
+                                                               .init(color: .white.opacity(bord), location: 1)], startPoint: .top, endPoint: .bottom), lineWidth: 0.75))
+            // Sur fond clair, un trait fin remplace le reflet, qui ne s'y voit pas.
+            .overlay(forme.strokeBorder(.black.opacity(sombre ? 0 : contraste == .increased ? 0.5 : 0.09), lineWidth: 0.75))
             .contentShape(forme)
     }
 }

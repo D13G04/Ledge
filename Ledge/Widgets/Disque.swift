@@ -54,7 +54,7 @@ extension DefinitionWidget {
     override var gabarit: Gabarit? { Gabarit(valeurs: ["88,8 Go", "888 Go"], legendes: ["Libres"]) }
     override func compact() -> AnyView {
         AnyView(Compact(symbole: fiche.symbole, valeur: Formats.disque(libre), legende: "Libres",
-                        teinte: total > 0 && Double(libre) / Double(total) < 0.05 ? .orange : nil))
+                        teinte: total > 0 && Double(libre) / Double(total) < 0.05 ? .orange : nil, jauge: total > 0 ? 1 - Double(libre) / Double(total) : nil))
     }
     override func panneau() -> AnyView { AnyView(Panneau(m: self)) }
 

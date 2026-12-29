@@ -28,6 +28,8 @@ final class ControleurBarre: ActionsBarre {
     /// Bande invisible en bas de l'écran qui rappelle la barre cachée.
     let declencheur = PanneauFlottant()
     private let sentinelle = Sentinelle()
+    private lazy var mouvementBarre = Glissement(barre)
+    private lazy var mouvementZone = Glissement(zone)
 
     private var tailleBarre = CGSize.zero
     private var tailleZoneVue = CGSize.zero
@@ -75,7 +77,7 @@ final class ControleurBarre: ActionsBarre {
         for p in [zone, detail] { p.level = .init(barre.level.rawValue + 1) }
         sentinelle.change = { [weak self] in
             guard let self else { return }
-            if self.sentinelle.vueEnsemble { self.evaluer() } else { self.verifierPlusTard() }
+            if self.sentinelle.vueEnsemble { self.evaluer() } else { self.verifierPlusTard(0.1) }
         }
         sentinelle.demarrer()
 
@@ -181,7 +183,12 @@ final class ControleurBarre: ActionsBarre {
 
     private func placer() {
         guard tailleBarre.width > 0 else { return }
-        if visible { barre.setFrame(cadreBarre, display: true) }
+        if visible {
+            if mouvementBarre.enCours, barre.frame.size == cadreBarre.size { mouvementBarre.viser(cadreBarre.origin) }
+            else if mouvementBarre.enCours {
+                barre.setContentSize(cadreBarre.size); mouvementBarre.viser(cadreBarre.origin)
+            } else { barre.setFrame(cadreBarre, display: true) }
+        }
         placerZone(); placerDetail(); placerDeclencheur()
     }
 
@@ -194,7 +201,7 @@ final class ControleurBarre: ActionsBarre {
         // Rien à refaire si la place est la même : cela couperait l'animation en cours.
         guard ledge.interface.zoneDeployee, let cadre = cadreZoneVoulu, cadre != cadreZoneFinal else { return }
         cadreZoneFinal = cadre
-        zone.setFrame(cadre, display: true)
+        if mouvementZone.enCours { zone.setContentSize(cadre.size); mouvementZone.viser(cadre.origin) } else { zone.setFrame(cadre, display: true) }
     }
     private var cadreZoneVoulu: CGRect? {
         guard let e = ecran, tailleZoneVue.width > 0 else { return nil }
@@ -266,16 +273,13 @@ final class ControleurBarre: ActionsBarre {
     private func montrer() {
         guard !visible, tailleBarre.width > 0 else { return }
         visible = true
-        barre.alphaValue = reduireAnimations ? 1 : 0
-        barre.setFrame(reduireAnimations ? cadreBarre : cadreBarre.offsetBy(dx: 0, dy: -20), display: true)
-        barre.orderFrontRegardless()
-        if !reduireAnimations {
-            NSAnimationContext.runAnimationGroup({ c in
-                Self.regler(c, entree: true)
-                barre.animator().alphaValue = 1
-                barre.animator().setFrame(cadreBarre, display: true)
-            }, completionHandler: { [weak self] in MainActor.assumeIsolated { self?.placer() } })
+        // Rappelée pendant qu'elle part, elle repart de là où elle est.
+        if !barre.isVisible {
+            barre.alphaValue = 0
+            barre.setFrame(cadreBarre.offsetBy(dx: 0, dy: -Self.course), display: true)
         }
+        barre.orderFrontRegardless()
+        mouvementBarre.aller(alpha: 1, origine: cadreBarre.origin, duree: dureeVoulue, entree: true) { [weak self] in self?.placer() }
         placerDeclencheur(); majEnergie()
     }
 
@@ -283,26 +287,16 @@ final class ControleurBarre: ActionsBarre {
         guard visible else { return }
         visible = false; souris = false
         fermerPanneau(); replierZone()
-        if reduireAnimations { barre.orderOut(nil) } else {
-            NSAnimationContext.runAnimationGroup { c in
-                Self.regler(c, entree: false)
-                barre.animator().alphaValue = 0
-                barre.animator().setFrame(cadreBarre.offsetBy(dx: 0, dy: -20), display: true)
-            }
-            // Ne dépend pas de la fin d'animation, que macOS retarde écran verrouillé.
-            DispatchQueue.main.asyncAfter(deadline: .now() + Self.duree + 0.04) { [weak self] in
-                if let self, !self.visible { self.barre.orderOut(nil) }
-            }
+        mouvementBarre.aller(alpha: 0, origine: cadreBarre.offsetBy(dx: 0, dy: -Self.course).origin, duree: dureeVoulue, entree: false) { [weak self] in
+            if let self, !self.visible { self.barre.orderOut(nil) }
         }
         placerDeclencheur(); majEnergie()
     }
 
     /// Même durée et même courbe pour la barre et la zone : elles partent et arrivent ensemble.
     static let duree = 0.22
-    private static func regler(_ c: NSAnimationContext, entree: Bool) {
-        c.duration = duree
-        c.timingFunction = entree ? CAMediaTimingFunction(controlPoints: 0.25, 0.46, 0.45, 0.94) : CAMediaTimingFunction(name: .easeInEaseOut)
-    }
+    private static let course: CGFloat = 20
+    private var dureeVoulue: Double { reduireAnimations ? 0 : Self.duree }
 
     func survolDeclencheur(_ dedans: Bool) { dedans ? rappeler() : verifierPlusTard() }
     func survolBarre(_ dedans: Bool) { souris = dedans; if !dedans { verifierPlusTard() } }
@@ -417,18 +411,13 @@ final class ControleurBarre: ActionsBarre {
         ledge.apps.releverFenetres(ledge.appsNonEpinglees)
         cadreZoneFinal = cadreZoneVoulu ?? zone.frame
         zone.ignoresMouseEvents = false
-        if reduireAnimations { zone.alphaValue = 1; zone.setFrame(cadreZoneFinal, display: true); zone.orderFrontRegardless(); return }
         // Rappelée pendant qu'elle part, elle repart de là où elle est.
         if !zone.isVisible {
             zone.alphaValue = 0
             zone.setFrame(cadreZoneFinal.offsetBy(dx: 0, dy: -Self.glisse), display: true)
         }
         zone.orderFrontRegardless()
-        NSAnimationContext.runAnimationGroup { c in
-            Self.regler(c, entree: true)
-            zone.animator().alphaValue = 1
-            zone.animator().setFrame(cadreZoneFinal, display: true)
-        }
+        mouvementZone.aller(alpha: 1, origine: cadreZoneFinal.origin, duree: dureeVoulue, entree: true)
     }
     private static let glisse: CGFloat = 12
     func replierZone() {
@@ -439,15 +428,8 @@ final class ControleurBarre: ActionsBarre {
         ledge.interface.confirmerToutQuitter = false
         // En partant, elle ne doit plus réagir à la souris, sinon elle se rouvrirait.
         zone.ignoresMouseEvents = true
-        if reduireAnimations { zone.orderOut(nil) } else {
-            NSAnimationContext.runAnimationGroup { c in
-                Self.regler(c, entree: false)
-                zone.animator().alphaValue = 0
-                zone.animator().setFrame(cadreZoneFinal.offsetBy(dx: 0, dy: -Self.glisse), display: true)
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + Self.duree + 0.04) { [weak self] in
-                if let self, !self.ledge.interface.zoneDeployee { self.zone.orderOut(nil) }
-            }
+        mouvementZone.aller(alpha: 0, origine: cadreZoneFinal.offsetBy(dx: 0, dy: -Self.glisse).origin, duree: dureeVoulue, entree: false) { [weak self] in
+            if let self, !self.ledge.interface.zoneDeployee { self.zone.orderOut(nil) }
         }
         verifierPlusTard()
     }

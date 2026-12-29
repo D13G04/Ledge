@@ -29,10 +29,18 @@ final class Sentinelle {
     }
 
     private func verifier(encore: Bool = true) {
-        guard !fenetre.occlusionState.contains(.visible) else { vueEnsemble = false; return }
+        guard !fenetre.occlusionState.contains(.visible) else { attendreFin(); return }
         // Écran éteint ou verrouillé : la fenêtre disparaît aussi, mais le Dock n'occupe pas l'écran.
         if Self.dockDeploye() { vueEnsemble = true }
         else if encore { DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.verifier(encore: false) } }
+    }
+
+    /// La fenêtre témoin revient dès le début de la fermeture. La fin réelle est celle où le Dock rend l'écran :
+    /// une demi-seconde plus tard environ, suivie de près puis abandonnée après deux secondes.
+    private func attendreFin(_ reste: Int = 40) {
+        guard vueEnsemble, fenetre.occlusionState.contains(.visible) else { return }
+        guard reste > 0, Self.dockDeploye() else { vueEnsemble = false; return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in self?.attendreFin(reste - 1) }
     }
 
     private static func dockDeploye() -> Bool {

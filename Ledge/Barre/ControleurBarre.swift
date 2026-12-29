@@ -335,7 +335,10 @@ final class ControleurBarre: ActionsBarre {
     // MARK: Vue d'ensemble (Mission Control)
 
     /// Comme le Dock d'Apple, la barre monte et redescend au rythme exact de la vue d'ensemble.
+    /// Débuts et fins de vue d'ensemble, pour interpréter un essai échoué.
+    private(set) var journal: [(t: Double, s: String)] = []
     private func debutVueEnsemble() {
+        if Arguments.essais != nil { journal.append((ProcessInfo.processInfo.systemUptime, "début")) }
         visibleAvantVueEnsemble = visible
         guard mode != .toujoursVisible, !visible, tailleBarre.width > 0 else { return }
         visible = true
@@ -362,7 +365,9 @@ final class ControleurBarre: ActionsBarre {
         poser(1)
     }
 
+    func simulerVueEnsemble(debut: Bool) { debut ? debutVueEnsemble() : finVueEnsemble() }
     private func finVueEnsemble() {
+        if Arguments.essais != nil { journal.append((ProcessInfo.processInfo.systemUptime, "fin")) }
         energieEnAttente = false
         guard sortie != nil else { verifierPlusTard(0.1); return }
         sortie = nil
@@ -370,7 +375,8 @@ final class ControleurBarre: ActionsBarre {
         fermerPanneau(); replierZone()
         ranger()
         placerDeclencheur(); majEnergie()
-        if mode == .eviteFenetres { evaluer() }
+        // Le mode ou les réglages ont pu changer pendant la vue d'ensemble : la barre reprend l'état voulu maintenant.
+        evaluer()
     }
 
     /// Cachée, la barre reste prête, transparente et insensible à la souris : recréer sa fenêtre en verre

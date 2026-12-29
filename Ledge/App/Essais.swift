@@ -11,8 +11,16 @@ enum Essais {
 #if DEBUG
         Task {
             var r: [Resultat] = []
-            func noter(_ nom: String, _ ok: Bool, _ detail: String = "") {
-                r.append(Resultat(nom: nom, reussi: ok, detail: detail))
+            // La vraie souris peut survoler la barre pendant les essais : on note ses passages en bas de l'écran.
+            var dernierPassage: Double?
+            let temoinSouris = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { _ in
+                MainActor.assumeIsolated { if NSEvent.mouseLocation.y < 260 { dernierPassage = ProcessInfo.processInfo.systemUptime } }
+            }
+            defer { temoinSouris.invalidate() }
+            @MainActor func noter(_ nom: String, _ ok: Bool, _ detail: String = "") {
+                let t = ProcessInfo.processInfo.systemUptime
+                let vues = barre.journal.map { "\($0.s) il y a \(String(format: "%.1f", t - $0.t)) s" }.suffix(4)
+                r.append(Resultat(nom: nom, reussi: ok, detail: ok ? detail : "\(detail) [Mission Control : \(vues.isEmpty ? "jamais ouvert" : vues.joined(separator: ", ")) ; vraie souris en bas : \(dernierPassage.map { "il y a \(String(format: "%.1f", t - $0)) s" } ?? "jamais")]"))
                 if let d = try? JSONEncoder().encode(r) { try? d.write(to: sortie) }
             }
             func attendre(_ s: Double) async { try? await Task.sleep(for: .seconds(s)) }
@@ -400,6 +408,13 @@ enum Essais {
             noter("Mode éviter les fenêtres", barre.presente == !touchee || surBarre, "fenêtre sur la barre : \(touchee), barre visible : \(barre.presente)")
             ledge.magasin.modifier { $0.visibilite = .toujoursVisible }; await attendre(0.6)
             noter("Retour au mode toujours visible", barre.presente)
+
+            // Mode changé pendant la vue d'ensemble : la barre doit revenir
+            ledge.magasin.modifier { $0.visibilite = .toujoursCachee }; await attendre(0.8)
+            barre.simulerVueEnsemble(debut: true)
+            ledge.magasin.modifier { $0.visibilite = .toujoursVisible }; await attendre(0.3)
+            barre.simulerVueEnsemble(debut: false); await attendre(0.5)
+            noter("Mode changé pendant la vue d’ensemble : la barre reste", barre.presente && barre.barre.alphaValue == 1)
 
             // Pile : les trois premiers widgets dans une case
             let avantPile = ledge.magasin.profil.widgets

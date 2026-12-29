@@ -78,7 +78,7 @@ struct ContenuReglages: View {
             case .apparence: ReglageApparence(ledge: ledge)
             case .visibilite: ReglageVisibilite(ledge: ledge)
             case .dock: ReglageDock(ledge: ledge)
-            case .autorisations: ReglageAutorisations()
+            case .autorisations: ReglageAutorisations(ledge: ledge)
             case .profils: ReglageProfils(ledge: ledge)
             }
         }
@@ -220,7 +220,9 @@ private struct ReglageDock: View {
 }
 
 private struct ReglageAutorisations: View {
-    @State private var version = 0
+    let ledge: Ledge
+    @State private var etats = Self.lire()
+    private static func lire() -> [String] { Autorisation.allCases.map(ReglagesMac.etat) }
     private func usage(_ a: Autorisation) -> String {
         switch a {
         case .accessibilite: tr("Fermer et lister les fenêtres depuis la zone des apps ouvertes.")
@@ -232,22 +234,28 @@ private struct ReglageAutorisations: View {
     var body: some View {
         Form {
             Section {
-                ForEach(Autorisation.allCases) { a in
+                ForEach(Array(zip(Autorisation.allCases, etats)), id: \.0) { a, etat in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(a.titre)
                             Text(usage(a)).font(.callout).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Text(ReglagesMac.etat(a)).foregroundStyle(.secondary)
+                        Text(etat).foregroundStyle(.secondary)
                         Button("Ouvrir…") { ReglagesMac.ouvrir(a) }
                     }
                 }
             } footer: { Text("Ledge demande chaque autorisation au premier usage de la fonction, jamais au démarrage. Sans elle, tout le reste marche.") }
         }
         .formStyle(.grouped)
-        .id(version)
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in version += 1 }
+        // macOS n'annonce pas ces changements : relecture chaque seconde, seulement tant que cette page est à l'écran.
+        .task(id: ledge.interface.reglagesOuverts) {
+            repeat {
+                let e = Self.lire()
+                if e != etats { etats = e }
+                try? await Task.sleep(for: .seconds(1), tolerance: .milliseconds(300))
+            } while !Task.isCancelled && ledge.interface.reglagesOuverts
+        }
     }
 }
 

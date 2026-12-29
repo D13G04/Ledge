@@ -2,8 +2,8 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let depot = DefinitionWidget(
-        id: "depot", nom: "Dépôt de fichiers", categorie: .outils, symbole: "tray.and.arrow.down", couleur: .blue,
-        resume: "Pose des fichiers ici, reprends-les plus tard.", exemple: "2 fichiers", creer: MoteurDepot.init)
+        id: "depot", nom: tr("Dépôt de fichiers"), categorie: .outils, symbole: "tray.and.arrow.down", couleur: .blue,
+        resume: tr("Pose des fichiers ici, reprends-les plus tard."), exemple: tr("2 fichiers"), creer: MoteurDepot.init)
 }
 
 /// Garde seulement des raccourcis : les fichiers ne sont ni copiés ni déplacés.
@@ -18,10 +18,10 @@ extension DefinitionWidget {
         garder(fichiers + nouveaux)
         return !nouveaux.isEmpty
     }
-    override var description: String { "Dépôt : \(fichiers.count) fichiers" }
-    override var gabarit: Gabarit? { Gabarit(valeurs: ["88 fichiers"], legendes: ["Dépôt"]) }
+    override var description: String { tr("Dépôt : \(fichiers.count) fichiers") }
+    override var gabarit: Gabarit? { Gabarit(valeurs: [tr("88 fichiers")], legendes: [tr("Dépôt")]) }
     override func compact() -> AnyView {
-        AnyView(Compact(symbole: fiche.symbole, valeur: fichiers.isEmpty ? "Vide" : fichiers.count == 1 ? "1 fichier" : "\(fichiers.count) fichiers", legende: "Dépôt")
+        AnyView(Compact(symbole: fiche.symbole, valeur: fichiers.isEmpty ? tr("Vide") : fichiers.count == 1 ? tr("1 fichier") : tr("\(fichiers.count) fichiers"), legende: tr("Dépôt"))
             .dropDestination(for: URL.self) { l, _ in self.deposer(l) })
     }
     override func panneau() -> AnyView {

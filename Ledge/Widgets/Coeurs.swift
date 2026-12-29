@@ -3,8 +3,8 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let coeurs = DefinitionWidget(
-        id: "coeurs", nom: "Processeur par cœur", categorie: .stats, symbole: "chart.bar", couleur: .blue,
-        resume: "La charge de chaque cœur, côte à côte.", exemple: "14 cœurs",
+        id: "coeurs", nom: tr("Processeur par cœur"), categorie: .stats, symbole: "chart.bar", couleur: .blue,
+        resume: tr("La charge de chaque cœur, côte à côte."), exemple: tr("14 cœurs"),
         periode: (4, 1.5), creer: MoteurCoeurs.init)
 }
 
@@ -19,7 +19,7 @@ extension DefinitionWidget {
         _ = Horloge.partagee.alarme(.now + 1) { [weak self] in self?.tic() }
     }
     override func tic() {
-        guard let apres = SondeProcesseur.releverCoeurs() else { etat = .erreur("Le système n’a pas donné la charge."); return }
+        guard let apres = SondeProcesseur.releverCoeurs() else { etat = .erreur(tr("Le système n’a pas donné la charge.")); return }
         defer { avant = apres }
         guard avant.count == apres.count, avant != apres else { return }
         charges = zip(avant, apres).map { ChargeProcesseur(avant: $0, apres: $1).total }
@@ -45,10 +45,10 @@ extension DefinitionWidget {
         return l.sorted { $0.0 < $1.0 }.map(\.1)
     }
     private func nom(_ i: Int) -> String {
-        guard types.count == charges.count, let t = types[i] else { return "Cœur \(i + 1)" }
-        return "Cœur \(i + 1), \(t == "E" ? "économe" : "performant")"
+        guard types.count == charges.count, let t = types[i] else { return tr("Cœur \(i + 1)") }
+        return tr("Cœur \(i + 1), \(t == "E" ? tr("économe") : tr("performant"))")
     }
-    override var description: String { "Processeur par cœur, le plus chargé à \(Formats.pourcent(charges.max() ?? 0))" }
+    override var description: String { tr("Processeur par cœur, le plus chargé à \(Formats.pourcent(charges.max() ?? 0))") }
     override func compact() -> AnyView { AnyView(Barres(valeurs: charges)) }
     override func panneau() -> AnyView {
         AnyView(VStack(spacing: 7) {

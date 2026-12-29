@@ -2,8 +2,8 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let minuteur = DefinitionWidget(
-        id: "minuteur", nom: "Minuteur", categorie: .outils, symbole: "timer", couleur: .orange,
-        resume: "Compte à rebours avec un son à la fin.", exemple: "4:32", creer: MoteurMinuteur.init)
+        id: "minuteur", nom: tr("Minuteur"), categorie: .outils, symbole: "timer", couleur: .orange,
+        resume: tr("Compte à rebours avec un son à la fin."), exemple: "4:32", creer: MoteurMinuteur.init)
 }
 
 @Observable final class MoteurMinuteur: Moteur {
@@ -40,11 +40,11 @@ extension DefinitionWidget {
     func arreterCompte() { changer(Etat(duree: e.duree)) }
     func regler(_ minutes: Int) { changer(Etat(duree: minutes * 60)) }
 
-    override var description: String { e.termine ? "Minuteur terminé" : "Minuteur : \(Formats.chrono(restant))" }
-    override var gabarit: Gabarit? { Gabarit(valeurs: [e.duree >= 3600 ? "8:88:88" : "88:88", "Terminé"], legendes: ["En pause", "Minuteur"]) }
+    override var description: String { e.termine ? tr("Minuteur terminé") : tr("Minuteur : \(Formats.chrono(restant))") }
+    override var gabarit: Gabarit? { Gabarit(valeurs: [e.duree >= 3600 ? "8:88:88" : "88:88", tr("Terminé")], legendes: [tr("En pause"), tr("Minuteur")]) }
     override func compact() -> AnyView {
-        AnyView(Compact(symbole: e.termine ? "bell" : fiche.symbole, valeur: e.termine ? "Terminé" : Formats.chrono(restant),
-                        legende: e.pause != nil ? "En pause" : "Minuteur", teinte: e.termine ? .red : nil, jauge: e.termine ? 1 : Double(restant) / Double(max(e.duree, 1))))
+        AnyView(Compact(symbole: e.termine ? "bell" : fiche.symbole, valeur: e.termine ? tr("Terminé") : Formats.chrono(restant),
+                        legende: e.pause != nil ? tr("En pause") : tr("Minuteur"), teinte: e.termine ? .red : nil, jauge: e.termine ? 1 : Double(restant) / Double(max(e.duree, 1))))
     }
     override func panneau() -> AnyView { AnyView(Panneau(m: self)) }
 
@@ -52,7 +52,7 @@ extension DefinitionWidget {
         let m: MoteurMinuteur
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
-                Text(m.e.termine ? "Terminé" : Formats.chrono(m.restant)).font(.system(size: 34, weight: .semibold)).monospacedDigit()
+                Text(m.e.termine ? tr("Terminé") : Formats.chrono(m.restant)).font(.system(size: 34, weight: .semibold)).monospacedDigit()
                 if m.e.fin != nil || m.e.pause != nil {
                     Jauge(parts: [(1 - Double(m.restant) / Double(max(m.e.duree, 1)), .accentColor)])
                     HStack {

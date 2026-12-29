@@ -20,16 +20,16 @@ enum ReglagesMac {
     static func etat(_ a: Autorisation) -> String {
         func ek(_ t: EKEntityType) -> String {
             switch EKEventStore.authorizationStatus(for: t) {
-            case .fullAccess: "Accordée"
-            case .notDetermined: "Pas encore demandée"
-            default: "Refusée"
+            case .fullAccess: tr("Accordée")
+            case .notDetermined: tr("Pas encore demandée")
+            default: tr("Refusée")
             }
         }
         return switch a {
-        case .accessibilite: Fenetres.autorise ? "Accordée" : "Non accordée"
+        case .accessibilite: Fenetres.autorise ? tr("Accordée") : tr("Non accordée")
         case .calendrier: ek(.event)
         case .rappels: ek(.reminder)
-        case .automatisation: "Gérée app par app"
+        case .automatisation: tr("Gérée app par app")
         }
     }
 }

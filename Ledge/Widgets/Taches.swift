@@ -2,8 +2,8 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let taches = DefinitionWidget(
-        id: "taches", nom: "Liste de tâches", categorie: .organisation, symbole: "checkmark.circle", couleur: .green,
-        resume: "Une petite liste à cocher, propre à Ledge.", exemple: "2 à faire", creer: MoteurTaches.init)
+        id: "taches", nom: tr("Liste de tâches"), categorie: .organisation, symbole: "checkmark.circle", couleur: .green,
+        resume: tr("Une petite liste à cocher, propre à Ledge."), exemple: tr("2 à faire"), creer: MoteurTaches.init)
 }
 
 struct Tache: Codable, Identifiable, Equatable { var id = UUID(); var texte: String; var faite = false }
@@ -17,10 +17,10 @@ struct Tache: Codable, Identifiable, Equatable { var id = UUID(); var texte: Str
         if !t.isEmpty { modifier { $0.append(Tache(texte: t)) } }
     }
     private var restantes: Int { liste.filter { !$0.faite }.count }
-    override var description: String { "\(restantes) tâches à faire" }
-    override var gabarit: Gabarit? { Gabarit(valeurs: ["88 à faire", "Tout est fait"], legendes: ["Tâches"]) }
+    override var description: String { tr("\(restantes) tâches à faire") }
+    override var gabarit: Gabarit? { Gabarit(valeurs: [tr("88 à faire"), tr("Tout est fait")], legendes: [tr("Tâches")]) }
     override func compact() -> AnyView {
-        AnyView(Compact(symbole: fiche.symbole, valeur: liste.isEmpty ? "Aucune" : restantes == 0 ? "Tout est fait" : "\(restantes) à faire", legende: "Tâches"))
+        AnyView(Compact(symbole: fiche.symbole, valeur: liste.isEmpty ? tr("Aucune") : restantes == 0 ? tr("Tout est fait") : tr("\(restantes) à faire"), legende: tr("Tâches")))
     }
     override func panneau() -> AnyView { AnyView(Panneau(m: self)) }
 

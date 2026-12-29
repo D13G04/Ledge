@@ -6,6 +6,7 @@ enum SectionReglages: String, CaseIterable, Identifiable {
     case general = "Général", apps = "Apps", widgets = "Widgets", apparence = "Apparence", visibilite = "Visibilité"
     case dock = "Dock et menus", autorisations = "Autorisations", profils = "Profils"
     var id: String { rawValue }
+    var titre: String { tr(String.LocalizationValue(rawValue)) }
     var symbole: String {
         switch self {
         case .general: "gearshape"
@@ -25,7 +26,7 @@ final class FenetreReglages {
     init(ledge: Ledge) {
         fenetre = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 780, height: 540),
                            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: true)
-        fenetre.title = "Réglages de Ledge"
+        fenetre.title = tr("Réglages de Ledge")
         fenetre.isReleasedWhenClosed = false
         fenetre.contentMinSize = NSSize(width: 700, height: 460)
         fenetre.contentViewController = NSHostingController(rootView: VueReglages(ledge: ledge))
@@ -52,12 +53,12 @@ struct VueReglages: View {
         @Bindable var i = ledge.interface
         NavigationSplitView {
             List(SectionReglages.allCases, selection: Binding(get: { i.section }, set: { if let s = $0 { i.section = s } })) { s in
-                Label(s.rawValue, systemImage: s.symbole).tag(s)
+                Label(s.titre, systemImage: s.symbole).tag(s)
             }
             .navigationSplitViewColumnWidth(190)
             .toolbar(removing: .sidebarToggle)
         } detail: {
-            ContenuReglages(ledge: ledge, section: i.section).navigationTitle(i.section.rawValue)
+            ContenuReglages(ledge: ledge, section: i.section).navigationTitle(i.section.titre)
         }
     }
 }
@@ -214,10 +215,10 @@ private struct ReglageAutorisations: View {
     @State private var version = 0
     private func usage(_ a: Autorisation) -> String {
         switch a {
-        case .accessibilite: "Fermer et lister les fenêtres depuis la zone des apps ouvertes."
-        case .calendrier: "Widgets Prochain événement et Agenda du jour."
-        case .rappels: "Widget Rappels."
-        case .automatisation: "Widgets Musique et Corbeille."
+        case .accessibilite: tr("Fermer et lister les fenêtres depuis la zone des apps ouvertes.")
+        case .calendrier: tr("Widgets Prochain événement et Agenda du jour.")
+        case .rappels: tr("Widget Rappels.")
+        case .automatisation: tr("Widgets Musique et Corbeille.")
         }
     }
     var body: some View {
@@ -226,7 +227,7 @@ private struct ReglageAutorisations: View {
                 ForEach(Autorisation.allCases) { a in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(a.rawValue)
+                            Text(a.titre)
                             Text(usage(a)).font(.callout).foregroundStyle(.secondary)
                         }
                         Spacer()
@@ -269,8 +270,8 @@ private struct ReglageProfils: View {
                 Text("Dans Réglages Système, choisis un mode, puis Filtres de concentration, Ajouter un filtre, Ledge, et le profil voulu. Ton profil habituel revient quand le mode se termine.")
             }
             HStack {
-                Button("Nouveau profil") { m.modifier { $0.ajouter(Profil(nom: "Nouveau profil")) } }
-                Button("Dupliquer « \(m.profil.nom) »") { m.modifier { $0.ajouter(m.profil.copie(nom: "\(m.profil.nom) copie")) } }
+                Button("Nouveau profil") { m.modifier { $0.ajouter(Profil(nom: tr("Nouveau profil"))) } }
+                Button("Dupliquer « \(m.profil.nom) »") { m.modifier { $0.ajouter(m.profil.copie(nom: tr("\(m.profil.nom) copie"))) } }
             }
         }
         .formStyle(.grouped)

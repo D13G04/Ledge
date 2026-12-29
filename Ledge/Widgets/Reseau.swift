@@ -3,8 +3,8 @@ import SystemConfiguration
 
 extension DefinitionWidget {
     static let reseau = DefinitionWidget(
-        id: "reseau", nom: "Réseau", categorie: .stats, symbole: "arrow.up.arrow.down", couleur: .blue,
-        resume: "Débit reçu et envoyé en direct.", exemple: "↓ 1,2 Mo/s",
+        id: "reseau", nom: tr("Réseau"), categorie: .stats, symbole: "arrow.up.arrow.down", couleur: .blue,
+        resume: tr("Débit reçu et envoyé en direct."), exemple: "↓ \(Formats.debit(1_200_000))",
         periode: (4, 1.5), creer: MoteurReseau.init)
 }
 
@@ -69,7 +69,7 @@ nonisolated struct ReleveReseau: Equatable, Sendable {
 
     override func demarrer() { _ = Horloge.partagee.alarme(.now + 1.2) { [weak self] in self?.tic() } }
     override func tic() {
-        guard let r = ReleveReseau.relever() else { etat = .erreur("Le système n’a pas donné les compteurs réseau."); return }
+        guard let r = ReleveReseau.relever() else { etat = .erreur(tr("Le système n’a pas donné les compteurs réseau.")); return }
         let t = Date.now
         defer { avant = (r, t) }
         guard let a = avant, t.timeIntervalSince(a.t) > 0.5 else { return }
@@ -83,8 +83,8 @@ nonisolated struct ReleveReseau: Equatable, Sendable {
         etat = .pret
     }
     override func panneauChange() { if panneauOuvert { liaison = ReleveReseau.principale() } }
-    override var description: String { "Réseau : reçu \(Formats.debit(recu)), envoyé \(Formats.debit(envoye))" }
-    override var gabarit: Gabarit? { Gabarit(valeurs: ["↓ 888 Mo/s"], legendes: ["↑ 888 Mo/s"]) }
+    override var description: String { tr("Réseau : reçu \(Formats.debit(recu)), envoyé \(Formats.debit(envoye))") }
+    override var gabarit: Gabarit? { Gabarit(valeurs: ["↓ \(Formats.debit(888e6))"], legendes: ["↑ \(Formats.debit(888e6))"]) }
     override func compact() -> AnyView {
         AnyView(Compact(symbole: fiche.symbole, valeur: "↓ \(Formats.debit(recu))", legende: "↑ \(Formats.debit(envoye))"))
     }
@@ -95,13 +95,13 @@ nonisolated struct ReleveReseau: Equatable, Sendable {
         var body: some View {
             let haut = max(m.histoRecu.max() ?? 0, m.histoEnvoye.max() ?? 0, 100_000)
             VStack(alignment: .leading, spacing: 8) {
-                Ligne(titre: "Reçu", valeur: Formats.debit(m.recu), couleur: .blue)
+                Ligne(titre: tr("Reçu"), valeur: Formats.debit(m.recu), couleur: .blue)
                 Courbe(valeurs: m.histoRecu, maximum: haut, couleur: .blue)
-                Ligne(titre: "Envoyé", valeur: Formats.debit(m.envoye), couleur: .orange)
+                Ligne(titre: tr("Envoyé"), valeur: Formats.debit(m.envoye), couleur: .orange)
                 Courbe(valeurs: m.histoEnvoye, maximum: haut, couleur: .orange)
                 Divider()
-                Ligne(titre: "Depuis l’ajout du widget", valeur: "↓ \(Formats.disque(Int64(m.totalRecu)))  ↑ \(Formats.disque(Int64(m.totalEnvoye)))")
-                if let l = m.liaison { Ligne(titre: "Adresse locale (\(l.nom))", valeur: l.adresse ?? "Aucune") }
+                Ligne(titre: tr("Depuis l’ajout du widget"), valeur: "↓ \(Formats.disque(Int64(m.totalRecu)))  ↑ \(Formats.disque(Int64(m.totalEnvoye)))")
+                if let l = m.liaison { Ligne(titre: tr("Adresse locale (\(l.nom))"), valeur: l.adresse ?? tr("Aucune")) }
                 else { Text("Pas de connexion au réseau").font(.callout).foregroundStyle(.secondary) }
             }
         }

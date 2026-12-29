@@ -22,7 +22,7 @@ struct FiltreConcentration: SetFocusFilterIntent {
     static let title: LocalizedStringResource = "Choisir un profil de barre"
     static let description: IntentDescription? = "Affiche un profil de Ledge pendant ce mode de concentration."
     @Parameter(title: "Profil") var profil: ProfilConcentration?
-    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "Profil de barre", subtitle: "\(profil?.nom ?? "Aucun")") }
+    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "Profil de barre", subtitle: "\(profil?.nom ?? tr("Aucun"))") }
 
     func perform() async throws -> some IntentResult {
         let id = profil?.id

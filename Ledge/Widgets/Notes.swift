@@ -2,8 +2,8 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let notes = DefinitionWidget(
-        id: "notes", nom: "Notes rapides", categorie: .outils, symbole: "note.text", couleur: .yellow,
-        resume: "Un bloc-notes toujours à portée, le même dans tous les profils.", exemple: "Pain, lait", creer: MoteurNotes.init)
+        id: "notes", nom: tr("Notes rapides"), categorie: .outils, symbole: "note.text", couleur: .yellow,
+        resume: tr("Un bloc-notes toujours à portée, le même dans tous les profils."), exemple: tr("Pain, lait"), creer: MoteurNotes.init)
 }
 
 @Observable final class MoteurNotes: Moteur {
@@ -25,8 +25,8 @@ extension DefinitionWidget {
         ecrireDonnees(texte, "notes")
     }
     private var premiere: String { texte.split(whereSeparator: \.isNewline).first.map { $0.trimmingCharacters(in: .whitespaces) } ?? "" }
-    override var description: String { premiere.isEmpty ? "Notes rapides" : "Notes : \(premiere)" }
-    override func compact() -> AnyView { AnyView(Compact(symbole: fiche.symbole, valeur: premiere.isEmpty ? "Notes" : premiere, legende: premiere.isEmpty ? "Vide" : "Notes")) }
+    override var description: String { premiere.isEmpty ? tr("Notes rapides") : tr("Notes : \(premiere)") }
+    override func compact() -> AnyView { AnyView(Compact(symbole: fiche.symbole, valeur: premiere.isEmpty ? tr("Notes") : premiere, legende: premiere.isEmpty ? tr("Vide") : tr("Notes"))) }
     override func panneau() -> AnyView { AnyView(Panneau(m: self)) }
 
     private struct Panneau: View {

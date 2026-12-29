@@ -91,6 +91,7 @@
 				MARKETING_VERSION = 0.1;
 				SDKROOT = macosx;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_VERSION = 6.0;
 			}; name = Debug; };
@@ -107,11 +108,12 @@
 				MARKETING_VERSION = 0.1;
 				SDKROOT = macosx;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_VERSION = 6.0;
 			}; name = Release; };
 		1ED6E0000000000000000021 = {isa = XCConfigurationList; buildConfigurations = (1ED6E000000000000000001F, 1ED6E0000000000000000020); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-		1ED6E0000000000000000022 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 2700; LastUpgradeCheck = 2700; }; buildConfigurationList = 1ED6E0000000000000000021; developmentRegion = fr; hasScannedForEncodings = 0; knownRegions = (fr, Base); mainGroup = 1ED6E0000000000000000009; minimizedProjectReferenceProxies = 1; preferredProjectObjectVersion = 77; productRefGroup = 1ED6E0000000000000000008; projectDirPath = ""; projectRoot = ""; targets = (1ED6E000000000000000000D, 1ED6E0000000000000000014, 1ED6E000000000000000001B); };
+		1ED6E0000000000000000022 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 2700; LastUpgradeCheck = 2700; }; buildConfigurationList = 1ED6E0000000000000000021; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, fr, Base); mainGroup = 1ED6E0000000000000000009; minimizedProjectReferenceProxies = 1; preferredProjectObjectVersion = 77; productRefGroup = 1ED6E0000000000000000008; projectDirPath = ""; projectRoot = ""; targets = (1ED6E000000000000000000D, 1ED6E0000000000000000014, 1ED6E000000000000000001B); };
 	};
 	rootObject = 1ED6E0000000000000000022;
 }

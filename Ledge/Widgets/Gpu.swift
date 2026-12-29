@@ -3,8 +3,8 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let gpu = DefinitionWidget(
-        id: "gpu", nom: "Puce graphique", categorie: .stats, symbole: "cube.transparent", couleur: .teal,
-        resume: "Charge de la puce graphique.", exemple: "8 %", periode: (5, 2), creer: MoteurGpu.init)
+        id: "gpu", nom: tr("Puce graphique"), categorie: .stats, symbole: "cube.transparent", couleur: .teal,
+        resume: tr("Charge de la puce graphique."), exemple: Formats.pourcent(0.08), periode: (5, 2), creer: MoteurGpu.init)
 }
 
 @Observable final class MoteurGpu: Moteur {
@@ -28,15 +28,15 @@ extension DefinitionWidget {
         }
         echec()
     }
-    private func echec() { etat = .erreur("Ce Mac ne publie pas la charge de sa puce graphique.") }
-    override var description: String { "Puce graphique : \(Formats.pourcent(charge))" }
-    override var gabarit: Gabarit? { Gabarit(valeurs: ["100 %"], legendes: ["Graphique"]) }
-    override func compact() -> AnyView { AnyView(Compact(symbole: fiche.symbole, valeur: Formats.pourcent(charge), legende: "Graphique", jauge: charge)) }
+    private func echec() { etat = .erreur(tr("Ce Mac ne publie pas la charge de sa puce graphique.")) }
+    override var description: String { tr("Puce graphique : \(Formats.pourcent(charge))") }
+    override var gabarit: Gabarit? { Gabarit(valeurs: [Formats.pourcent(1)], legendes: [tr("Graphique")]) }
+    override func compact() -> AnyView { AnyView(Compact(symbole: fiche.symbole, valeur: Formats.pourcent(charge), legende: tr("Graphique"), jauge: charge)) }
     override func panneau() -> AnyView {
         AnyView(VStack(alignment: .leading, spacing: 8) {
             Text(Formats.pourcent(charge)).font(.system(size: 30, weight: .semibold)).monospacedDigit()
             Courbe(valeurs: historique, maximum: 1)
-            if let m = memoire { Ligne(titre: "Mémoire utilisée", valeur: Formats.memoire(m)) }
+            if let m = memoire { Ligne(titre: tr("Mémoire utilisée"), valeur: Formats.memoire(m)) }
         })
     }
 }

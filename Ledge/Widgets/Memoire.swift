@@ -2,10 +2,10 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let memoire = DefinitionWidget(
-        id: "memoire", nom: "Mémoire", categorie: .stats, symbole: "memorychip", couleur: .indigo,
-        resume: "Mémoire utilisée, compressée et fichier d’échange.", exemple: "61 %",
+        id: "memoire", nom: tr("Mémoire"), categorie: .stats, symbole: "memorychip", couleur: .indigo,
+        resume: tr("Mémoire utilisée, compressée et fichier d’échange."), exemple: Formats.pourcent(0.61),
         periode: (5, 2),
-        options: [OptionWidget(id: "unite", titre: "Afficher", genre: .choix([("pourcent", "Pourcentage"), ("go", "Gigaoctets")], "pourcent"))],
+        options: [OptionWidget(id: "unite", titre: tr("Afficher"), genre: .choix([("pourcent", tr("Pourcentage")), ("go", tr("Gigaoctets"))], "pourcent"))],
         creer: MoteurMemoire.init)
 }
 
@@ -43,19 +43,19 @@ nonisolated struct ReleveMemoire: Equatable, Sendable {
     private(set) var pression = 1
 
     override func tic() {
-        guard let r = ReleveMemoire.relever() else { etat = .erreur("Le système n’a pas donné l’état de la mémoire."); return }
+        guard let r = ReleveMemoire.relever() else { etat = .erreur(tr("Le système n’a pas donné l’état de la mémoire.")); return }
         releve = r
         historique.pousser(r.part)
         var p: Int32 = 1, t = MemoryLayout<Int32>.size
         if sysctlbyname("kern.memorystatus_vm_pressure_level", &p, &t, nil, 0) == 0 { pression = Int(p) }
         etat = .pret
     }
-    private var textePression: String { pression >= 4 ? "Critique" : pression >= 2 ? "Élevée" : "Normale" }
+    private var textePression: String { pression >= 4 ? tr("Critique") : pression >= 2 ? tr("Élevée") : tr("Normale") }
     private var teinte: Color? { pression >= 4 ? .red : pression >= 2 ? .orange : nil }
     private var valeur: String { choix("unite") == "go" ? Formats.memoire(releve.utilisee) : Formats.pourcent(releve.part) }
-    override var description: String { "Mémoire : \(Formats.memoire(releve.utilisee)) sur \(Formats.memoire(releve.totale))" }
-    override var gabarit: Gabarit? { Gabarit(valeurs: choix("unite") == "go" ? ["88,8 Go", "1 023 Mo"] : ["100 %"], legendes: ["Mémoire"]) }
-    override func compact() -> AnyView { AnyView(Compact(symbole: fiche.symbole, valeur: valeur, legende: "Mémoire", teinte: teinte, jauge: releve.part)) }
+    override var description: String { tr("Mémoire : \(Formats.memoire(releve.utilisee)) sur \(Formats.memoire(releve.totale))") }
+    override var gabarit: Gabarit? { Gabarit(valeurs: choix("unite") == "go" ? [Formats.memoire(95_348_273_971), Formats.memoire(1023 << 20)] : [Formats.pourcent(1)], legendes: [tr("Mémoire")]) }
+    override func compact() -> AnyView { AnyView(Compact(symbole: fiche.symbole, valeur: valeur, legende: tr("Mémoire"), teinte: teinte, jauge: releve.part)) }
     override func panneau() -> AnyView { AnyView(Panneau(m: self)) }
 
     private struct Panneau: View {
@@ -69,12 +69,12 @@ nonisolated struct ReleveMemoire: Equatable, Sendable {
                 }
                 Jauge(parts: [(Double(r.apps) / t, .blue), (Double(r.residente) / t, .orange), (Double(r.compressee) / t, .purple)])
                 Ligne(titre: "Apps", valeur: Formats.memoire(r.apps), couleur: .blue)
-                Ligne(titre: "Réservée au système", valeur: Formats.memoire(r.residente), couleur: .orange)
-                Ligne(titre: "Compressée", valeur: Formats.memoire(r.compressee), couleur: .purple)
-                Ligne(titre: "Fichiers en cache", valeur: Formats.memoire(r.cache))
+                Ligne(titre: tr("Réservée au système"), valeur: Formats.memoire(r.residente), couleur: .orange)
+                Ligne(titre: tr("Compressée"), valeur: Formats.memoire(r.compressee), couleur: .purple)
+                Ligne(titre: tr("Fichiers en cache"), valeur: Formats.memoire(r.cache))
                 Divider()
-                Ligne(titre: "Fichier d’échange", valeur: Formats.memoire(r.echange))
-                Ligne(titre: "Pression", valeur: m.textePression)
+                Ligne(titre: tr("Fichier d’échange"), valeur: Formats.memoire(r.echange))
+                Ligne(titre: tr("Pression"), valeur: m.textePression)
                 Courbe(valeurs: m.historique, maximum: 1)
             }
         }

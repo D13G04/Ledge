@@ -3,7 +3,7 @@ import Foundation
 nonisolated struct Lieu: Codable, Equatable, Sendable, Identifiable {
     var nom: String, latitude: Double, longitude: Double, region: String?
     var id: String { "\(latitude),\(longitude)" }
-    static let lausanne = Lieu(nom: "Lausanne", latitude: 46.516, longitude: 6.63282, region: "Vaud, Suisse")
+    static let lausanne = Lieu(nom: tr("Lausanne"), latitude: 46.516, longitude: 6.63282, region: tr("Vaud, Suisse"))
 }
 
 /// Réponse d'Open-Meteo, limitée aux champs demandés.
@@ -32,22 +32,22 @@ nonisolated struct Previsions: Codable, Equatable, Sendable {
 nonisolated enum CodeMeteo {
     static func texte(_ c: Int) -> String {
         switch c {
-        case 0: "Dégagé"
-        case 1: "Plutôt dégagé"
-        case 2: "Partiellement nuageux"
-        case 3: "Couvert"
-        case 45, 48: "Brouillard"
-        case 51, 53, 55: "Bruine"
-        case 56, 57: "Bruine verglaçante"
-        case 61: "Pluie faible"
-        case 63: "Pluie"
-        case 65: "Forte pluie"
-        case 66, 67: "Pluie verglaçante"
-        case 71, 73, 75, 77: "Neige"
-        case 80, 81, 82: "Averses"
-        case 85, 86: "Averses de neige"
-        case 95, 96, 99: "Orage"
-        default: "Inconnu"
+        case 0: tr("Dégagé")
+        case 1: tr("Plutôt dégagé")
+        case 2: tr("Partiellement nuageux")
+        case 3: tr("Couvert")
+        case 45, 48: tr("Brouillard")
+        case 51, 53, 55: tr("Bruine")
+        case 56, 57: tr("Bruine verglaçante")
+        case 61: tr("Pluie faible")
+        case 63: tr("Pluie")
+        case 65: tr("Forte pluie")
+        case 66, 67: tr("Pluie verglaçante")
+        case 71, 73, 75, 77: tr("Neige")
+        case 80, 81, 82: tr("Averses")
+        case 85, 86: tr("Averses de neige")
+        case 95, 96, 99: tr("Orage")
+        default: tr("Inconnu")
         }
     }
     static func symbole(_ c: Int, jour: Bool = true) -> String {

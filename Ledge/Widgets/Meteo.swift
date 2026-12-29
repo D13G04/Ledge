@@ -2,8 +2,8 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let meteo = DefinitionWidget(
-        id: "meteo", nom: "Météo", categorie: .organisation, symbole: "cloud.sun", couleur: .blue,
-        resume: "Temps actuel et prévisions pour la ville choisie.", exemple: "4°",
+        id: "meteo", nom: tr("Météo"), categorie: .organisation, symbole: "cloud.sun", couleur: .blue,
+        resume: tr("Temps actuel et prévisions pour la ville choisie."), exemple: "4°",
         periode: (300, 300), creer: MoteurMeteo.init)
 }
 
@@ -43,7 +43,7 @@ extension DefinitionWidget {
                 // Des données de moins de trois heures restent utiles.
                 if let m = miseAJour, Date.now.timeIntervalSince(m) < 3 * 3600 { return }
                 miseAJour = nil
-                etat = .erreur("Les données n’ont pas pu être chargées. Vérifie la connexion à Internet.")
+                etat = .erreur(tr("Les données n’ont pas pu être chargées. Vérifie la connexion à Internet."))
             }
         }
     }
@@ -57,7 +57,7 @@ extension DefinitionWidget {
     }
     private func degres(_ t: Double) -> String { "\(Int(t.rounded()))°" }
     override var description: String {
-        p.map { "\(lieu.nom) : \(degres($0.current.temperature_2m)), \(CodeMeteo.texte($0.current.weather_code).lowercased())" } ?? "Météo"
+        p.map { tr("\(lieu.nom) : \(degres($0.current.temperature_2m)), \(CodeMeteo.texte($0.current.weather_code).lowercased())") } ?? tr("Météo")
     }
     override var gabarit: Gabarit? { Gabarit(valeurs: ["-88°"], legendes: [lieu.nom]) }
     override func compact() -> AnyView {
@@ -87,7 +87,7 @@ extension DefinitionWidget {
                                 Text(Self.heure(p.hourly.time[i], fuseau)).font(.caption).foregroundStyle(.secondary)
                                 Image(systemName: CodeMeteo.symbole(p.hourly.weather_code[i])).frame(height: 16)
                                 Text(m.degres(p.hourly.temperature_2m[i])).font(.callout).monospacedDigit()
-                                Text(p.hourly.precipitation_probability[i].map { $0 >= 10 ? "\(Int($0)) %" : " " } ?? " ").font(.caption2).foregroundStyle(.blue)
+                                Text(p.hourly.precipitation_probability[i].map { $0 >= 10 ? Formats.pourcent($0 / 100) : " " } ?? " ").font(.caption2).foregroundStyle(.blue)
                             }.frame(maxWidth: .infinity)
                         }
                     }
@@ -105,10 +105,12 @@ extension DefinitionWidget {
                 if let d = m.miseAJour { Text("Open-Meteo, mis à jour à \(Formats.heure(d))").font(.caption2).foregroundStyle(.secondary) }
             }
         }
-        static func heure(_ t: Double, _ f: TimeZone) -> String { format("HH 'h'", t, f) }
+        static func heure(_ t: Double, _ f: TimeZone) -> String { format(Langue.courante == .francais ? "HH 'h'" : nil, t, f) }
         static func jour(_ t: Double, _ f: TimeZone) -> String { format("EEEE", t, f).capitalized }
-        private static func format(_ m: String, _ t: Double, _ f: TimeZone) -> String {
-            let d = DateFormatter(); d.locale = Formats.fr; d.timeZone = f; d.dateFormat = m
+        private static func format(_ m: String?, _ t: Double, _ f: TimeZone) -> String {
+            let d = DateFormatter(); d.locale = Langue.courante.locale; d.timeZone = f
+            // « j » : l’heure seule, « 3 PM » ou « 15 » selon les réglages du Mac.
+            if let m { d.dateFormat = m } else { d.setLocalizedDateFormatFromTemplate("j") }
             return d.string(from: Date(timeIntervalSince1970: t))
         }
     }

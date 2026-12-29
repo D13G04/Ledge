@@ -8,16 +8,16 @@ enum ModeVisibilite: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var titre: String {
         switch self {
-        case .toujoursVisible: "Toujours visible"
-        case .eviteFenetres: "Éviter les fenêtres"
-        case .toujoursCachee: "Toujours cachée"
+        case .toujoursVisible: tr("Toujours visible")
+        case .eviteFenetres: tr("Éviter les fenêtres")
+        case .toujoursCachee: tr("Toujours cachée")
         }
     }
     var explication: String {
         switch self {
-        case .toujoursVisible: "La barre reste affichée, sauf quand une app est en plein écran."
-        case .eviteFenetres: "La barre se cache quand une fenêtre la touche et revient quand la souris descend en bas de l’écran."
-        case .toujoursCachee: "La barre n’apparaît que lorsque la souris descend en bas de l’écran."
+        case .toujoursVisible: tr("La barre reste affichée, sauf quand une app est en plein écran.")
+        case .eviteFenetres: tr("La barre se cache quand une fenêtre la touche et revient quand la souris descend en bas de l’écran.")
+        case .toujoursCachee: tr("La barre n’apparaît que lorsque la souris descend en bas de l’écran.")
         }
     }
 }
@@ -90,9 +90,9 @@ enum StyleVerre: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var titre: String {
         switch self {
-        case .liquide: "Comme le Dock d’Apple"
-        case .givre: "Plus flou"
-        case .teinte: "Teinté"
+        case .liquide: tr("Comme le Dock d’Apple")
+        case .givre: tr("Plus flou")
+        case .teinte: tr("Teinté")
         }
     }
 }
@@ -137,7 +137,7 @@ struct Profil: Codable, Equatable, Identifiable {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = (try? c.decode(UUID.self, forKey: .id)) ?? UUID()
-        nom = (try? c.decode(String.self, forKey: .nom)) ?? "Sans nom"
+        nom = (try? c.decode(String.self, forKey: .nom)) ?? tr("Sans nom")
         apps = (try? c.decode(ListeTolerante<AppEpinglee>.self, forKey: .apps))?.elements ?? []
         widgets = (try? c.decode(ListeTolerante<InstanceWidget>.self, forKey: .widgets))?.elements ?? []
         apparence = (try? c.decode(Apparence.self, forKey: .apparence)) ?? Apparence()
@@ -225,13 +225,13 @@ struct Configuration: Codable, Equatable {
     private(set) var concentration: Concentration?
 
     init() {
-        let p = Profil(nom: "Perso")
+        let p = Profil(nom: tr("Perso"))
         profils = [p]; profilActif = p.id
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         var lus = (try? c.decode(ListeTolerante<Profil>.self, forKey: .profils))?.elements ?? []
-        if lus.isEmpty { lus = [Profil(nom: "Perso")] }
+        if lus.isEmpty { lus = [Profil(nom: tr("Perso"))] }
         profils = lus
         let voulu = try? c.decode(UUID.self, forKey: .profilActif)
         profilActif = lus.contains { $0.id == voulu } ? voulu! : lus[0].id

@@ -2,8 +2,8 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let rebours = DefinitionWidget(
-        id: "rebours", nom: "Compte à rebours", categorie: .organisation, symbole: "calendar.badge.clock", couleur: .red,
-        resume: "Nombre de jours jusqu’à une date de ton choix.", exemple: "12 jours", creer: MoteurRebours.init)
+        id: "rebours", nom: tr("Compte à rebours"), categorie: .organisation, symbole: "calendar.badge.clock", couleur: .red,
+        resume: tr("Nombre de jours jusqu’à une date de ton choix."), exemple: tr("12 jours"), creer: MoteurRebours.init)
 }
 
 @Observable final class MoteurRebours: Moteur {
@@ -11,16 +11,16 @@ extension DefinitionWidget {
     override func demarrer() { calculer(); ecouter(.NSCalendarDayChanged) { [weak self] in self?.calculer() } }
     override func optionsChangees() { calculer() }
     private var date: Date? { options["date"]?.nombre.map { Date(timeIntervalSince1970: $0) } }
-    private var titre: String { (options["titre"]?.texte ?? "").siVide("Compte à rebours") }
+    private var titre: String { (options["titre"]?.texte ?? "").siVide(tr("Compte à rebours")) }
     private func calculer() {
-        guard let d = date else { etat = .vide("Choisir"); return }
+        guard let d = date else { etat = .vide(tr("Choisir")); return }
         jours = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: .now), to: Calendar.current.startOfDay(for: d)).day ?? 0
         etat = .pret
     }
     private var texte: String {
-        switch jours { case 0: "Aujourd’hui"; case 1: "Demain"; case -1: "Hier"; case ..<0: "Il y a \(-jours) j"; default: "\(jours) jours" }
+        switch jours { case 0: tr("Aujourd’hui"); case 1: tr("Demain"); case -1: tr("Hier"); case ..<0: tr("Il y a \(-jours) j"); default: tr("\(jours) jours") }
     }
-    override var description: String { date == nil ? "Compte à rebours sans date" : "\(titre) : \(texte)" }
+    override var description: String { date == nil ? tr("Compte à rebours sans date") : "\(titre) : \(texte)" }
     override func compact() -> AnyView { AnyView(Compact(symbole: fiche.symbole, valeur: texte, legende: titre)) }
     override func panneau() -> AnyView {
         AnyView(VStack(alignment: .leading, spacing: 12) {

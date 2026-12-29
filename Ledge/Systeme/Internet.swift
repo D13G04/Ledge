@@ -31,7 +31,7 @@ nonisolated enum Internet {
     }
     static func chercherVille(_ nom: String) async throws -> [Lieu] {
         var c = URLComponents(string: "https://geocoding-api.open-meteo.com/v1/search")!
-        c.queryItems = [.init(name: "name", value: nom), .init(name: "count", value: "6"), .init(name: "language", value: "fr")]
+        c.queryItems = [.init(name: "name", value: nom), .init(name: "count", value: "6"), .init(name: "language", value: Langue.courante == .anglais ? "en" : "fr")]
         return try await lire(Villes.self, c.url!).results?.map {
             Lieu(nom: $0.name, latitude: $0.latitude, longitude: $0.longitude, region: [$0.admin1, $0.country].compactMap(\.self).joined(separator: ", "))
         } ?? []

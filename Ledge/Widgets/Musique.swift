@@ -2,10 +2,10 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let musique = DefinitionWidget(
-        id: "musique", nom: "Musique en cours", categorie: .outils, symbole: "music.note", couleur: .pink,
-        resume: "Titre et pochette en cours dans Musique ou Spotify, avec les commandes.", exemple: "Titre",
+        id: "musique", nom: tr("Musique en cours"), categorie: .outils, symbole: "music.note", couleur: .pink,
+        resume: tr("Titre et pochette en cours dans Musique ou Spotify, avec les commandes."), exemple: tr("Titre"),
         autorisation: .automatisation,
-        options: [.init(id: "pochette", titre: "Afficher la pochette", genre: .bascule(true))], creer: MoteurMusique.init)
+        options: [.init(id: "pochette", titre: tr("Afficher la pochette"), genre: .bascule(true))], creer: MoteurMusique.init)
 }
 
 /// Musique et Spotify annoncent chaque changement de titre : rien à interroger, et aucune autorisation pour lire.
@@ -21,13 +21,13 @@ extension DefinitionWidget {
     @ObservationIgnored private var recherche: Task<Void, Never>?
 
     override func demarrer() {
-        etat = .vide("Rien")
+        etat = .vide(tr("Rien"))
         for (n, app) in [("com.apple.Music.playerInfo", "Music"), ("com.spotify.client.PlaybackStateChanged", "Spotify")] {
             ecouterDistribue(n, app)
         }
         ecouter(NSWorkspace.didTerminateApplicationNotification, NSWorkspace.shared.notificationCenter) { [weak self] in
             guard let self, let p = self.piste, !Self.ouverte(p.app) else { return }
-            self.piste = nil; self.etat = .vide("Rien"); self.oublierPochette()
+            self.piste = nil; self.etat = .vide(tr("Rien")); self.oublierPochette()
         }
     }
     @ObservationIgnored private var distribues: [any NSObjectProtocol] = []
@@ -43,7 +43,7 @@ extension DefinitionWidget {
     override func optionsChangees() { oublierPochette(); chercherPochette() }
 
     func recevoir(_ app: String, _ lecture: String?, _ titre: String?, _ artiste: String?, _ album: String?, _ id: String? = nil) {
-        guard lecture != "Stopped", let titre else { piste = nil; etat = .vide("Rien"); oublierPochette(); return }
+        guard lecture != "Stopped", let titre else { piste = nil; etat = .vide(tr("Rien")); oublierPochette(); return }
         piste = Piste(titre: titre, artiste: artiste ?? "", album: album ?? "", enLecture: lecture == "Playing", app: app, id: id ?? "")
         etat = .pret
         chercherPochette()
@@ -82,7 +82,7 @@ extension DefinitionWidget {
         guard let app = piste?.app, Self.ouverte(app) else { return }
         Task { refus = await Commande.lire("/usr/bin/osascript", ["-e", "tell application \"\(app)\" to \(c)"]) == nil }
     }
-    override var description: String { piste.map { "\($0.titre), \($0.artiste)" } ?? "Aucune musique en cours" }
+    override var description: String { piste.map { "\($0.titre), \($0.artiste)" } ?? tr("Aucune musique en cours") }
     override var gabarit: Gabarit? { Gabarit(valeurs: [Gabarit.titre], legendes: [Gabarit.titre], pochette: bascule("pochette")) }
     override func compact() -> AnyView {
         guard let p = piste else { return AnyView(EmptyView()) }
@@ -107,7 +107,7 @@ extension DefinitionWidget {
                 }
                 HStack(spacing: 22) {
                     Button { self.commander("previous track") } label: { Image(systemName: "backward.fill") }.accessibilityLabel("Titre précédent")
-                    Button { self.commander("playpause") } label: { Image(systemName: p.enLecture ? "pause.fill" : "play.fill").font(.title2) }.accessibilityLabel(p.enLecture ? "Pause" : "Lecture")
+                    Button { self.commander("playpause") } label: { Image(systemName: p.enLecture ? "pause.fill" : "play.fill").font(.title2) }.accessibilityLabel(p.enLecture ? "Pause" : "musique.lecture")
                     Button { self.commander("next track") } label: { Image(systemName: "forward.fill") }.accessibilityLabel("Titre suivant")
                 }.buttonStyle(.borderless).frame(maxWidth: .infinity)
                 if refus {

@@ -2,8 +2,8 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let pressePapiers = DefinitionWidget(
-        id: "presse-papiers", nom: "Presse-papiers", categorie: .outils, symbole: "doc.on.clipboard", couleur: .orange,
-        resume: "Tes dernières copies, gardées en mémoire seulement.", exemple: "5 copies",
+        id: "presse-papiers", nom: tr("Presse-papiers"), categorie: .outils, symbole: "doc.on.clipboard", couleur: .orange,
+        resume: tr("Tes dernières copies, gardées en mémoire seulement."), exemple: tr("5 copies"),
         periode: (2, 2), creer: MoteurPressePapiers.init)
 }
 
@@ -25,14 +25,14 @@ extension DefinitionWidget {
     override func arreter() { copies = [] }
 
     override func tic() {
-        guard actif else { etat = .aActiver("Désactivé au départ. Une fois activé, Ledge garde tes 20 dernières copies en mémoire, jamais sur le disque, et ignore les mots de passe signalés comme tels."); return }
+        guard actif else { etat = .aActiver(tr("Désactivé au départ. Une fois activé, Ledge garde tes 20 dernières copies en mémoire, jamais sur le disque, et ignore les mots de passe signalés comme tels.")); return }
         let p = NSPasteboard.general
-        if p.accessBehavior == .alwaysDeny { etat = .refuse("macOS interdit à Ledge de lire le presse-papiers. Tu peux le changer dans Confidentialité et sécurité."); return }
+        if p.accessBehavior == .alwaysDeny { etat = .refuse(tr("macOS interdit à Ledge de lire le presse-papiers. Tu peux le changer dans Confidentialité et sécurité.")); return }
         if p.changeCount != dernier {
             dernier = p.changeCount
             lire(p)
         }
-        etat = copies.isEmpty ? .vide("Vide") : .pret
+        etat = copies.isEmpty ? .vide(tr("Vide")) : .pret
     }
     func lire(_ p: NSPasteboard) {
         guard !Self.confidentiel(p.types?.map(\.rawValue) ?? []) else { return }
@@ -47,12 +47,12 @@ extension DefinitionWidget {
         dernier = p.changeCount
         copies.removeAll { $0.id == c.id }; copies.insert(c, at: 0)
     }
-    func vider() { copies = []; etat = .vide("Vide") }
+    func vider() { copies = []; etat = .vide(tr("Vide")) }
 
-    override var description: String { "Presse-papiers : \(copies.count) copies" }
-    override var gabarit: Gabarit? { Gabarit(valeurs: ["88 copies"], legendes: ["Presse-papiers"]) }
+    override var description: String { tr("Presse-papiers : \(copies.count) copies") }
+    override var gabarit: Gabarit? { Gabarit(valeurs: [tr("88 copies")], legendes: [tr("Presse-papiers")]) }
     override func compact() -> AnyView {
-        AnyView(Compact(symbole: fiche.symbole, valeur: copies.count == 1 ? "1 copie" : "\(copies.count) copies", legende: "Presse-papiers"))
+        AnyView(Compact(symbole: fiche.symbole, valeur: copies.count == 1 ? tr("1 copie") : tr("\(copies.count) copies"), legende: tr("Presse-papiers")))
     }
     override func panneau() -> AnyView { AnyView(Panneau(m: self)) }
 

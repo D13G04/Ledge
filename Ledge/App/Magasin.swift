@@ -17,8 +17,8 @@ import SwiftUI
         case .lu(let c): configuration = c
         case .abime(let copie):
             configuration = Configuration()
-            avertissement = "Le fichier de réglages était illisible. Ledge est reparti des réglages de départ"
-                + (copie.map { " et a gardé l’ancien fichier sous le nom \($0.lastPathComponent)." } ?? ".")
+            avertissement = tr("Le fichier de réglages était illisible. Ledge est reparti des réglages de départ")
+                + (copie.map { tr(" et a gardé l’ancien fichier sous le nom \($0.lastPathComponent).") } ?? ".")
         }
     }
 
@@ -40,7 +40,7 @@ import SwiftUI
     func enregistrer() {
         attente?.cancel(); attente = nil
         do { try stockage.ecrire(configuration, "reglages") }
-        catch { avertissement = "Les réglages n’ont pas pu être enregistrés : \(error.localizedDescription)" }
+        catch { avertissement = tr("Les réglages n’ont pas pu être enregistrés : \(error.localizedDescription)") }
     }
 
     // MARK: Apps

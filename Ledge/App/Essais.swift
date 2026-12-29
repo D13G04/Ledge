@@ -293,9 +293,9 @@ enum Essais {
                 if l.count != 1 { mouvants.append("\(m) \(l)") }
             }
             noter("Largeur d’un widget indépendante de sa valeur", mouvants.isEmpty, "\(mouvants)")
-            for (texte, modele) in [0.0, 0.07, 0.99, 1].map({ (Formats.pourcent($0), "100 %") })
-                + [0, 5e3, 999e3, 1e6, 9.9e6, 88e6, 999e6].map({ ("↓ " + Formats.debit($0), "↓ 888 Mo/s") })
-                + [60, 7200, 86400 * 88.99].map({ (Formats.duree($0), "88 j 23 h") }) {
+            for (texte, modele) in [0.0, 0.07, 0.99, 1].map({ (Formats.pourcent($0), Formats.pourcent(1)) })
+                + [0, 5e3, 999e3, 1e6, 9.9e6, 88e6, 999e6].map({ ("↓ " + Formats.debit($0), "↓ " + Formats.debit(888e6)) })
+                + [60, 7200, 86400 * 88.99].map({ (Formats.duree($0), Formats.duree(86400 * 88.99)) }) {
                 if largeur(Compact(valeur: texte)) > largeur(Compact(valeur: modele)) + 0.5 { etroits.append(texte) }
             }
             noter("Place réservée suffisante pour les valeurs extrêmes", etroits.isEmpty, "\(etroits)")

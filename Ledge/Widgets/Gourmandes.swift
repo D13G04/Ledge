@@ -2,8 +2,8 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let gourmandes = DefinitionWidget(
-        id: "gourmandes", nom: "Apps gourmandes", categorie: .stats, symbole: "flame", couleur: .orange,
-        resume: "Les apps qui utilisent le plus le processeur et la mémoire.", exemple: "Safari",
+        id: "gourmandes", nom: tr("Apps gourmandes"), categorie: .stats, symbole: "flame", couleur: .orange,
+        resume: tr("Les apps qui utilisent le plus le processeur et la mémoire."), exemple: "Safari",
         periode: (10, 3), creer: MoteurGourmandes.init)
 }
 
@@ -50,7 +50,7 @@ actor SondeProcessus {
     private static func nom(_ pid: pid_t) -> String {
         var t = [UInt8](repeating: 0, count: 4096)
         let n = proc_pidpath(pid, &t, UInt32(t.count))
-        guard n > 0 else { return "Processus \(pid)" }
+        guard n > 0 else { return tr("Processus \(pid)") }
         let parties = String(decoding: t.prefix(Int(n)), as: UTF8.self).split(separator: "/")
         let app = parties.first { $0.hasSuffix(".app") }
         return app.map { String($0.dropLast(4)) } ?? String(parties.last ?? "")
@@ -72,7 +72,7 @@ actor SondeProcessus {
             etat = .pret
         }
     }
-    override var description: String { parProcesseur.first.map { "La plus gourmande : \($0.nom), \(Formats.pourcent($0.processeur))" } ?? fiche.nom }
+    override var description: String { parProcesseur.first.map { tr("La plus gourmande : \($0.nom), \(Formats.pourcent($0.processeur))") } ?? fiche.nom }
     override var gabarit: Gabarit? { Gabarit(valeurs: [Gabarit.titre]) }
     override func compact() -> AnyView {
         AnyView(Compact(symbole: fiche.symbole, valeur: parProcesseur.first?.nom ?? "—", legende: parProcesseur.first.map { Formats.pourcent($0.processeur) }))

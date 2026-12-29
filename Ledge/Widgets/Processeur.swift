@@ -2,8 +2,8 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let processeur = DefinitionWidget(
-        id: "processeur", nom: "Processeur", categorie: .stats, symbole: "cpu", couleur: .blue,
-        resume: "Charge totale du processeur et son évolution.", exemple: "12 %",
+        id: "processeur", nom: tr("Processeur"), categorie: .stats, symbole: "cpu", couleur: .blue,
+        resume: tr("Charge totale du processeur et son évolution."), exemple: Formats.pourcent(0.12),
         periode: (4, 1.5), creer: MoteurProcesseur.init)
 }
 
@@ -48,17 +48,17 @@ nonisolated enum SondeProcesseur {
         _ = Horloge.partagee.alarme(.now + 1) { [weak self] in self?.tic() }
     }
     override func tic() {
-        guard let apres = SondeProcesseur.releverCoeurs() else { etat = .erreur("Le système n’a pas donné la charge."); return }
+        guard let apres = SondeProcesseur.releverCoeurs() else { etat = .erreur(tr("Le système n’a pas donné la charge.")); return }
         defer { avant = apres }
         guard avant.count == apres.count, avant != apres else { return }
         charge = .moyenne(zip(avant, apres).map { ChargeProcesseur(avant: $0, apres: $1) })
         historique.pousser(charge.total)
         etat = .pret
     }
-    override var description: String { "Processeur : \(Formats.pourcent(charge.total))" }
-    override var gabarit: Gabarit? { Gabarit(valeurs: ["100 %"], legendes: ["Processeur"]) }
+    override var description: String { tr("Processeur : \(Formats.pourcent(charge.total))") }
+    override var gabarit: Gabarit? { Gabarit(valeurs: [Formats.pourcent(1)], legendes: [tr("Processeur")]) }
     override func compact() -> AnyView {
-        AnyView(Compact(symbole: fiche.symbole, valeur: Formats.pourcent(charge.total), legende: "Processeur", jauge: charge.total))
+        AnyView(Compact(symbole: fiche.symbole, valeur: Formats.pourcent(charge.total), legende: tr("Processeur"), jauge: charge.total))
     }
     override func panneau() -> AnyView { AnyView(Panneau(m: self)) }
 
@@ -69,13 +69,13 @@ nonisolated enum SondeProcesseur {
                 Text(Formats.pourcent(m.charge.total)).font(.system(size: 30, weight: .semibold)).monospacedDigit()
                 Courbe(valeurs: m.historique, maximum: 1)
                 Ligne(titre: "Apps", valeur: Formats.pourcent(m.charge.utilisateur))
-                Ligne(titre: "Système", valeur: Formats.pourcent(m.charge.systeme))
+                Ligne(titre: tr("Système"), valeur: Formats.pourcent(m.charge.systeme))
                 let l = SondeProcesseur.chargeMoyenne()
                 if l.count == 3 {
-                    Ligne(titre: "Charge 1, 5 et 15 min", valeur: l.map { String(format: "%.1f", $0) }.joined(separator: "  "))
+                    Ligne(titre: tr("Charge 1, 5 et 15 min"), valeur: l.map { String(format: "%.1f", $0) }.joined(separator: "  "))
                 }
                 Divider()
-                Text([SondeProcesseur.texte("machdep.cpu.brand_string"), "\(ProcessInfo.processInfo.processorCount) cœurs"].compactMap(\.self).joined(separator: ", "))
+                Text([SondeProcesseur.texte("machdep.cpu.brand_string"), tr("\(ProcessInfo.processInfo.processorCount) cœurs")].compactMap(\.self).joined(separator: ", "))
                     .font(.caption).foregroundStyle(.secondary)
             }
         }

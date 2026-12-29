@@ -14,7 +14,7 @@ import ServiceManagement
         guard possible else { return }
         erreur = nil
         do { try oui ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister() }
-        catch { erreur = "macOS a refusé : \(error.localizedDescription)" }
+        catch { erreur = tr("macOS a refusé : \(error.localizedDescription)") }
         actualiser()
     }
 }

@@ -4,11 +4,11 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let son = DefinitionWidget(
-        id: "son", nom: "Son", categorie: .systeme, symbole: "speaker.wave.2", couleur: .pink,
-        resume: "Volume de la sortie audio.", exemple: "50 %", creer: MoteurSon.init)
+        id: "son", nom: tr("Son"), categorie: .systeme, symbole: "speaker.wave.2", couleur: .pink,
+        resume: tr("Volume de la sortie audio."), exemple: Formats.pourcent(0.50), creer: MoteurSon.init)
     static let sortieAudio = DefinitionWidget(
-        id: "sortie-audio", nom: "Sortie audio", categorie: .systeme, symbole: "hifispeaker", couleur: .pink,
-        resume: "Choisit où le son est joué.", exemple: "Haut-parleurs", creer: MoteurSortieAudio.init)
+        id: "sortie-audio", nom: tr("Sortie audio"), categorie: .systeme, symbole: "hifispeaker", couleur: .pink,
+        resume: tr("Choisit où le son est joué."), exemple: tr("Haut-parleurs"), creer: MoteurSortieAudio.init)
 }
 
 /// Accès public à CoreAudio.
@@ -35,7 +35,7 @@ nonisolated enum Audio {
     static var sortie: AudioObjectID { lire(systeme, parDefaut, AudioObjectID(0)) ?? 0 }
     static func nom(_ o: AudioObjectID) -> String {
         var a = adresse(kAudioObjectPropertyName), n = UInt32(MemoryLayout<Unmanaged<CFString>?>.size), v: Unmanaged<CFString>?
-        return AudioObjectGetPropertyData(o, &a, 0, nil, &n, &v) == noErr ? (v?.takeRetainedValue() as String?) ?? "Sortie" : "Sortie"
+        return AudioObjectGetPropertyData(o, &a, 0, nil, &n, &v) == noErr ? (v?.takeRetainedValue() as String?) ?? tr("Sortie") : tr("Sortie")
     }
     static func sorties() -> [Sortie] {
         var a = appareils, n: UInt32 = 0
@@ -80,13 +80,13 @@ nonisolated enum Audio {
         lire()
     }
     private func lire() {
-        guard let v = Audio.lire(appareil, Audio.volume, Float32(0)) else { etat = .vide("Fixe"); return }
+        guard let v = Audio.lire(appareil, Audio.volume, Float32(0)) else { etat = .vide(tr("Fixe")); return }
         volume = Double(v); muet = Audio.lire(appareil, Audio.muet, UInt32(0)) == 1; etat = .pret
     }
-    override var description: String { muet ? "Son coupé" : "Volume : \(Formats.pourcent(volume))" }
-    override var gabarit: Gabarit? { Gabarit(valeurs: ["100 %", "Coupé"], legendes: ["Son"]) }
+    override var description: String { muet ? tr("Son coupé") : tr("Volume : \(Formats.pourcent(volume))") }
+    override var gabarit: Gabarit? { Gabarit(valeurs: [Formats.pourcent(1), tr("Coupé")], legendes: [tr("Son")]) }
     override func compact() -> AnyView {
-        AnyView(Compact(symbole: muet || volume == 0 ? "speaker.slash" : volume < 0.5 ? "speaker.wave.1" : fiche.symbole, valeur: muet ? "Coupé" : Formats.pourcent(volume), legende: "Son", jauge: muet ? 0 : Double(volume)))
+        AnyView(Compact(symbole: muet || volume == 0 ? "speaker.slash" : volume < 0.5 ? "speaker.wave.1" : fiche.symbole, valeur: muet ? tr("Coupé") : Formats.pourcent(volume), legende: tr("Son"), jauge: muet ? 0 : Double(volume)))
     }
     override func panneau() -> AnyView {
         AnyView(VStack(alignment: .leading, spacing: 10) {
@@ -110,10 +110,10 @@ nonisolated enum Audio {
         lire()
         for a in [Audio.parDefaut, Audio.appareils] { suivre(Audio.systeme, a) { [weak self] in self?.lire() } }
     }
-    private func lire() { sorties = Audio.sorties(); actuelle = Audio.sortie; etat = sorties.isEmpty ? .vide("Aucune") : .pret }
-    private var nom: String { sorties.first { $0.id == actuelle }?.nom ?? "Aucune" }
-    override var description: String { "Sortie audio : \(nom)" }
-    override func compact() -> AnyView { AnyView(Compact(symbole: fiche.symbole, valeur: nom, legende: "Sortie audio")) }
+    private func lire() { sorties = Audio.sorties(); actuelle = Audio.sortie; etat = sorties.isEmpty ? .vide(tr("Aucune")) : .pret }
+    private var nom: String { sorties.first { $0.id == actuelle }?.nom ?? tr("Aucune") }
+    override var description: String { tr("Sortie audio : \(nom)") }
+    override func compact() -> AnyView { AnyView(Compact(symbole: fiche.symbole, valeur: nom, legende: tr("Sortie audio"))) }
     override func panneau() -> AnyView {
         AnyView(VStack(alignment: .leading, spacing: 6) {
             ForEach(sorties) { s in

@@ -34,7 +34,7 @@ nonisolated enum Fenetres {
         }
         return fenetres.enumerated().map { i, f in
             let t = attribut(f, kAXTitleAttribute) as? String ?? ""
-            return FenetreApp(id: i, titre: t.isEmpty ? "Fenêtre sans titre" : t, element: f)
+            return FenetreApp(id: i, titre: t.isEmpty ? tr("Fenêtre sans titre") : t, element: f)
         }
     }
 

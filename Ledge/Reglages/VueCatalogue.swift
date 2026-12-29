@@ -20,7 +20,7 @@ struct VueCatalogue: View {
                         let l = trouves(c)
                         if !l.isEmpty {
                             VStack(alignment: .leading, spacing: 8) {
-                                Text(c.rawValue).font(.headline)
+                                Text(c.titre).font(.headline)
                                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: 10, alignment: .top)], spacing: 10) {
                                     ForEach(l) { Fiche(ledge: ledge, fiche: $0) }
                                 }

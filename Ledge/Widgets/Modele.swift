@@ -4,11 +4,13 @@ import SwiftUI
 enum CategorieWidget: String, CaseIterable, Identifiable {
     case stats = "Stats du Mac", organisation = "Organisation", outils = "Outils", systeme = "Système"
     var id: String { rawValue }
+    var titre: String { tr(String.LocalizationValue(rawValue)) }
 }
 
 enum Autorisation: String, CaseIterable, Identifiable {
     case accessibilite = "Accessibilité", calendrier = "Calendrier", rappels = "Rappels", automatisation = "Automatisation"
     var id: String { rawValue }
+    var titre: String { tr(String.LocalizationValue(rawValue)) }
 }
 
 /// État d'un widget. Seul `.pret` montre des données.
@@ -128,7 +130,7 @@ struct DefinitionWidget: Identifiable {
         return nil
     }
     final func ecrireDonnees<T: Encodable>(_ v: T, _ nom: String) {
-        do { try stockage?.ecrire(v, "donnees-" + nom) } catch { etat = .erreur("Enregistrement impossible") }
+        do { try stockage?.ecrire(v, "donnees-" + nom) } catch { etat = .erreur(tr("Enregistrement impossible")) }
     }
 }
 

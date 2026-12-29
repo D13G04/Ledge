@@ -21,10 +21,10 @@ import SwiftUI
         if gardien.estMasque, magasin.configuration.masquerDock {
             // Le dernier arrêt n'a pas rendu le Dock : plantage ou coupure.
             let a = NSAlert()
-            a.messageText = "Le Dock d’Apple est resté masqué"
-            a.informativeText = "Ledge s’est arrêté sans pouvoir le remettre. Tu peux continuer avec Ledge, ou retrouver ton Dock tel qu’il était."
-            a.addButton(withTitle: "Continuer avec Ledge")
-            a.addButton(withTitle: "Remettre le Dock")
+            a.messageText = tr("Le Dock d’Apple est resté masqué")
+            a.informativeText = tr("Ledge s’est arrêté sans pouvoir le remettre. Tu peux continuer avec Ledge, ou retrouver ton Dock tel qu’il était.")
+            a.addButton(withTitle: tr("Continuer avec Ledge"))
+            a.addButton(withTitle: tr("Remettre le Dock"))
             NSApp.activate()
             if a.runModal() == .alertSecondButtonReturn { regler(masque: false); return }
         }
@@ -44,7 +44,7 @@ import SwiftUI
     private func restaurer() { essayer { try gardien.restaurer() } }
     private func essayer(_ action: () throws -> Void) {
         do { try action(); erreur = nil }
-        catch { erreur = "Le Dock d’Apple n’a pas répondu comme prévu (\(error)). Le script restaurer-dock.sh permet de le remettre." }
+        catch { erreur = tr("Le Dock d’Apple n’a pas répondu comme prévu (\(String(describing: error))). Le script restaurer-dock.sh permet de le remettre.") }
         masque = gardien.estMasque
     }
 }

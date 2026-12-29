@@ -138,8 +138,8 @@ struct CadreCompact: View {
         case .chargement: Compact(symbole: f.symbole, valeur: "…", legende: f.nom)
         case .vide(let t): Compact(symbole: f.symbole, valeur: t, legende: f.nom)
         case .erreur: Compact(symbole: "exclamationmark.triangle", valeur: "—", legende: f.nom, teinte: .orange)
-        case .aActiver: Compact(symbole: f.symbole, valeur: "Activer", legende: f.nom)
-        case .refuse: Compact(symbole: "lock", valeur: "Refusé", legende: f.nom, teinte: .gray)
+        case .aActiver: Compact(symbole: f.symbole, valeur: tr("Activer"), legende: f.nom)
+        case .refuse: Compact(symbole: "lock", valeur: tr("Refusé"), legende: f.nom, teinte: .gray)
         }
     }
 }
@@ -176,10 +176,10 @@ struct CadrePanneau: View {
         case .pret, .vide: moteur.panneau()
         case .chargement: HStack { ProgressView().controlSize(.small); Text("Lecture en cours").foregroundStyle(.secondary) }
         case .erreur(let t):
-            Message(texte: t, bouton: "Réessayer") { moteur.etat = .chargement; moteur.activer(); moteur.tic() }
-        case .aActiver(let t): Message(texte: t, bouton: "Activer") { moteur.activer() }
+            Message(texte: t, bouton: tr("Réessayer")) { moteur.etat = .chargement; moteur.activer(); moteur.tic() }
+        case .aActiver(let t): Message(texte: t, bouton: tr("Activer")) { moteur.activer() }
         case .refuse(let t):
-            Message(texte: t, bouton: "Ouvrir les Réglages") { ReglagesMac.ouvrir(moteur.fiche.autorisation) }
+            Message(texte: t, bouton: tr("Ouvrir les Réglages")) { ReglagesMac.ouvrir(moteur.fiche.autorisation) }
         }
     }
 }

@@ -3,14 +3,14 @@ import UniformTypeIdentifiers
 
 extension DefinitionWidget {
     static let liens = DefinitionWidget(
-        id: "liens", nom: "Liens favoris", categorie: .outils, symbole: "link", couleur: .blue,
-        resume: "Tes sites les plus utiles, ouverts en un clic.", exemple: "4 liens", creer: MoteurLiens.init)
+        id: "liens", nom: tr("Liens favoris"), categorie: .outils, symbole: "link", couleur: .blue,
+        resume: tr("Tes sites les plus utiles, ouverts en un clic."), exemple: tr("4 liens"), creer: MoteurLiens.init)
     static let textes = DefinitionWidget(
-        id: "textes", nom: "Textes à réutiliser", categorie: .outils, symbole: "text.quote", couleur: .orange,
-        resume: "Adresses, formules, signatures : un clic pour copier.", exemple: "3 textes", creer: MoteurTextes.init)
+        id: "textes", nom: tr("Textes à réutiliser"), categorie: .outils, symbole: "text.quote", couleur: .orange,
+        resume: tr("Adresses, formules, signatures : un clic pour copier."), exemple: tr("3 textes"), creer: MoteurTextes.init)
     static let dossiers = DefinitionWidget(
-        id: "dossiers", nom: "Dossiers favoris", categorie: .outils, symbole: "folder", couleur: .blue,
-        resume: "Ouvre tes dossiers habituels dans le Finder.", exemple: "3 dossiers", creer: MoteurDossiers.init)
+        id: "dossiers", nom: tr("Dossiers favoris"), categorie: .outils, symbole: "folder", couleur: .blue,
+        resume: tr("Ouvre tes dossiers habituels dans le Finder."), exemple: tr("3 dossiers"), creer: MoteurDossiers.init)
 }
 
 struct EntreePerso: Codable, Identifiable, Equatable { var id = UUID(); var nom: String; var contenu: String }
@@ -20,7 +20,8 @@ struct EntreePerso: Codable, Identifiable, Equatable { var id = UUID(); var nom:
     private(set) var liste: [EntreePerso] = []
     var cle: String { fiche.id }
     var depart: [EntreePerso] { [] }
-    var pluriel: String { "" }
+    /// « 1 lien », « 4 liens ».
+    var compte: String { "\(liste.count)" }
     override func demarrer() { liste = lireDonnees([EntreePerso].self, cle) ?? depart; etat = .pret }
     func ajouter(_ e: EntreePerso) { liste.append(e); ecrireDonnees(liste, cle) }
     func retirer(_ e: EntreePerso) { liste.removeAll { $0.id == e.id }; ecrireDonnees(liste, cle) }
@@ -30,7 +31,7 @@ struct EntreePerso: Codable, Identifiable, Equatable { var id = UUID(); var nom:
 
     override var description: String { fiche.nom }
     override func compact() -> AnyView {
-        AnyView(Compact(symbole: fiche.symbole, valeur: liste.count == 1 ? "1 \(pluriel.dropLast())" : "\(liste.count) \(pluriel)", legende: "Favoris"))
+        AnyView(Compact(symbole: fiche.symbole, valeur: compte, legende: tr("Favoris")))
     }
     override func panneau() -> AnyView {
         AnyView(VStack(alignment: .leading, spacing: 8) {
@@ -56,7 +57,7 @@ struct EntreePerso: Codable, Identifiable, Equatable { var id = UUID(); var nom:
 }
 
 @Observable final class MoteurLiens: MoteurListe {
-    override var pluriel: String { "liens" }
+    override var compte: String { liste.count == 1 ? tr("1 lien") : tr("\(liste.count) liens") }
     override func utiliser(_ e: EntreePerso) { if let u = Self.adresse(e.contenu) { NSWorkspace.shared.open(u) } }
     /// N'accepte que des adresses web ; « https » est ajouté si besoin.
     static func adresse(_ s: String) -> URL? {
@@ -83,7 +84,7 @@ struct EntreePerso: Codable, Identifiable, Equatable { var id = UUID(); var nom:
 
 @Observable final class MoteurTextes: MoteurListe {
     private var copie: UUID?
-    override var pluriel: String { "textes" }
+    override var compte: String { liste.count == 1 ? tr("1 texte") : tr("\(liste.count) textes") }
     override func utiliser(_ e: EntreePerso) {
         NSPasteboard.general.clearContents(); NSPasteboard.general.setString(e.contenu, forType: .string); copie = e.id
     }
@@ -104,15 +105,15 @@ struct EntreePerso: Codable, Identifiable, Equatable { var id = UUID(); var nom:
 }
 
 @Observable final class MoteurDossiers: MoteurListe {
-    override var pluriel: String { "dossiers" }
+    override var compte: String { liste.count == 1 ? tr("1 dossier") : tr("\(liste.count) dossiers") }
     override var depart: [EntreePerso] {
-        [(URL.downloadsDirectory, "Téléchargements"), (.documentsDirectory, "Documents"), (.desktopDirectory, "Bureau")].map { EntreePerso(nom: $1, contenu: $0.path) }
+        [(URL.downloadsDirectory, tr("Téléchargements")), (.documentsDirectory, tr("Documents")), (.desktopDirectory, tr("Bureau"))].map { EntreePerso(nom: $1, contenu: $0.path) }
     }
     override func utiliser(_ e: EntreePerso) { NSWorkspace.shared.open(URL(filePath: e.contenu, directoryHint: .isDirectory)) }
     override func formulaire() -> AnyView {
         AnyView(Button("Ajouter un dossier…") {
             let p = NSOpenPanel()
-            p.canChooseDirectories = true; p.canChooseFiles = false; p.allowsMultipleSelection = true; p.prompt = "Ajouter"
+            p.canChooseDirectories = true; p.canChooseFiles = false; p.allowsMultipleSelection = true; p.prompt = tr("Ajouter")
             NSApp.activate()
             if p.runModal() == .OK { p.urls.forEach { self.ajouter(EntreePerso(nom: FileManager.default.displayName(atPath: $0.path), contenu: $0.path)) } }
         })

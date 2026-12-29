@@ -52,8 +52,8 @@ import SwiftUI
         p.directoryURL = URL(filePath: "/Applications")
         p.allowedContentTypes = [.applicationBundle]
         p.allowsMultipleSelection = true
-        p.prompt = "Ajouter"
-        p.message = "Choisis les apps à épingler dans la barre."
+        p.prompt = tr("Ajouter")
+        p.message = tr("Choisis les apps à épingler dans la barre.")
         NSApp.activate()
         if p.runModal() == .OK { p.urls.forEach { magasin.epingler($0) } }
     }

@@ -2,11 +2,11 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let pomodoro = DefinitionWidget(
-        id: "pomodoro", nom: "Pomodoro", categorie: .organisation, symbole: "circle.dotted.circle", couleur: .pink,
-        resume: "Alterne périodes de travail et pauses.", exemple: "24:10",
-        options: [OptionWidget(id: "travail", titre: "Travail", genre: .nombre(5...90, pas: 5, 25, unite: "min")),
-                  OptionWidget(id: "pause", titre: "Pause", genre: .nombre(1...30, pas: 1, 5, unite: "min")),
-                  OptionWidget(id: "longue", titre: "Longue pause", genre: .nombre(5...60, pas: 5, 15, unite: "min"))],
+        id: "pomodoro", nom: tr("Pomodoro"), categorie: .organisation, symbole: "circle.dotted.circle", couleur: .pink,
+        resume: tr("Alterne périodes de travail et pauses."), exemple: "24:10",
+        options: [OptionWidget(id: "travail", titre: tr("Travail"), genre: .nombre(5...90, pas: 5, 25, unite: "min")),
+                  OptionWidget(id: "pause", titre: tr("pomodoro.pause"), genre: .nombre(1...30, pas: 1, 5, unite: "min")),
+                  OptionWidget(id: "longue", titre: tr("Longue pause"), genre: .nombre(5...60, pas: 5, 15, unite: "min"))],
         creer: MoteurPomodoro.init)
 }
 
@@ -44,9 +44,9 @@ extension DefinitionWidget {
     func suspendre() { tic(); changer(Etat(phase: e.phase, pause: restant, faits: e.faits, attente: false)) }
     func recommencer() { changer(Etat()) }
 
-    private var nomPhase: String { switch e.phase { case .travail: "Travail"; case .pause: "Pause"; case .longue: "Longue pause" } }
-    override var description: String { "Pomodoro, \(nomPhase.lowercased()) : \(Formats.chrono(restant))" }
-    override var gabarit: Gabarit? { Gabarit(valeurs: ["88:88"], legendes: ["Longue pause"]) }
+    private var nomPhase: String { switch e.phase { case .travail: tr("Travail"); case .pause: tr("pomodoro.pause"); case .longue: tr("Longue pause") } }
+    override var description: String { tr("Pomodoro, \(nomPhase.lowercased()) : \(Formats.chrono(restant))") }
+    override var gabarit: Gabarit? { Gabarit(valeurs: ["88:88"], legendes: [tr("Longue pause")]) }
     override func compact() -> AnyView {
         AnyView(Compact(symbole: e.phase == .travail ? fiche.symbole : "cup.and.saucer", valeur: Formats.chrono(restant), legende: nomPhase,
                         jauge: Double(restant) / Double(max(duree(e.phase), 1))))
@@ -63,7 +63,7 @@ extension DefinitionWidget {
                 Spacer()
                 Button("Remettre à zéro") { self.recommencer() }
             }
-            Ligne(titre: "Périodes de travail terminées", valeur: "\(e.faits)")
+            Ligne(titre: tr("Périodes de travail terminées"), valeur: "\(e.faits)")
         })
     }
 }

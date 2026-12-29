@@ -30,7 +30,7 @@ struct VueBarre: View {
         HStack(spacing: m.espace) {
             HStack(spacing: m.espace) {
                 ForEach(profil.apps) { app in iconeEpinglee(app) }
-                if edition { boutonPlus("Ajouter une app") { ledge.choisirApp() } }
+                if edition { boutonPlus(tr("Ajouter une app")) { ledge.choisirApp() } }
             }
             if !profil.widgets.isEmpty || edition {
                 if !profil.apps.isEmpty || edition { separateur }
@@ -40,7 +40,7 @@ struct VueBarre: View {
                     } else {
                         rangeeWidgets.onGeometryChange(for: CGFloat.self) { $0.size.width } action: { actions.largeurWidgets($0) }
                     }
-                    if edition { boutonPlus("Ajouter un widget") { ledge.interface.catalogueOuvert.toggle(); actions.catalogue() } }
+                    if edition { boutonPlus(tr("Ajouter un widget")) { ledge.interface.catalogueOuvert.toggle(); actions.catalogue() } }
                 }
             }
             if edition {
@@ -96,7 +96,7 @@ struct VueBarre: View {
             Circle().fill(.primary.opacity(0.7)).frame(width: 4, height: 4).offset(y: m.margeV * 0.72).opacity(ouverte ? 1 : 0)
         }
         .help(app.nom)
-        .accessibilityLabel(app.nom).accessibilityValue((ouverte ? "ouverte" : "fermée") + (ledge.pastilles.textes[app.id].map { ", pastille \($0)" } ?? ""))
+        .accessibilityLabel(app.nom).accessibilityValue((ouverte ? tr("ouverte") : tr("fermée")) + (ledge.pastilles.textes[app.id].map { tr(", pastille \($0)") } ?? ""))
         .modifier(ElementEditable(actif: edition, id: app.id, centres: $centresApps, ordre: profil.apps.map(\.id),
                                   retirer: { ledge.magasin.retirerApp(app.id) }, deplacer: { ledge.magasin.deplacerApp($0, $1) }))
         .contextMenu {
@@ -129,8 +129,8 @@ struct VueBarre: View {
             }
             .buttonStyle(.plain)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { r in c.membres.forEach { actions.cadreWidget($0.id, r) } }
-            .help(c.pile ? "\(moteur.description)\nFais défiler pour voir les autres widgets de la pile." : moteur.description)
-            .accessibilityLabel(c.pile ? "\(moteur.description), pile, \(c.rang + 1) sur \(c.membres.count)" : moteur.description)
+            .help(c.pile ? tr("\(moteur.description)\nFais défiler pour voir les autres widgets de la pile.") : moteur.description)
+            .accessibilityLabel(c.pile ? tr("\(moteur.description), pile, \(c.rang + 1) sur \(c.membres.count)") : moteur.description)
             .accessibilityAdjustableAction { sens in if c.pile { actions.avancerPile(c.id, de: sens == .increment ? 1 : -1) } }
             .modifier(ElementEditable(actif: edition, id: c.id, centres: $centresWidgets, ordre: profil.cases.map(\.id),
                                       retirer: { ledge.magasin.retirerWidget(w.id) }, deplacer: { ledge.magasin.deplacerCase($0, $1) }))

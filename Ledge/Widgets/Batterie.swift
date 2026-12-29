@@ -3,8 +3,8 @@ import SwiftUI
 
 extension DefinitionWidget {
     static let batterie = DefinitionWidget(
-        id: "batterie", nom: "Batterie", categorie: .stats, symbole: "battery.75percent", couleur: .green,
-        resume: "Niveau, temps restant et état de santé.", exemple: "73 %", creer: MoteurBatterie.init)
+        id: "batterie", nom: tr("Batterie"), categorie: .stats, symbole: "battery.75percent", couleur: .green,
+        resume: tr("Niveau, temps restant et état de santé."), exemple: Formats.pourcent(0.73), creer: MoteurBatterie.init)
 }
 
 nonisolated struct ReleveBatterie: Equatable, Sendable {
@@ -73,7 +73,7 @@ nonisolated struct ReleveBatterie: Equatable, Sendable {
             let j = Commande.json(await Commande.lire("/usr/sbin/system_profiler", ["SPPowerDataType", "-json"]))
             for d in j?["SPPowerDataType"] as? [[String: Any]] ?? [] {
                 if let h = d["sppower_battery_health_info"] as? [String: Any], let m = h["sppower_battery_health_maximum_capacity"] as? String {
-                    sante = m.replacingOccurrences(of: "%", with: " %")
+                    sante = Langue.courante == .francais ? m.replacingOccurrences(of: "%", with: " %") : m
                 }
             }
         }
@@ -81,20 +81,20 @@ nonisolated struct ReleveBatterie: Equatable, Sendable {
     override func tic() { lire() }
 
     private func lire() {
-        guard let r = ReleveBatterie.relever() else { etat = .vide("Aucune"); return }
+        guard let r = ReleveBatterie.relever() else { etat = .vide(tr("Aucune")); return }
         releve = r; etat = .pret
     }
 
     private var statut: String {
-        if releve.chargee { return "Chargée" }
-        if releve.enCharge { return releve.restant.map { "Pleine dans \(Formats.duree(Double($0) * 60))" } ?? "En charge" }
-        if releve.surSecteur { return "Sur secteur, charge en pause" }
-        return releve.restant.map { "Encore \(Formats.duree(Double($0) * 60))" } ?? "Temps restant en calcul"
+        if releve.chargee { return tr("Chargée") }
+        if releve.enCharge { return releve.restant.map { tr("Pleine dans \(Formats.duree(Double($0) * 60))") } ?? tr("En charge") }
+        if releve.surSecteur { return tr("Sur secteur, charge en pause") }
+        return releve.restant.map { tr("Encore \(Formats.duree(Double($0) * 60))") } ?? tr("Temps restant en calcul")
     }
-    override var description: String { "Batterie : \(Formats.pourcent(releve.niveau)). \(statut)" }
-    override var gabarit: Gabarit? { Gabarit(valeurs: ["100 %"], legendes: ["Batterie"]) }
+    override var description: String { tr("Batterie : \(Formats.pourcent(releve.niveau)). \(statut)") }
+    override var gabarit: Gabarit? { Gabarit(valeurs: [Formats.pourcent(1)], legendes: [tr("Batterie")]) }
     override func compact() -> AnyView {
-        AnyView(Compact(symbole: releve.surSecteur ? "bolt.fill" : "battery.100percent", valeur: Formats.pourcent(releve.niveau), legende: "Batterie",
+        AnyView(Compact(symbole: releve.surSecteur ? "bolt.fill" : "battery.100percent", valeur: Formats.pourcent(releve.niveau), legende: tr("Batterie"),
                         teinte: releve.niveau < 0.15 && !releve.surSecteur ? .red : nil, jauge: releve.niveau))
     }
     override func panneau() -> AnyView { AnyView(Panneau(m: self)) }
@@ -110,10 +110,10 @@ nonisolated struct ReleveBatterie: Equatable, Sendable {
                         Text(m.statut).foregroundStyle(.secondary)
                     }
                     Jauge(parts: [(r.niveau, r.niveau < 0.15 ? .red : .green)])
-                    Ligne(titre: "Alimentation", valeur: r.surSecteur ? "Secteur" : "Batterie")
-                    if let p = r.puissance, abs(p) > 0.05 { Ligne(titre: p >= 0 ? "Puissance de charge" : "Consommation", valeur: "\(Formats.nombre(abs(p))) W") }
-                    if let s = m.sante { Ligne(titre: "Capacité maximale", valeur: s) }
-                    if let c = r.cycles { Ligne(titre: "Cycles", valeur: "\(c)") }
+                    Ligne(titre: tr("Alimentation"), valeur: r.surSecteur ? tr("Secteur") : tr("Batterie"))
+                    if let p = r.puissance, abs(p) > 0.05 { Ligne(titre: p >= 0 ? tr("Puissance de charge") : tr("Consommation"), valeur: "\(Formats.nombre(abs(p))) W") }
+                    if let s = m.sante { Ligne(titre: tr("Capacité maximale"), valeur: s) }
+                    if let c = r.cycles { Ligne(titre: tr("Cycles"), valeur: "\(c)") }
                 }
             }
         }

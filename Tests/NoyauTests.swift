@@ -186,6 +186,21 @@ final class FauxDock: PreferencesDock {
         #expect(Formats.duree(7500) == "2 h 05")
         #expect(Formats.duree(100_000) == "1 j 3 h")
     }
+    @Test func formatsAnglais() {
+        #expect(Formats.pourcent(0.123, .anglais) == "12%")
+        #expect(Formats.memoire(48 * 1024 * 1024 * 1024, .anglais) == "48 GB")
+        #expect(Formats.nombre(1234.5, .anglais) == "1,234.5")
+        #expect(Formats.debit(500, .anglais) == "0 KB/s")
+        #expect(Formats.debit(2_340_000, .anglais) == "2.3 MB/s")
+        #expect(Formats.duree(7500, .anglais) == "2h 05m")
+        #expect(Formats.duree(100_000, .anglais) == "1d 3h")
+        #expect(Formats.duree(720, .anglais) == "12 min")
+        #expect(FamilleUnites.lire("1,234.5", .anglais) == 1234.5)
+        #expect(FamilleUnites.lire("1,234", .anglais) == 1234)
+        #expect(FamilleUnites.lire("0,5", .anglais) == 0.5)
+        #expect(FamilleUnites.lire("1,234", .francais) == 1.234)
+        #expect(Langue.courante == .francais)
+    }
 }
 
 @Suite struct MeteoTests {

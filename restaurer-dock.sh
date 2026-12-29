@@ -4,6 +4,9 @@
 #   ./restaurer-dock.sh --premiere  revient à la toute première sauvegarde
 # LEDGE_DOSSIER et LEDGE_DOMAINE servent uniquement aux essais.
 set -u
+# Messages en français ou en anglais, selon la première langue du Mac.
+langue=$(defaults read -g AppleLanguages 2>/dev/null | sed -n 2p)
+dire() { [[ "$langue" == *fr* ]] && echo "$1" || echo "$2"; }
 dossier="${LEDGE_DOSSIER:-$HOME/Library/Application Support/Ledge}"
 domaine="${LEDGE_DOMAINE:-com.apple.dock}"
 sauvegarde="$dossier/dock-origine.plist"
@@ -13,12 +16,12 @@ if [[ "${1:-}" == "--premiere" ]]; then
 fi
 
 if pgrep -x Ledge >/dev/null && [[ "$domaine" == "com.apple.dock" ]]; then
-  echo "Ledge est ouvert : quitte-le d'abord, il remettra le Dock lui-même."; exit 1
+  dire "Ledge est ouvert : quitte-le d'abord, il remettra le Dock lui-même." "Ledge is open: quit it first, it will restore the Dock itself."; exit 1
 fi
 if [[ ! -f "$sauvegarde" ]]; then
-  echo "Aucune sauvegarde ici : le Dock n'est pas masqué par Ledge."; exit 0
+  dire "Aucune sauvegarde ici : le Dock n'est pas masqué par Ledge." "No backup here: the Dock isn't hidden by Ledge."; exit 0
 fi
-plutil -lint -s "$sauvegarde" || { echo "Sauvegarde illisible : $sauvegarde"; exit 1 }
+plutil -lint -s "$sauvegarde" || { dire "Sauvegarde illisible : $sauvegarde" "Unreadable backup: $sauvegarde"; exit 1 }
 
 cles=(autohide autohide-delay autohide-time-modifier)
 # Les sauvegardes récentes couvrent aussi la taille du Dock.
@@ -30,14 +33,14 @@ for cle in $cles; do
       bool) defaults write "$domaine" "$cle" -bool "$valeur" ;;
       integer) defaults write "$domaine" "$cle" -int "$valeur" ;;
       float) defaults write "$domaine" "$cle" -float "$valeur" ;;
-      *) echo "Type inattendu pour $cle : $type"; exit 1 ;;
+      *) dire "Type inattendu pour $cle : $type" "Unexpected type for $cle: $type"; exit 1 ;;
     esac
     echo "$cle = $valeur"
   else
     defaults delete "$domaine" "$cle" 2>/dev/null
-    echo "$cle : absent, comme à l'origine"
+    dire "$cle : absent, comme à l'origine" "$cle: not set, as it was originally"
   fi
 done
 [[ "$domaine" == "com.apple.dock" ]] && killall Dock
 [[ "$sauvegarde" == *dock-origine.plist ]] && rm "$sauvegarde"
-echo "Le Dock d'Apple est remis."
+dire "Le Dock d'Apple est remis." "Apple's Dock is back."

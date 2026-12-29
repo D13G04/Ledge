@@ -1,6 +1,6 @@
 import Foundation
 
-/// Seul point de sortie vers Internet, sans clé, cookie ni identifiant : Open-Meteo, et Spotify pour les pochettes.
+/// Seul point de sortie vers Internet avec Sparkle (`MisesAJour`), sans clé, cookie ni identifiant : Open-Meteo, et Spotify pour les pochettes.
 nonisolated enum Internet {
     private static let session: URLSession = {
         let c = URLSessionConfiguration.ephemeral

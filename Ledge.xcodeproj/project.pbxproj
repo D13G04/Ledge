@@ -5,6 +5,9 @@
 	};
 	objectVersion = 77;
 	objects = {
+		1ED6E00000000000000000F1 = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/sparkle-project/Sparkle"; requirement = {kind = exactVersion; version = 2.11.1; }; };
+		1ED6E00000000000000000F2 = {isa = XCSwiftPackageProductDependency; package = 1ED6E00000000000000000F1; productName = Sparkle; };
+		1ED6E00000000000000000F3 = {isa = PBXBuildFile; productRef = 1ED6E00000000000000000F2; };
 		1ED6E00000000000000000F0 = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signature.xcconfig; sourceTree = SOURCE_ROOT; };
 		1ED6E0000000000000000001 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Ledge.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1ED6E0000000000000000002 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AppFactice.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -16,12 +19,15 @@
 		1ED6E0000000000000000008 = {isa = PBXGroup; children = (1ED6E0000000000000000001, 1ED6E0000000000000000002, 1ED6E0000000000000000003); name = Products; sourceTree = "<group>"; };
 		1ED6E0000000000000000009 = {isa = PBXGroup; children = (1ED6E0000000000000000004, 1ED6E0000000000000000005, 1ED6E0000000000000000006, 1ED6E0000000000000000007, 1ED6E00000000000000000F0, 1ED6E0000000000000000008); sourceTree = "<group>"; };
 		1ED6E000000000000000000A = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-		1ED6E000000000000000000B = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		1ED6E000000000000000000B = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (1ED6E00000000000000000F3); runOnlyForDeploymentPostprocessing = 0; };
 		1ED6E000000000000000000C = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-		1ED6E000000000000000000D = {isa = PBXNativeTarget; buildConfigurationList = 1ED6E000000000000000000E; buildPhases = (1ED6E000000000000000000A, 1ED6E000000000000000000B, 1ED6E000000000000000000C); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (1ED6E0000000000000000004, 1ED6E0000000000000000005); name = Ledge; productName = Ledge; productReference = 1ED6E0000000000000000001; productType = "com.apple.product-type.application"; };
+		1ED6E000000000000000000D = {isa = PBXNativeTarget; buildConfigurationList = 1ED6E000000000000000000E; buildPhases = (1ED6E000000000000000000A, 1ED6E000000000000000000B, 1ED6E000000000000000000C); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (1ED6E0000000000000000004, 1ED6E0000000000000000005); name = Ledge; packageProductDependencies = (1ED6E00000000000000000F2); productName = Ledge; productReference = 1ED6E0000000000000000001; productType = "com.apple.product-type.application"; };
 		1ED6E000000000000000000F = {isa = XCBuildConfiguration; buildSettings = {
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = local.ledge.Ledge;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.d13g04.Ledge;
+				INFOPLIST_FILE = Infos.plist;
+				LEDGE_APPCAST = "https://github.com/D13G04/Ledge/releases/latest/download/appcast.xml";
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ENABLE_HARDENED_RUNTIME = NO;
@@ -35,7 +41,10 @@
 			}; name = Debug; };
 		1ED6E0000000000000000010 = {isa = XCBuildConfiguration; buildSettings = {
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = local.ledge.Ledge;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.d13g04.Ledge;
+				INFOPLIST_FILE = Infos.plist;
+				LEDGE_APPCAST = "https://github.com/D13G04/Ledge/releases/latest/download/appcast.xml";
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ENABLE_HARDENED_RUNTIME = NO;
@@ -85,10 +94,11 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 1.0;
 				SDKROOT = macosx;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -102,10 +112,11 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 1.0;
 				SDKROOT = macosx;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -113,7 +124,7 @@
 				SWIFT_VERSION = 6.0;
 			}; name = Release; };
 		1ED6E0000000000000000021 = {isa = XCConfigurationList; buildConfigurations = (1ED6E000000000000000001F, 1ED6E0000000000000000020); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-		1ED6E0000000000000000022 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 2700; LastUpgradeCheck = 2700; }; buildConfigurationList = 1ED6E0000000000000000021; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, fr, Base); mainGroup = 1ED6E0000000000000000009; minimizedProjectReferenceProxies = 1; preferredProjectObjectVersion = 77; productRefGroup = 1ED6E0000000000000000008; projectDirPath = ""; projectRoot = ""; targets = (1ED6E000000000000000000D, 1ED6E0000000000000000014, 1ED6E000000000000000001B); };
+		1ED6E0000000000000000022 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 2700; LastUpgradeCheck = 2700; }; buildConfigurationList = 1ED6E0000000000000000021; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, fr, Base); mainGroup = 1ED6E0000000000000000009; packageReferences = (1ED6E00000000000000000F1); minimizedProjectReferenceProxies = 1; preferredProjectObjectVersion = 77; productRefGroup = 1ED6E0000000000000000008; projectDirPath = ""; projectRoot = ""; targets = (1ED6E000000000000000000D, 1ED6E0000000000000000014, 1ED6E000000000000000001B); };
 	};
 	rootObject = 1ED6E0000000000000000022;
 }

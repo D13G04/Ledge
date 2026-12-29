@@ -104,10 +104,18 @@ private struct ReglageGeneral: View {
             } footer: {
                 Text(o.possible ? "Ledge s’ouvre avec ta session." : "Disponible quand Ledge est ouvert depuis le dossier Applications.")
             }
+            let u = ledge.misesAJour
+            Section {
+                LabeledContent("Version", value: MisesAJour.version)
+                Toggle("Rechercher chaque jour", isOn: Binding(get: { u.automatique }, set: { u.regler(automatique: $0) })).disabled(!u.possible)
+                Button("Rechercher les mises à jour…") { u.rechercher() }.disabled(!u.possible)
+            } header: { Text("Mises à jour") } footer: {
+                Text("Ledge consulte GitHub pour savoir si une nouvelle version existe. Rien n’est installé sans ton accord.")
+            }
         }
         .formStyle(.grouped)
-        .onAppear { o.actualiser() }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in o.actualiser() }
+        .onAppear { o.actualiser(); ledge.misesAJour.actualiser() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in o.actualiser(); ledge.misesAJour.actualiser() }
     }
 }
 

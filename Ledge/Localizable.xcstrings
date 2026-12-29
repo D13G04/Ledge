@@ -5394,6 +5394,23 @@
         }
       }
     },
+    "Ledge consulte GitHub pour savoir si une nouvelle version existe. Rien n’est installé sans ton accord." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ledge asks GitHub whether a new version is available. Nothing is installed without your approval."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ledge consulte GitHub pour savoir si une nouvelle version existe. Rien n’est installé sans ton accord."
+          }
+        }
+      }
+    },
     "Ledge demande chaque autorisation au premier usage de la fonction, jamais au démarrage. Sans elle, tout le reste marche." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5968,6 +5985,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minuteur terminé"
+          }
+        }
+      }
+    },
+    "Mises à jour" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updates"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mises à jour"
           }
         }
       }
@@ -7803,6 +7837,40 @@
         }
       }
     },
+    "Rechercher chaque jour" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check every day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher chaque jour"
+          }
+        }
+      }
+    },
+    "Rechercher les mises à jour…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for Updates…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher les mises à jour…"
+          }
+        }
+      }
+    },
     "Rechercher un widget" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9499,6 +9567,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vers"
+          }
+        }
+      }
+    },
+    "Version" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
           }
         }
       }

@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Assemble les parties de l'app. Une seule instance, transmise aux vues par l'environnement.
 @Observable final class Ledge {
-    static let identifiant = Bundle.main.bundleIdentifier ?? "local.ledge.Ledge"
+    static let identifiant = Bundle.main.bundleIdentifier ?? "io.github.d13g04.Ledge"
     static var dossierStandard: URL {
         URL.applicationSupportDirectory.appending(path: "Ledge", directoryHint: .isDirectory)
     }
@@ -14,12 +14,14 @@ import SwiftUI
     let dock: DockSysteme
     let pastilles: Pastilles
     let ouvertureSession = OuvertureSession()
+    let misesAJour: MisesAJour
     /// L'instance ordinaire, pour les demandes venues de macOS. Absente pendant les essais.
     static weak var courant: Ledge?
     let interface = EtatInterface()
     @ObservationIgnored private var reglages: FenetreReglages?
 
     init(dossier: URL) {
+        misesAJour = MisesAJour(active: Arguments.donnees == nil && Arguments.essais == nil && Arguments.mesure == nil && Arguments.captures == nil)
         let m = Magasin(stockage: Stockage(dossier: dossier))
         magasin = m
         apps = AppsOuvertes()

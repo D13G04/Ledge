@@ -9,7 +9,7 @@ A floating bar for macOS that takes the place of Apple's Dock. You build it your
 
 `[ pinned apps ] | [ widgets ] | [ open apps ]`
 
-This is a personal project, developed and tested on a single Mac. The app's interface is in French. The screenshots show sample data.
+This is a personal project, developed and tested on a single Mac. The interface is available in English and French. The screenshots show sample data.
 
 ## Features
 
@@ -54,20 +54,47 @@ Clicking a widget opens its panel above the bar.
 
 ## Installation
 
-The first public version is being prepared, so there is nothing to download yet. Ledge will be free, and will need an Apple Silicon Mac running macOS 27.
+> The first public version is being prepared, so there is nothing to download yet. These steps will apply once it is out.
+
+You need an Apple Silicon Mac running macOS 27.
+
+1. Download the latest `.dmg` file from the [Releases page](https://github.com/D13G04/Ledge/releases/latest) and open it.
+2. Drag Ledge to the Applications folder. Updates don't work if you run it from anywhere else.
+3. Open Ledge. macOS blocks it the first time, because the app is not verified by Apple.
+4. Go to System Settings > Privacy & Security, scroll down and click **Open Anyway**.
+
+Apple's Dock hides when Ledge opens and comes back when you quit Ledge. To quit, right-click the bar and choose Quit Ledge.
+
+### Updates
+
+Ledge asks before it checks for updates once a day, and nothing is installed without your approval. You can also check by hand in Ledge's settings, under General. Every update is signed, and Ledge refuses one that has been altered. Apple's Dock may appear briefly while an update is installed.
 
 ### If the Dock doesn't come back
 
-After a crash, this script restores the Dock settings that Ledge saved. It works without Ledge:
+After a crash, open Ledge again: it offers to restore the Dock. You can also quit Ledge and run this command in Terminal. It restores the Dock settings that Ledge saved:
 
 ```bash
-./restaurer-dock.sh
+zsh /Applications/Ledge.app/Contents/Resources/restaurer-dock.sh
 ```
+
+### Uninstalling
+
+1. Quit Ledge, so that Apple's Dock comes back.
+2. Move Ledge from the Applications folder to the Trash.
+3. To delete your settings too, remove the `~/Library/Application Support/Ledge` folder. It also holds the Dock backup, so check that the Dock is back first.
+4. Remove Ledge from System Settings > Privacy & Security, in each permission you gave it.
 
 ## Permissions and privacy
 
 - macOS asks for each permission when you turn on the feature that needs it: Accessibility (windows), Calendar, Reminders, and Automation (music, Trash). Ledge does not record the screen.
-- There is no telemetry. Only these widgets use the internet: weather and air quality (Open-Meteo), and Spotify cover art (`open.spotify.com`).
+- There is no telemetry. Ledge only contacts these services:
+
+  | Service | Used for |
+  |---|---|
+  | Open-Meteo | Weather and air quality widgets, for the city you choose |
+  | Spotify and its image servers | Cover art, when the Now Playing widget shows a Spotify track |
+  | GitHub | Checking for updates and downloading them |
+
 - Clipboard history is off by default and kept in memory only. It ignores content marked as confidential.
 
 ## Development
@@ -78,6 +105,7 @@ After a crash, this script restores the Dock settings that Ledge saved. It works
 | `./construire.sh test` | Run the unit tests |
 | `./essayer.sh` | Run checks in the real app without touching the Dock |
 | `./mesurer.sh` | Measure idle resource usage for 45 seconds |
+| `./preparer-version.sh` | Build, sign and check a version, without publishing it |
 
 `Noyau/` holds the calculations, settings and Dock backup logic, and `Ledge/` holds the app. To add a widget, create a file in `Ledge/Widgets/` and add one line to `Catalogue.swift`. The code and its comments are in French.
 

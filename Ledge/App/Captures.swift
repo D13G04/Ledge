@@ -23,6 +23,11 @@ enum Captures {
         // Morceau d'exemple, pour contrôler la pochette dans la barre et dans le panneau
         let w = InstanceWidget(type: "musique")
         ledge.magasin.modifier { $0.actif.widgets.append(w) }
+        ledge.magasin.modifier { c in
+            let l = c.actif.cases.map(\.id)
+            c.actif.empiler(l[1], sur: l[0]); c.actif.empiler(l[2], sur: c.actif.cases[0].id)
+        }
+        ledge.pastilles.exemple(["com.apple.Safari": "3"].merging(ledge.appsNonEpinglees.prefix(2).map { ($0.id, "12") }) { a, _ in a })
         for m in panneaux.map(\.1) + [ledge.widgets.moteurs[w.id]].compactMap(\.self) {
             (m as? MoteurMusique)?.recevoir("Spotify", "Playing", "Never Gonna Give You Up", "Rick Astley", "Whenever You Need Somebody", "spotify:track:4cOdK2wGLETKBW3PvgPWqT")
         }
@@ -120,6 +125,7 @@ final class ActionsMuettes: ActionsBarre {
     func largeurWidgets(_ l: CGFloat) {}
     func cadreZone(_ r: CGRect) {}
     func cadreWidget(_ id: UUID, _ r: CGRect) {}
+    func avancerPile(_ id: UUID, de pas: Int) {}
     func survolBarre(_ dedans: Bool) {}
     func survolZone(_ dedans: Bool, _ source: SourceZone) {}
     func basculerPanneau(_ id: UUID) {}

@@ -1,12 +1,14 @@
+import ServiceManagement
 import SwiftUI
 import UniformTypeIdentifiers
 
 enum SectionReglages: String, CaseIterable, Identifiable {
-    case apps = "Apps", widgets = "Widgets", apparence = "Apparence", visibilite = "Visibilité"
+    case general = "Général", apps = "Apps", widgets = "Widgets", apparence = "Apparence", visibilite = "Visibilité"
     case dock = "Dock et menus", autorisations = "Autorisations", profils = "Profils"
     var id: String { rawValue }
     var symbole: String {
         switch self {
+        case .general: "gearshape"
         case .apps: "square.grid.2x2"
         case .widgets: "square.stack"
         case .apparence: "paintbrush"
@@ -69,6 +71,7 @@ struct ContenuReglages: View {
                 Label(a, systemImage: "exclamationmark.triangle").font(.callout).padding(12).frame(maxWidth: .infinity, alignment: .leading)
             }
             switch section {
+            case .general: ReglageGeneral(ledge: ledge)
             case .apps: ReglageApps(ledge: ledge)
             case .widgets: VueCatalogue(ledge: ledge).padding(20)
             case .apparence: ReglageApparence(ledge: ledge)
@@ -79,6 +82,31 @@ struct ContenuReglages: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+}
+
+private struct ReglageGeneral: View {
+    let ledge: Ledge
+    var body: some View {
+        let o = ledge.ouvertureSession
+        Form {
+            Section {
+                Toggle("Ouvrir Ledge au démarrage du Mac", isOn: Binding(get: { o.active }, set: { o.regler($0) })).disabled(!o.possible)
+                if o.etat == .requiresApproval {
+                    HStack {
+                        Text("macOS attend ton accord.").foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Ouvrir les Réglages…") { SMAppService.openSystemSettingsLoginItems() }
+                    }
+                }
+                if let e = o.erreur { Label(e, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+            } footer: {
+                Text(o.possible ? "Ledge s’ouvre avec ta session." : "Disponible quand Ledge est ouvert depuis le dossier Applications.")
+            }
+        }
+        .formStyle(.grouped)
+        .onAppear { o.actualiser() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in o.actualiser() }
     }
 }
 
@@ -104,6 +132,10 @@ private struct ReglageApps: View {
                 Text("Glisse une app depuis le Finder sur cette fenêtre ou sur la barre. Fais glisser une ligne pour changer l’ordre.")
             }
             Button("Ajouter une app…") { ledge.choisirApp() }
+            Section {
+                Toggle("Montrer les pastilles de notification", isOn: Binding(get: { ledge.magasin.configuration.pastilles },
+                                                                             set: { v in ledge.magasin.modifier { $0.pastilles = v } }))
+            } footer: { Text("Les mêmes que dans le Dock d’Apple, pour les apps ouvertes.") }
         }
         .formStyle(.grouped)
         .dropDestination(for: URL.self) { urls, _ in
@@ -231,6 +263,11 @@ private struct ReglageProfils: View {
                     }
                 }
             } footer: { Text("Chaque profil garde ses apps, ses widgets et son apparence. Pour changer vite, fais un clic droit sur la barre.") }
+            Section {
+                Button("Ouvrir les réglages de concentration…") { ReglagesMac.page("com.apple.Focus-Settings.extension") }
+            } header: { Text("Modes de concentration") } footer: {
+                Text("Dans Réglages Système, choisis un mode, puis Filtres de concentration, Ajouter un filtre, Ledge, et le profil voulu. Ton profil habituel revient quand le mode se termine.")
+            }
             HStack {
                 Button("Nouveau profil") { m.modifier { $0.ajouter(Profil(nom: "Nouveau profil")) } }
                 Button("Dupliquer « \(m.profil.nom) »") { m.modifier { $0.ajouter(m.profil.copie(nom: "\(m.profil.nom) copie")) } }

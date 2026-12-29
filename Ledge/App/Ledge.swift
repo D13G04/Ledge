@@ -12,6 +12,10 @@ import SwiftUI
     let apps: AppsOuvertes
     let widgets: GestionWidgets
     let dock: DockSysteme
+    let pastilles: Pastilles
+    let ouvertureSession = OuvertureSession()
+    /// L'instance ordinaire, pour les demandes venues de macOS. Absente pendant les essais.
+    static weak var courant: Ledge?
     let interface = EtatInterface()
     @ObservationIgnored private var reglages: FenetreReglages?
 
@@ -21,7 +25,11 @@ import SwiftUI
         apps = AppsOuvertes()
         widgets = GestionWidgets(magasin: m)
         dock = DockSysteme(magasin: m)
+        pastilles = Pastilles(apps: apps)
+        let suivante = m.apresChangement
+        m.apresChangement = { [weak self] in suivante(); self?.pastilles.regler(m.configuration.pastilles) }
         widgets.synchroniser()
+        pastilles.regler(m.configuration.pastilles)
     }
 
     func ouvrirReglages(_ section: SectionReglages? = nil) {
@@ -61,6 +69,8 @@ import SwiftUI
     var edition = false
     var widgetOuvert: UUID?
     var zoneDeployee = false
+    /// Sens du dernier défilement d'une pile.
+    var pileVersLeHaut = true
     var catalogueOuvert = false
     var confirmerToutQuitter = false
     var reglagesOuverts = false

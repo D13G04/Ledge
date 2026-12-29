@@ -79,6 +79,15 @@ enum Essais {
             await attendre(1.5)
             let app = ledge.appsNonEpinglees.first { $0.id == factice }
             noter("App ouverte détectée", app != nil)
+            let tPastilles = ProcessInfo.processInfo.systemUptime
+            for a in ledge.apps.liste { _ = LecturePastilles.texte(a.pid) }
+            let duree = (ProcessInfo.processInfo.systemUptime - tPastilles) * 1000
+            ledge.pastilles.relever(); await attendre(0.5)
+            noter("Pastille de l’app factice", ledge.pastilles.textes[factice] == "5", "\(ledge.pastilles.textes), lecture \(String(format: "%.1f", duree)) ms")
+            ledge.magasin.modifier { $0.pastilles = false }; await attendre(0.2)
+            noter("Pastilles coupées par le réglage", ledge.pastilles.textes.isEmpty)
+            ledge.magasin.modifier { $0.pastilles = true }; await attendre(0.5)
+            noter("Ouverture avec la session : état lu, copie d’essai refusée", !ledge.ouvertureSession.possible, "état \(ledge.ouvertureSession.etat.rawValue)")
             // Position simulée : la vraie souris de l'utilisateur n'est ni lue ni déplacée.
             var point = NSPoint(x: -500, y: -500)
             barre.positionSouris = { point }
@@ -391,6 +400,41 @@ enum Essais {
             noter("Mode éviter les fenêtres", barre.presente == !touchee || surBarre, "fenêtre sur la barre : \(touchee), barre visible : \(barre.presente)")
             ledge.magasin.modifier { $0.visibilite = .toujoursVisible }; await attendre(0.6)
             noter("Retour au mode toujours visible", barre.presente)
+
+            // Pile : les trois premiers widgets dans une case
+            let avantPile = ledge.magasin.profil.widgets
+            let l0 = ledge.magasin.profil.cases.map(\.id)
+            ledge.magasin.modifier { c in c.actif.empiler(l0[1], sur: l0[0]); c.actif.empiler(l0[2], sur: c.actif.cases[0].id) }
+            await attendre(0.6)
+            let pile = ledge.magasin.profil.cases[0]
+            noter("Pile : trois widgets dans une case", pile.membres.count == 3 && pile.affiche.id == avantPile[0].id && ledge.widgets.moteurs.count == attendus)
+            noter("Pile : seul le widget montré fait des relevés", pile.membres.map { ledge.widgets.moteurs[$0.id]!.affiche } == [true, false, false])
+            if let a = barre.cadreConnu(pile.affiche.id) {
+                let largeur = barre.barre.frame.width, centre = CGPoint(x: a.midX, y: a.midY)
+                barre.defiler(centre, -8, continu: true, debut: true); barre.defiler(centre, -30, continu: true); barre.defiler(centre, -30, continu: true)
+                await attendre(0.6)
+                noter("Pile : un geste avance d’un widget", ledge.magasin.profil.cases[0].rang == 1, "rang \(ledge.magasin.profil.cases[0].rang)")
+                barre.defiler(centre, -1, continu: false); await attendre(0.5); barre.defiler(centre, -1, continu: false); await attendre(0.5)
+                noter("Pile : la molette avance et revient au début", ledge.magasin.profil.cases[0].rang == 0)
+                noter("Pile : largeur de barre fixe", barre.barre.frame.width == largeur, "\(largeur) → \(barre.barre.frame.width)")
+                barre.defiler(centre, 30, continu: true, debut: true); await attendre(0.5)
+                let montre = ledge.magasin.profil.cases[0].affiche.id
+                await clic(barre.barre, NSPoint(x: a.midX, y: barre.barre.frame.height - a.midY))
+                noter("Pile : le clic ouvre le widget montré", montre == avantPile[2].id && ledge.interface.widgetOuvert == montre)
+                barre.fermerPanneau()
+            } else { noter("Pile : cadre connu", false) }
+            ledge.magasin.modifier { $0.actif.separer(pile.id) }; await attendre(0.5)
+            noter("Pile séparée : ordre et widgets d’origine", ledge.magasin.profil.widgets == avantPile)
+
+            // Mode de concentration, joué comme macOS le ferait
+            let habituel = ledge.magasin.profil.id
+            let cours = Profil(nom: "Concentration", apps: [.finder], widgets: [InstanceWidget(type: "memoire")])
+            ledge.magasin.modifier { $0.ajouter(cours); $0.activer(habituel) }
+            ledge.magasin.modifier { $0.suivreConcentration(cours.id) }; await attendre(0.5)
+            let pendant = ledge.magasin.profil.id
+            ledge.magasin.modifier { $0.suivreConcentration(nil) }; await attendre(0.5)
+            noter("Concentration : profil affiché puis rendu", pendant == cours.id && ledge.magasin.profil.id == habituel)
+            ledge.magasin.modifier { $0.supprimerProfil(cours.id) }
 
             // Édition et profils
             barre.commencerEdition(); await attendre(0.4)

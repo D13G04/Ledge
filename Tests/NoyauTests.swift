@@ -222,3 +222,58 @@ final class FauxDock: PreferencesDock {
         for f in FamilleUnites.toutes { #expect(Set(f.unites.map(\.id)).count == f.unites.count) }
     }
 }
+
+@Suite struct PilesEtConcentrationTests {
+    private func profil() -> Profil { Profil(nom: "P", widgets: ["a", "b", "c", "d"].map { InstanceWidget(type: $0) }) }
+    private func types(_ p: Profil) -> [[String]] { p.cases.map { $0.membres.map(\.type) } }
+
+    @Test func empilerSortirSeparer() {
+        var p = profil(); let l = p.cases.map(\.id)
+        p.empiler(l[2], sur: l[0])
+        #expect(types(p) == [["a", "c"], ["b"], ["d"]])
+        #expect(p.cases[0].affiche.type == "a")
+        p.empiler(l[3], sur: p.cases[0].id)
+        #expect(types(p) == [["a", "c", "d"], ["b"]])
+        p.sortirDePile(p.cases[0].membres[0].id)
+        #expect(types(p) == [["c", "d"], ["a"], ["b"]])
+        p.separer(p.cases[0].id)
+        #expect(types(p) == [["c"], ["d"], ["a"], ["b"]])
+        #expect(p.widgets.allSatisfy { $0.pile == nil && $0.devant == nil })
+    }
+    @Test func avancerTourne() {
+        var p = profil(); let l = p.cases.map(\.id)
+        p.empiler(l[1], sur: l[0]); let id = p.cases[0].id
+        p.avancer(id, de: 1); #expect(p.cases[0].affiche.type == "b")
+        p.avancer(id, de: 1); #expect(p.cases[0].affiche.type == "a")
+        p.avancer(id, de: -1); #expect(p.cases[0].affiche.type == "b")
+        p.deplacerCase(0, 2); #expect(types(p) == [["c"], ["d"], ["a", "b"]])
+    }
+    @Test func pileReduiteAUnSeulWidget() {
+        var p = profil(); let l = p.cases.map(\.id)
+        p.empiler(l[1], sur: l[0]); p.widgets.remove(at: 0); p.rangerPiles()
+        #expect(types(p) == [["b"], ["c"], ["d"]] && p.widgets[0].pile == nil)
+    }
+    @Test func pileEnregistree() throws {
+        var p = profil(); let l = p.cases.map(\.id)
+        p.empiler(l[1], sur: l[0]); p.avancer(p.cases[0].id, de: 1)
+        #expect(try JSONDecoder().decode(Profil.self, from: JSONEncoder().encode(p)) == p)
+    }
+    @Test func concentration() {
+        var c = Configuration(); let perso = c.actif.id
+        let cours = Profil(nom: "Cours"), code = Profil(nom: "Code")
+        c.ajouter(cours); c.ajouter(code); c.activer(perso)
+        c.suivreConcentration(cours.id); #expect(c.actif.id == cours.id)
+        c.suivreConcentration(code.id); #expect(c.actif.id == code.id)
+        c.suivreConcentration(nil); #expect(c.actif.id == perso)
+        // Un profil choisi à la main pendant le mode reste.
+        c.suivreConcentration(cours.id); c.activer(code.id); c.suivreConcentration(nil); #expect(c.actif.id == code.id)
+        // Un profil supprimé entre-temps ne casse rien.
+        c.suivreConcentration(UUID()); #expect(c.actif.id == code.id)
+    }
+    @Test func pastilles() {
+        #expect(Calculs.pastilleReunie([]) == nil)
+        #expect(Calculs.pastilleReunie(["3", "12"]) == "15")
+        #expect(Calculs.pastilleReunie(["3", "!"]) == "•")
+        #expect(Calculs.pastilleCourte("1500") == "999+")
+    }
+}

@@ -57,6 +57,14 @@ struct DefinitionWidget: Identifiable {
     var options: [String: ValeurOption]
     var etat: EtatWidget = .chargement
     var panneauOuvert = false { didSet { if panneauOuvert != oldValue { rythmer(); panneauChange() } } }
+    /// Faux quand sa pile montre un autre widget : ses relevés s'arrêtent.
+    @ObservationIgnored var affiche = true {
+        didSet {
+            guard affiche != oldValue else { return }
+            rythmer()
+            if affiche, periode != nil { tic() }
+        }
+    }
     @ObservationIgnored private var abonnement: UUID?
     @ObservationIgnored private var observateurs: [(NotificationCenter, any NSObjectProtocol)] = []
     /// Permet à un widget de changer ses propres options.
@@ -92,7 +100,7 @@ struct DefinitionWidget: Identifiable {
         arreter()
     }
     final func rythmer() {
-        guard let p = periode else { Horloge.partagee.annuler(abonnement); abonnement = nil; return }
+        guard affiche || panneauOuvert, let p = periode else { Horloge.partagee.annuler(abonnement); abonnement = nil; return }
         if let a = abonnement { Horloge.partagee.changer(a, periode: p) }
         else { abonnement = Horloge.partagee.abonner(periode: p) { [weak self] in self?.tic() } }
     }
@@ -137,17 +145,20 @@ struct DefinitionWidget: Identifiable {
 
     func synchroniser() {
         let voulus = magasin.profil.widgets
+        let montres = Set(magasin.profil.cases.map(\.affiche.id))
         let ids = Set(voulus.map(\.id))
         for (id, m) in moteurs where !ids.contains(id) { m.stopper(); moteurs[id] = nil }
         for w in voulus {
             if let m = moteurs[w.id] {
+                m.affiche = montres.contains(w.id)
                 if m.options != w.options { m.options = w.options; m.rythmer(); m.optionsChangees() }
             } else if let fiche = Catalogue.fiche(w.type) {
                 let m = fiche.creer(w, fiche)
                 m.stockage = magasin.stockage
                 m.enregistrerOptions = { [weak self] o in self?.magasin.regler(w.id, o) }
-                m.attirerAttention = { [weak self] in self?.attirerAttention() }
+                m.attirerAttention = { [weak self] in self?.magasin.modifier { $0.actif.montrerDansPile(w.id) }; self?.attirerAttention() }
                 moteurs[w.id] = m
+                m.affiche = montres.contains(w.id)
                 m.lancer()
             }
         }

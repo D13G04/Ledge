@@ -27,6 +27,7 @@ import SwiftUI
     func modifier(_ changement: (inout Configuration) -> Void) {
         var c = configuration
         changement(&c)
+        c.rangerPiles()
         guard c != configuration else { return }
         configuration = c
         apresChangement()
@@ -66,12 +67,7 @@ import SwiftUI
     func ajouterWidget(_ type: String) { modifier { $0.actif.widgets.append(InstanceWidget(type: type)) } }
     func retirerWidget(_ id: UUID) { modifier { $0.actif.widgets.removeAll { $0.id == id } } }
     func retirerType(_ type: String) { modifier { $0.actif.widgets.removeAll { $0.type == type } } }
-    func deplacerWidget(_ de: Int, _ vers: Int) {
-        modifier { c in
-            guard c.actif.widgets.indices.contains(de), c.actif.widgets.indices.contains(vers) else { return }
-            c.actif.widgets.insert(c.actif.widgets.remove(at: de), at: vers)
-        }
-    }
+    func deplacerCase(_ de: Int, _ vers: Int) { modifier { $0.actif.deplacerCase(de, vers) } }
     func regler(_ id: UUID, _ options: [String: ValeurOption]) {
         modifier { c in
             guard let i = c.actif.widgets.firstIndex(where: { $0.id == id }) else { return }

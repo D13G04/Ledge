@@ -12,4 +12,5 @@ for i in 1...3 {
     f.orderFront(nil)
     fenetres.append(f)
 }
+app.dockTile.badgeLabel = "5"
 app.run()

@@ -11,6 +11,7 @@ protocol ActionsBarre: AnyObject {
     func largeurWidgets(_ l: CGFloat)
     func cadreZone(_ r: CGRect)
     func cadreWidget(_ id: UUID, _ r: CGRect)
+    func avancerPile(_ id: UUID, de pas: Int)
     func survolBarre(_ dedans: Bool)
     func survolZone(_ dedans: Bool, _ source: SourceZone)
     func basculerPanneau(_ id: UUID)
@@ -43,6 +44,10 @@ final class ControleurBarre: ActionsBarre {
     private var cadreZoneFinal = CGRect.zero
     private var ancres: [UUID: CGRect] = [:]
     private var ancreDetail: UUID?
+    private var moniteurDefilement: Any?
+    private var cumulDefilement: CGFloat = 0
+    private var defilementFait = false
+    private var dernierDefilement = 0.0
     private var fermetureZone: DispatchWorkItem?
     private var verification: DispatchWorkItem?
     private var moniteurs: [Any] = []
@@ -85,6 +90,13 @@ final class ControleurBarre: ActionsBarre {
         bord.glissement = { [weak self] in self?.glissementAuBord() }
         declencheur.contentView = bord
         for p in [zone, detail] { p.level = .init(barre.level.rawValue + 1) }
+        // Défilement sur une pile de widgets : l'événement arrive même si Ledge n'est pas l'app active.
+        moniteurDefilement = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] e in
+            guard let self, e.window === self.barre, abs(e.scrollingDeltaY) >= abs(e.scrollingDeltaX) else { return e }
+            let p = CGPoint(x: e.locationInWindow.x, y: self.barre.frame.height - e.locationInWindow.y)
+            let debut = e.phase == .began || e.phase == .mayBegin
+            return self.defiler(p, e.scrollingDeltaY, continu: e.hasPreciseScrollingDeltas, debut: debut, elan: !e.momentumPhase.isEmpty) ? nil : e
+        }
         sentinelle.debut = { [weak self] in self?.debutVueEnsemble() }
         sentinelle.avancement = { [weak self] p in self?.suivreVueEnsemble(p) }
         sentinelle.fermeture = { [weak self] in self?.fermetureVueEnsemble() }
@@ -581,6 +593,30 @@ final class ControleurBarre: ActionsBarre {
         detail.contentView = nil
         tailleDetail = .zero
         verifierPlusTard()
+    }
+
+    // MARK: Piles de widgets
+
+    /// Un geste avance d'un seul widget, quelle que soit sa force. Renvoie vrai si le défilement visait une pile.
+    @discardableResult func defiler(_ p: CGPoint, _ delta: CGFloat, continu: Bool, debut: Bool = false, elan: Bool = false) -> Bool {
+        guard !ledge.interface.edition,
+              let c = ledge.magasin.profil.cases.first(where: { $0.pile && ancres[$0.affiche.id]?.contains(p) == true }) else { return false }
+        if debut { cumulDefilement = 0; defilementFait = false }
+        guard !elan else { return true }
+        let maintenant = ProcessInfo.processInfo.systemUptime
+        // Une molette n'annonce pas ses gestes : une pause en sépare deux.
+        if maintenant - dernierDefilement > 0.25 { cumulDefilement = 0; defilementFait = false }
+        dernierDefilement = maintenant
+        cumulDefilement += delta
+        guard !defilementFait, abs(cumulDefilement) >= (continu ? 12 : 0.1) else { return true }
+        defilementFait = true
+        avancerPile(c.id, de: cumulDefilement < 0 ? 1 : -1)
+        return true
+    }
+    func avancerPile(_ id: UUID, de pas: Int) {
+        if let c = ledge.magasin.profil.cases.first(where: { $0.id == id }), c.membres.contains(where: { $0.id == ancreDetail }) { fermerPanneau() }
+        ledge.interface.pileVersLeHaut = pas > 0
+        ledge.magasin.modifier { $0.actif.avancer(id, de: pas) }
     }
 
     // MARK: Édition

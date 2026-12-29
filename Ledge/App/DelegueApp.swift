@@ -19,6 +19,10 @@ final class DelegueApp: NSObject, NSApplicationDelegate {
         Icones.suivreTheme()
         ledge = Ledge(dossier: Arguments.donnees ?? Ledge.dossierStandard)
         ledge.dock.auLancement()
+        if Arguments.donnees == nil {
+            Ledge.courant = ledge
+            Task { [magasin = ledge.magasin] in await FiltreConcentration.rattraper(magasin) }
+        }
         let b = ControleurBarre(ledge: ledge)
         barre = b
         b.demarrer()

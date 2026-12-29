@@ -72,3 +72,16 @@ nonisolated enum Calculs {
         return max(0.5, (disponible / largeurNaturelle * 20).rounded(.down) / 20)
     }
 }
+
+extension Calculs {
+    /// Pastille du dossier des apps ouvertes : la somme si toutes sont des nombres, sinon un simple point.
+    static func pastilleReunie(_ l: [String]) -> String? {
+        guard !l.isEmpty else { return nil }
+        let n = l.compactMap { Int($0) }
+        return n.count == l.count ? pastilleCourte(String(n.reduce(0, +))) : l.count == 1 ? pastilleCourte(l[0]) : "•"
+    }
+    static func pastilleCourte(_ s: String) -> String {
+        if let n = Int(s), n > 999 { return "999+" }
+        return s.count > 4 ? "•" : s
+    }
+}

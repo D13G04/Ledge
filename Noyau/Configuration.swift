@@ -57,16 +57,31 @@ struct InstanceWidget: Codable, Equatable, Identifiable {
     var id: UUID
     var type: String
     var options: [String: ValeurOption]
+    /// Widgets réunis dans une même case : ils portent le même identifiant de pile.
+    var pile: UUID?
+    /// Celui que la pile montre. À défaut, le premier.
+    var devant: Bool?
 
-    init(id: UUID = UUID(), type: String, options: [String: ValeurOption] = [:]) {
-        self.id = id; self.type = type; self.options = options
+    init(id: UUID = UUID(), type: String, options: [String: ValeurOption] = [:], pile: UUID? = nil, devant: Bool? = nil) {
+        self.id = id; self.type = type; self.options = options; self.pile = pile; self.devant = devant
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         type = try c.decode(String.self, forKey: .type)
         id = (try? c.decode(UUID.self, forKey: .id)) ?? UUID()
         options = (try? c.decode([String: ValeurOption].self, forKey: .options)) ?? [:]
+        pile = try? c.decode(UUID.self, forKey: .pile)
+        devant = try? c.decode(Bool.self, forKey: .devant)
     }
+}
+
+/// Une place dans la barre : un widget seul, ou une pile qui en montre un à la fois.
+struct CaseBarre: Equatable, Identifiable {
+    let id: UUID
+    var membres: [InstanceWidget]
+    var affiche: InstanceWidget { membres.first { $0.devant == true } ?? membres[0] }
+    var rang: Int { membres.firstIndex { $0.id == affiche.id } ?? 0 }
+    var pile: Bool { membres.count > 1 }
 }
 
 /// Matière de la barre et de ses panneaux.
@@ -131,7 +146,67 @@ struct Profil: Codable, Equatable, Identifiable {
     /// Copie indépendante : les widgets reçoivent de nouveaux identifiants.
     func copie(nom: String) -> Profil {
         Profil(nom: nom, apps: apps,
-               widgets: widgets.map { InstanceWidget(type: $0.type, options: $0.options) }, apparence: apparence)
+               widgets: widgets.map { InstanceWidget(type: $0.type, options: $0.options, pile: $0.pile, devant: $0.devant) }, apparence: apparence)
+    }
+}
+
+// MARK: Piles
+
+extension Profil {
+    var cases: [CaseBarre] {
+        get {
+            var l: [CaseBarre] = []
+            for w in widgets {
+                if let p = w.pile, let i = l.firstIndex(where: { $0.id == p }) { l[i].membres.append(w) }
+                else { l.append(CaseBarre(id: w.pile ?? w.id, membres: [w])) }
+            }
+            return l
+        }
+        set {
+            widgets = newValue.flatMap { c -> [InstanceWidget] in
+                guard c.pile else { return c.membres.map { w in var w = w; w.pile = nil; w.devant = nil; return w } }
+                let montre = c.affiche.id
+                return c.membres.map { w in var w = w; w.pile = c.id; w.devant = w.id == montre ? true : nil; return w }
+            }
+        }
+    }
+    /// Une pile réduite à un widget redevient une case ordinaire.
+    mutating func rangerPiles() { let c = cases; cases = c }
+
+    mutating func deplacerCase(_ de: Int, _ vers: Int) {
+        var c = cases
+        guard c.indices.contains(de), c.indices.contains(vers) else { return }
+        c.insert(c.remove(at: de), at: vers); cases = c
+    }
+    /// Réunit la case `autre` à la case `cible`, qui garde sa place et le widget qu'elle montre.
+    mutating func empiler(_ autre: UUID, sur cible: UUID) {
+        var c = cases
+        guard autre != cible, let a = c.firstIndex(where: { $0.id == autre }), let i = c.firstIndex(where: { $0.id == cible }) else { return }
+        let montre = c[i].affiche.id
+        let ajoutes = c[a].membres
+        c[i].membres = (c[i].membres + ajoutes).map { w in var w = w; w.devant = w.id == montre; return w }
+        // Une pile a son propre identifiant, pour ne pas dépendre d'un widget qui peut en sortir.
+        if widgets.contains(where: { $0.id == cible }) { c[i] = CaseBarre(id: UUID(), membres: c[i].membres) }
+        c.remove(at: a); cases = c
+    }
+    mutating func sortirDePile(_ id: UUID) {
+        var c = cases
+        guard let i = c.firstIndex(where: { $0.pile && $0.membres.contains { $0.id == id } }),
+              let w = c[i].membres.first(where: { $0.id == id }) else { return }
+        c[i].membres.removeAll { $0.id == id }
+        c.insert(CaseBarre(id: w.id, membres: [w]), at: i + 1); cases = c
+    }
+    mutating func separer(_ pile: UUID) {
+        cases = cases.flatMap { c in c.id == pile ? c.membres.map { CaseBarre(id: $0.id, membres: [$0]) } : [c] }
+    }
+    mutating func montrerDansPile(_ id: UUID) {
+        guard let p = widgets.first(where: { $0.id == id })?.pile else { return }
+        for i in widgets.indices where widgets[i].pile == p { widgets[i].devant = widgets[i].id == id ? true : nil }
+    }
+    mutating func avancer(_ pile: UUID, de pas: Int) {
+        guard let c = cases.first(where: { $0.id == pile }), c.pile else { return }
+        let n = c.membres.count
+        montrerDansPile(c.membres[((c.rang + pas) % n + n) % n].id)
     }
 }
 
@@ -143,6 +218,11 @@ struct Configuration: Codable, Equatable {
     private(set) var profilActif: UUID
     var visibilite: ModeVisibilite = .toujoursVisible
     var masquerDock = true
+    /// Montre les pastilles de notification sur les apps.
+    var pastilles = true
+    /// Mode de concentration en cours : profil qu'il affiche, et profil à retrouver ensuite.
+    struct Concentration: Codable, Equatable { var profil: UUID, avant: UUID }
+    private(set) var concentration: Concentration?
 
     init() {
         let p = Profil(nom: "Perso")
@@ -157,6 +237,8 @@ struct Configuration: Codable, Equatable {
         profilActif = lus.contains { $0.id == voulu } ? voulu! : lus[0].id
         visibilite = (try? c.decode(ModeVisibilite.self, forKey: .visibilite)) ?? .toujoursVisible
         masquerDock = (try? c.decode(Bool.self, forKey: .masquerDock)) ?? true
+        pastilles = (try? c.decode(Bool.self, forKey: .pastilles)) ?? true
+        concentration = try? c.decode(Concentration.self, forKey: .concentration)
     }
 
     var actif: Profil {
@@ -164,6 +246,18 @@ struct Configuration: Codable, Equatable {
         set { if let i = profils.firstIndex(where: { $0.id == profilActif }) { profils[i] = newValue } }
     }
     mutating func activer(_ id: UUID) { if profils.contains(where: { $0.id == id }) { profilActif = id } }
+    /// `nil` : le mode est terminé. Un profil choisi à la main pendant le mode est respecté.
+    mutating func suivreConcentration(_ id: UUID?) {
+        if let id, profils.contains(where: { $0.id == id }) {
+            guard concentration?.profil != id else { return }
+            concentration = Concentration(profil: id, avant: concentration?.avant ?? profilActif)
+            activer(id)
+        } else if let c = concentration {
+            concentration = nil
+            if profilActif == c.profil { activer(c.avant) }
+        }
+    }
+    mutating func rangerPiles() { for i in profils.indices { profils[i].rangerPiles() } }
     mutating func ajouter(_ profil: Profil) { profils.append(profil); profilActif = profil.id }
     mutating func renommer(_ id: UUID, en nom: String) {
         let propre = nom.trimmingCharacters(in: .whitespacesAndNewlines)

@@ -20,6 +20,7 @@ struct VueBarre: View {
     let actions: ActionsBarre
     @State private var centresApps: [String: CGFloat] = [:]
     @State private var centresWidgets: [UUID: CGFloat] = [:]
+    @Environment(\.accessibilityReduceMotion) private var reduire
 
     private var profil: Profil { ledge.magasin.profil }
     private var edition: Bool { ledge.interface.edition }
@@ -90,11 +91,12 @@ struct VueBarre: View {
             Image(nsImage: Icones.icone(chemin)).resizable().interpolation(.high).frame(width: m.taille, height: m.taille)
         }
         .buttonStyle(StyleIcone())
+        .pastille(ledge.pastilles.textes[app.id], m.taille)
         .overlay(alignment: .bottom) {
             Circle().fill(.primary.opacity(0.7)).frame(width: 4, height: 4).offset(y: m.margeV * 0.72).opacity(ouverte ? 1 : 0)
         }
         .help(app.nom)
-        .accessibilityLabel(app.nom).accessibilityValue(ouverte ? "ouverte" : "fermée")
+        .accessibilityLabel(app.nom).accessibilityValue((ouverte ? "ouverte" : "fermée") + (ledge.pastilles.textes[app.id].map { ", pastille \($0)" } ?? ""))
         .modifier(ElementEditable(actif: edition, id: app.id, centres: $centresApps, ordre: profil.apps.map(\.id),
                                   retirer: { ledge.magasin.retirerApp(app.id) }, deplacer: { ledge.magasin.deplacerApp($0, $1) }))
         .contextMenu {
@@ -113,27 +115,87 @@ struct VueBarre: View {
     // MARK: Widgets
 
     private var rangeeWidgets: some View {
-        HStack(spacing: m.espace * 0.7) { ForEach(profil.widgets) { w in widget(w) } }
+        HStack(spacing: m.espace * 0.7) { ForEach(profil.cases) { c in caseWidget(c) } }
     }
 
-    @ViewBuilder private func widget(_ w: InstanceWidget) -> some View {
+    @ViewBuilder private func caseWidget(_ c: CaseBarre) -> some View {
+        let w = c.affiche
         if let moteur = ledge.widgets.moteurs[w.id] {
-            let ouvert = ledge.interface.widgetOuvert == w.id
             Button { if !edition { actions.basculerPanneau(w.id) } } label: {
-                CadreCompact(moteur: moteur)
-                    .modifier(CaseWidget(ouvert: ouvert))
+                contenu(c, moteur)
+                    .modifier(CaseWidget(ouvert: ledge.interface.widgetOuvert == w.id))
+                    .overlay(alignment: .trailing) { if c.pile { pointsPile(c) } }
+                    .clipShape(c.pile ? AnyShape(Capsule()) : AnyShape(Rectangle()))
             }
             .buttonStyle(.plain)
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { actions.cadreWidget(w.id, $0) }
-            .help(moteur.description)
-            .accessibilityLabel(moteur.description)
-            .modifier(ElementEditable(actif: edition, id: w.id, centres: $centresWidgets, ordre: profil.widgets.map(\.id),
-                                      retirer: { ledge.magasin.retirerWidget(w.id) }, deplacer: { ledge.magasin.deplacerWidget($0, $1) }))
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { r in c.membres.forEach { actions.cadreWidget($0.id, r) } }
+            .help(c.pile ? "\(moteur.description)\nFais défiler pour voir les autres widgets de la pile." : moteur.description)
+            .accessibilityLabel(c.pile ? "\(moteur.description), pile, \(c.rang + 1) sur \(c.membres.count)" : moteur.description)
+            .accessibilityAdjustableAction { sens in if c.pile { actions.avancerPile(c.id, de: sens == .increment ? 1 : -1) } }
+            .modifier(ElementEditable(actif: edition, id: c.id, centres: $centresWidgets, ordre: profil.cases.map(\.id),
+                                      retirer: { ledge.magasin.retirerWidget(w.id) }, deplacer: { ledge.magasin.deplacerCase($0, $1) }))
+            .overlay(alignment: .bottomTrailing) {
+                if edition, profil.cases.count > 1 || c.pile {
+                    Menu { menuPile(c) } label: {
+                        Image(systemName: "square.stack.3d.up.fill").font(.system(size: 9, weight: .semibold)).foregroundStyle(.white)
+                            .frame(width: 17, height: 17).background(.gray, in: Circle())
+                    }
+                    .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+                    .offset(x: 4, y: 4).help("Empiler").accessibilityLabel("Empiler")
+                }
+            }
             .contextMenu {
+                menuPile(c)
+                Divider()
                 Button("Retirer « \(moteur.fiche.nom) »") { ledge.magasin.retirerWidget(w.id) }
                 Divider()
                 menuBarre
             }
+        }
+    }
+
+    /// Une pile a la largeur de son widget le plus large : la barre ne bouge pas quand on la fait défiler.
+    @ViewBuilder private func contenu(_ c: CaseBarre, _ moteur: Moteur) -> some View {
+        if c.pile {
+            ZStack(alignment: .leading) {
+                ForEach(c.membres) { w in if let m = ledge.widgets.moteurs[w.id] { CadreCompact(moteur: m).hidden() } }
+                CadreCompact(moteur: moteur).id(moteur.instance).frame(maxHeight: .infinity)
+                    .transition(reduire ? .opacity : .push(from: ledge.interface.pileVersLeHaut ? .bottom : .top))
+            }
+            .animation(.snappy(duration: 0.28), value: moteur.instance)
+        } else { CadreCompact(moteur: moteur) }
+    }
+
+    private func pointsPile(_ c: CaseBarre) -> some View {
+        let cote = max(2.5, m.taille * (c.membres.count > 5 ? 0.065 : 0.085))
+        return VStack(spacing: cote * 0.8) {
+            ForEach(c.membres) { w in Circle().fill(.primary.opacity(w.id == c.affiche.id ? 0.85 : 0.28)).frame(width: cote, height: cote) }
+        }
+        .padding(.trailing, m.taille * 0.14)
+        .accessibilityHidden(true)
+    }
+
+    private func nom(_ w: InstanceWidget) -> String { Catalogue.fiche(w.type)?.nom ?? w.type }
+
+    @ViewBuilder private func menuPile(_ c: CaseBarre) -> some View {
+        if c.pile {
+            Section("Pile") {
+                ForEach(c.membres) { w in
+                    Toggle(nom(w), isOn: Binding(get: { w.id == c.affiche.id }, set: { _ in ledge.magasin.modifier { $0.actif.montrerDansPile(w.id) } }))
+                }
+            }
+        }
+        let autres = profil.cases.filter { $0.id != c.id }
+        if !autres.isEmpty {
+            Menu(c.pile ? "Ajouter à la pile" : "Empiler avec") {
+                ForEach(autres) { a in
+                    Button(a.membres.map(nom).joined(separator: ", ")) { ledge.magasin.modifier { $0.actif.empiler(a.id, sur: c.id) } }
+                }
+            }
+        }
+        if c.pile {
+            Button("Sortir « \(nom(c.affiche)) » de la pile") { ledge.magasin.modifier { $0.actif.sortirDePile(c.affiche.id) } }
+            Button("Séparer la pile") { ledge.magasin.modifier { $0.actif.separer(c.id) } }
         }
     }
 
@@ -146,6 +208,7 @@ struct VueBarre: View {
                 .animation(.easeInOut(duration: ControleurBarre.duree), value: ledge.interface.zoneDeployee)
         }
         .buttonStyle(StyleIcone())
+        .pastille(Calculs.pastilleReunie(apps.compactMap { ledge.pastilles.textes[$0.id] }), m.taille)
         .accessibilityLabel("Apps ouvertes").accessibilityValue(apps.map(\.nom).joined(separator: ", "))
         .frame(height: m.hauteur)
         .contentShape(Rectangle())
@@ -210,5 +273,22 @@ struct ElementEditable<ID: Hashable>: ViewModifier {
                     .buttonStyle(.plain).offset(x: -6, y: -3).accessibilityLabel("Retirer")
                 }
             }
+    }
+}
+
+extension View {
+    /// Pastille de notification rouge, au coin d'une icône.
+    func pastille(_ texte: String?, _ taille: CGFloat) -> some View {
+        overlay(alignment: .topTrailing) {
+            if let texte {
+                let h = max(13, taille * 0.38)
+                Text(Calculs.pastilleCourte(texte)).font(.system(size: h * 0.68, weight: .medium)).monospacedDigit().foregroundStyle(.white)
+                    .lineLimit(1).fixedSize()
+                    .padding(.horizontal, h * 0.28).frame(minWidth: h, minHeight: h, maxHeight: h)
+                    .background(Color(nsColor: .systemRed), in: Capsule())
+                    .offset(x: h * 0.3, y: -h * 0.26)
+                    .allowsHitTesting(false).accessibilityHidden(true)
+            }
+        }
     }
 }

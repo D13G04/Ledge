@@ -28,6 +28,9 @@ final class ControleurBarre: ActionsBarre {
     /// Bande invisible en bas de l'écran qui rappelle la barre cachée.
     let declencheur = PanneauFlottant()
     private let sentinelle = Sentinelle()
+    /// Dans la vue d'ensemble, macOS amortit les fenêtres qu'on déplace. Le contenu glisse donc dans une fenêtre fixe.
+    private let contenant = NSView()
+    private lazy var contenu = VueHote(rootView: VueBarre(ledge: ledge, actions: self))
     private lazy var mouvementBarre = Glissement(barre)
     private lazy var mouvementZone = Glissement(zone)
 
@@ -56,6 +59,10 @@ final class ControleurBarre: ActionsBarre {
     private var rappelee = false
     private var ecranEteint = false
     private(set) var visible = false
+    /// Part de la barre sortie du bas de l'écran, quand elle suit la vue d'ensemble.
+    private(set) var sortie: CGFloat?
+    private var visibleAvantVueEnsemble = false
+    private var energieEnAttente = false
 
     init(ledge: Ledge) { self.ledge = ledge }
 
@@ -64,7 +71,10 @@ final class ControleurBarre: ActionsBarre {
     private var reduireAnimations: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
 
     func demarrer() {
-        barre.contentView = VueHote(rootView: VueBarre(ledge: ledge, actions: self))
+        barre.contentView = contenant
+        contenu.frame = contenant.bounds
+        contenu.autoresizingMask = [.width, .height]
+        contenant.addSubview(contenu)
         zone.contentView = VueHote(rootView: VueZone(ledge: ledge, actions: self))
         detail.accepteClavier = true
         detail.surEchap = { [weak self] in self?.fermerPanneau() }
@@ -75,11 +85,22 @@ final class ControleurBarre: ActionsBarre {
         bord.glissement = { [weak self] in self?.glissementAuBord() }
         declencheur.contentView = bord
         for p in [zone, detail] { p.level = .init(barre.level.rawValue + 1) }
-        sentinelle.change = { [weak self] in
-            guard let self else { return }
-            if self.sentinelle.vueEnsemble { self.evaluer() } else { self.verifierPlusTard(0.1) }
-        }
+        sentinelle.debut = { [weak self] in self?.debutVueEnsemble() }
+        sentinelle.avancement = { [weak self] p in self?.suivreVueEnsemble(p) }
+        sentinelle.fermeture = { [weak self] in self?.fermetureVueEnsemble() }
+        sentinelle.fin = { [weak self] in self?.finVueEnsemble() }
         sentinelle.demarrer()
+        // Le premier affichage du verre est lent : il est fait ici, à une opacité imperceptible, plutôt que pendant un mouvement.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            guard let self, !self.visible, self.sortie == nil, !self.barre.isVisible else { return }
+            self.barre.ignoresMouseEvents = true
+            self.barre.alphaValue = 0.01
+            self.barre.setFrame(self.cadreBarre, display: true)
+            self.barre.orderFrontRegardless()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+                if let self, !self.presente { self.ranger() }
+            }
+        }
 
         let c = NotificationCenter.default, w = NSWorkspace.shared.notificationCenter
         ecouter(c, NSApplication.didChangeScreenParametersNotification) { $0.placer(); $0.evaluer() }
@@ -183,7 +204,7 @@ final class ControleurBarre: ActionsBarre {
 
     private func placer() {
         guard tailleBarre.width > 0 else { return }
-        if visible {
+        if let sortie { poser(sortie) } else if visible {
             if mouvementBarre.enCours, barre.frame.size == cadreBarre.size { mouvementBarre.viser(cadreBarre.origin) }
             else if mouvementBarre.enCours {
                 barre.setContentSize(cadreBarre.size); mouvementBarre.viser(cadreBarre.origin)
@@ -271,24 +292,25 @@ final class ControleurBarre: ActionsBarre {
     }
 
     private func montrer() {
-        guard !visible, tailleBarre.width > 0 else { return }
+        guard !visible, sortie == nil, tailleBarre.width > 0 else { return }
         visible = true
+        decaler(0)
         // Rappelée pendant qu'elle part, elle repart de là où elle est.
-        if !barre.isVisible {
+        if !presente {
             barre.alphaValue = 0
             barre.setFrame(cadreBarre.offsetBy(dx: 0, dy: -Self.course), display: true)
         }
-        barre.orderFrontRegardless()
+        sortir()
         mouvementBarre.aller(alpha: 1, origine: cadreBarre.origin, duree: dureeVoulue, entree: true) { [weak self] in self?.placer() }
         placerDeclencheur(); majEnergie()
     }
 
     private func cacher() {
-        guard visible else { return }
+        guard visible, sortie == nil else { return }
         visible = false; souris = false
         fermerPanneau(); replierZone()
         mouvementBarre.aller(alpha: 0, origine: cadreBarre.offsetBy(dx: 0, dy: -Self.course).origin, duree: dureeVoulue, entree: false) { [weak self] in
-            if let self, !self.visible { self.barre.orderOut(nil) }
+            if let self, !self.visible { self.ranger() }
         }
         placerDeclencheur(); majEnergie()
     }
@@ -297,6 +319,75 @@ final class ControleurBarre: ActionsBarre {
     static let duree = 0.22
     private static let course: CGFloat = 20
     private var dureeVoulue: Double { reduireAnimations ? 0 : Self.duree }
+
+    // MARK: Vue d'ensemble (Mission Control)
+
+    /// Comme le Dock d'Apple, la barre monte et redescend au rythme exact de la vue d'ensemble.
+    private func debutVueEnsemble() {
+        visibleAvantVueEnsemble = visible
+        guard mode != .toujoursVisible, !visible, tailleBarre.width > 0 else { return }
+        visible = true
+        poser(0)
+        sortir()
+        placerDeclencheur()
+        // Les relevés reprennent une fois la barre en place : ils feraient sauter des images.
+        energieEnAttente = true
+    }
+    private func suivreVueEnsemble(_ p: CGFloat) {
+        if sortie != nil { poser(p) }
+        if p >= 1, energieEnAttente { energieEnAttente = false; majEnergie() }
+    }
+
+    private func fermetureVueEnsemble() {
+        let reste: Bool = switch mode {
+        case .toujoursVisible: true
+        case .toujoursCachee: sourisPresDeLaBarre || ledge.interface.edition || menuOuvert || ledge.interface.reglagesOuverts
+        case .eviteFenetres: visibleAvantVueEnsemble || sourisPresDeLaBarre
+        }
+        if reste { if sortie != nil { poser(1) }; sortie = nil; return }
+        guard visible else { return }
+        fermerPanneau(); replierZone()
+        poser(1)
+    }
+
+    private func finVueEnsemble() {
+        energieEnAttente = false
+        guard sortie != nil else { verifierPlusTard(0.1); return }
+        sortie = nil
+        visible = false; souris = false; rappelee = false
+        fermerPanneau(); replierZone()
+        ranger()
+        placerDeclencheur(); majEnergie()
+        if mode == .eviteFenetres { evaluer() }
+    }
+
+    /// Cachée, la barre reste prête, transparente et insensible à la souris : recréer sa fenêtre en verre
+    /// à chaque apparition fait perdre une cinquantaine de millisecondes au début du mouvement.
+    private func ranger() {
+        barre.alphaValue = 0
+        barre.ignoresMouseEvents = true
+        decaler(0)
+    }
+    private func sortir() {
+        barre.ignoresMouseEvents = false
+        barre.orderFrontRegardless()
+    }
+    /// La barre est à l'écran pour l'utilisateur.
+    var presente: Bool { barre.isVisible && !barre.ignoresMouseEvents }
+
+    private func decaler(_ d: CGFloat) {
+        let o = CGPoint(x: 0, y: -d)
+        if contenu.frame.origin != o { contenu.setFrameOrigin(o) }
+    }
+    private func poser(_ p: CGFloat) {
+        mouvementBarre.abandonner()
+        sortie = p
+        barre.alphaValue = reduireAnimations ? p : 1
+        let c = cadreBarre
+        if barre.frame != c { barre.setFrame(c, display: true) }
+        // Le bas de la fenêtre touche le bord de l'écran : décalé de sa hauteur, le contenu est entièrement caché.
+        decaler(reduireAnimations ? 0 : (1 - p) * c.height)
+    }
 
     func survolDeclencheur(_ dedans: Bool) { dedans ? rappeler() : verifierPlusTard() }
     func survolBarre(_ dedans: Bool) { souris = dedans; if !dedans { verifierPlusTard() } }
@@ -352,7 +443,7 @@ final class ControleurBarre: ActionsBarre {
     /// Plus aucun relevé quand personne ne peut voir la barre.
     private func majEnergie() {
         // Une mesure doit porter sur une barre active, même écran verrouillé.
-        let vue = visible && (Arguments.mesure != nil || (!ecranEteint && barre.occlusionState.contains(.visible)))
+        let vue = visible && !energieEnAttente && (Arguments.mesure != nil || (!ecranEteint && barre.occlusionState.contains(.visible)))
         Horloge.partagee.suspendue = !vue
         if mode == .eviteFenetres, !ecranEteint {
             // Filet de sécurité pour les fenêtres déplacées au clavier.

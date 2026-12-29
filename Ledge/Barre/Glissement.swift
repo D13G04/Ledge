@@ -35,6 +35,9 @@ final class Glissement: NSObject {
     /// Change la destination sans couper le mouvement.
     func viser(_ origine: CGPoint) { arrivee.origine = origine }
 
+    /// Laisse la fenêtre où elle est : un autre mouvement prend la suite.
+    func abandonner() { arreter(); fin = {} }
+
     @objc private func image(_ l: CADisplayLink) {
         let t = min(1, max(0, (CACurrentMediaTime() - debut) / duree))
         guard t < 1 else { terminer(); return }

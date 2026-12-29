@@ -27,7 +27,7 @@ enum Essais {
 
             // Barre
             let b = barre.barre.frame
-            noter("Barre visible et centrée en bas", barre.visible && barre.barre.isVisible && abs(b.midX - e.midX) <= 1 && b.minY < 60, "\(b)")
+            noter("Barre visible et centrée en bas", barre.visible && barre.presente && abs(b.midX - e.midX) <= 1 && b.minY < 60, "\(b)")
             noter("Barre sans activation", !NSApp.isActive)
             noter("Widgets de départ créés", ledge.widgets.moteurs.count == attendus, "\(ledge.widgets.moteurs.count)")
 
@@ -267,13 +267,13 @@ enum Essais {
 
             // Modes de visibilité
             ledge.magasin.modifier { $0.visibilite = .toujoursCachee }; await attendre(1)
-            noter("Mode toujours cachée : barre cachée", !barre.barre.isVisible && barre.declencheur.isVisible, "souris \(NSEvent.mouseLocation), barre \(barre.barre.frame)")
+            noter("Mode toujours cachée : barre cachée", !barre.presente && barre.declencheur.isVisible, "souris \(NSEvent.mouseLocation), barre \(barre.barre.frame)")
             noter("Relevés suspendus quand la barre est cachée", Horloge.partagee.suspendue)
             barre.survolDeclencheur(true); await attendre(0.5)
-            noter("La souris en bas rappelle la barre", barre.barre.isVisible)
+            noter("La souris en bas rappelle la barre", barre.presente)
             barre.survolDeclencheur(false); await attendre(1)
             let surBarre = barre.barre.frame.contains(NSEvent.mouseLocation)
-            noter("La barre se recache quand la souris sort", !barre.barre.isVisible || surBarre, surBarre ? "souris posée sur la barre" : "")
+            noter("La barre se recache quand la souris sort", !barre.presente || surBarre, surBarre ? "souris posée sur la barre" : "")
             @MainActor func etatBarre() -> String {
                 "souris \(NSEvent.mouseLocation), zone \(ledge.interface.zoneDeployee), panneau \(barre.detail.isVisible), réglages \(ledge.interface.reglagesOuverts)"
             }
@@ -283,23 +283,23 @@ enum Essais {
             var main = NSPoint(x: b.midX, y: 0), tenu = true
             barre.positionSouris = { main }; barre.boutonEnfonce = { tenu }
             barre.glissementAuBord(); await attendre(0.5)
-            noter("Glissement : la barre cachée apparaît", barre.barre.isVisible)
+            noter("Glissement : la barre cachée apparaît", barre.presente)
             main = NSPoint(x: b.midX, y: b.midY); await attendre(1.6)
-            noter("Glissement : la barre reste ouverte sous le fichier", barre.barre.isVisible)
+            noter("Glissement : la barre reste ouverte sous le fichier", barre.presente)
             tenu = false; await attendre(1.2)
-            noter("Glissement : la barre reste ouverte juste après le dépôt", barre.barre.isVisible)
+            noter("Glissement : la barre reste ouverte juste après le dépôt", barre.presente)
             main = NSPoint(x: b.midX, y: 500); await attendre(1.4)
-            noter("Glissement : la barre se recache ensuite", !barre.barre.isVisible, etatBarre())
+            noter("Glissement : la barre se recache ensuite", !barre.presente, etatBarre())
             tenu = true; main = NSPoint(x: 5, y: 0); barre.glissementAuBord(); await attendre(1.2)
-            noter("Glissement : ouverte aussi depuis un coin", barre.barre.isVisible)
+            noter("Glissement : ouverte aussi depuis un coin", barre.presente)
             main = NSPoint(x: 5, y: 500); await attendre(1.4)
-            noter("Glissement abandonné : la barre se recache", !barre.barre.isVisible)
+            noter("Glissement abandonné : la barre se recache", !barre.presente)
             // La zone et la barre apparaissent et partent en douceur, et partent ensemble. Souris simulée.
             @MainActor func suivre(_ duree: Double) async -> [(t: Double, zone: Double, barre: Double)] {
                 let debut = ProcessInfo.processInfo.systemUptime
                 var l: [(t: Double, zone: Double, barre: Double)] = []
                 while ProcessInfo.processInfo.systemUptime - debut < duree {
-                    l.append((ProcessInfo.processInfo.systemUptime - debut, barre.zone.isVisible ? barre.zone.alphaValue : 0, barre.barre.isVisible ? barre.barre.alphaValue : 0))
+                    l.append((ProcessInfo.processInfo.systemUptime - debut, barre.zone.isVisible ? barre.zone.alphaValue : 0, barre.presente ? barre.barre.alphaValue : 0))
                     await attendre(0.015)
                 }
                 return l
@@ -312,7 +312,7 @@ enum Essais {
             // Passage dans la zone, puis sortie de tout
             main = NSPoint(x: barre.zone.frame.midX, y: barre.zone.frame.midY)
             barre.survolZone(true, .panneau); barre.survolZone(false, .barre); await attendre(0.6)
-            noter("Zone ouverte et barre présente sous la souris", barre.zone.isVisible && barre.barre.isVisible)
+            noter("Zone ouverte et barre présente sous la souris", barre.zone.isVisible && barre.presente)
             main = NSPoint(x: b.midX, y: 600); barre.survolZone(false, .panneau)
             let depart = await suivre(0.8)
             let departZone = depart.first { $0.zone < 0.98 }?.t ?? -1, departBarre = depart.first { $0.barre < 0.98 }?.t ?? -9
@@ -326,7 +326,7 @@ enum Essais {
             barre.replierZone(); await attendre(0.1); barre.survolZone(true, .barre); await attendre(0.6)
             noter("Zone rappelée pendant son départ", barre.zone.isVisible && barre.zone.alphaValue == 1 && !barre.zone.ignoresMouseEvents)
             main = NSPoint(x: b.midX, y: 600); barre.survolZone(false, .barre); await attendre(1.2)
-            noter("Zone et barre cachées ensuite", !barre.zone.isVisible && !barre.barre.isVisible)
+            noter("Zone et barre cachées ensuite", !barre.zone.isVisible && !barre.presente)
             barre.positionSouris = { NSEvent.mouseLocation }; barre.boutonEnfonce = { NSEvent.pressedMouseButtons & 1 != 0 }
 
             if Arguments.essaiVueEnsemble {
@@ -335,12 +335,25 @@ enum Essais {
                         ($0[kCGWindowOwnerName as String] as? String ?? "", $0[kCGWindowLayer as String] as? Int ?? 0, $0[kCGWindowNumber as String] as? Int ?? 0) }
                 }
                 barre.positionSouris = { NSPoint(x: 700, y: 600) }
-                _ = await Commande.lire("/usr/bin/open", ["-a", "Mission Control"]); await attendre(1.8)
+                // Positions intermédiaires de la barre pendant un mouvement : elle doit suivre, pas sauter.
+                @MainActor func suivre(_ duree: Double) async -> Set<CGFloat> {
+                    var vues: Set<CGFloat> = []
+                    let fin = ProcessInfo.processInfo.systemUptime + duree
+                    while ProcessInfo.processInfo.systemUptime < fin {
+                        if let x = barre.sortie, x > 0.02, x < 0.98 { vues.insert(x) }
+                        try? await Task.sleep(for: .milliseconds(4))
+                    }
+                    return vues
+                }
+                _ = await Commande.lire("/usr/bin/open", ["-a", "Mission Control"])
+                let montee = await suivre(1.8)
                 let l = numeros(), rangBarre = l.firstIndex { $0.numero == barre.barre.windowNumber }, rangDock = l.firstIndex { $0.proprietaire == "Dock" && $0.niveau == 20 }
-                noter("Vue d’ensemble : la barre cachée apparaît", barre.barre.isVisible)
+                noter("Vue d’ensemble : la barre cachée apparaît", barre.presente)
                 noter("Vue d’ensemble : la barre passe devant le Dock", rangBarre != nil && rangDock != nil && rangBarre! < rangDock!, "\(String(describing: rangBarre)) / \(String(describing: rangDock))")
-                _ = await Commande.lire("/usr/bin/open", ["-a", "Mission Control"]); await attendre(2)
-                noter("Vue d’ensemble quittée : la barre se recache", !barre.barre.isVisible)
+                _ = await Commande.lire("/usr/bin/open", ["-a", "Mission Control"])
+                let descente = await suivre(2)
+                noter("Vue d’ensemble : la barre suit l’ouverture et la fermeture", montee.count >= 8 && descente.count >= 8, "\(montee.count) et \(descente.count) positions")
+                noter("Vue d’ensemble quittée : la barre se recache", !barre.presente)
                 barre.positionSouris = { NSEvent.mouseLocation }
             }
 
@@ -348,10 +361,10 @@ enum Essais {
             @MainActor func surLaBarre() -> Bool { b.contains(NSEvent.mouseLocation) }
             ledge.ouvrirReglages(.apparence); await attendre(1.2)
             let fenetre = NSApp.windows.first { $0.title == "Réglages de Ledge" || $0.contentViewController is NSHostingController<VueReglages> }
-            noter("Réglages ouverts : la barre cachée apparaît et reste", fenetre?.isVisible == true && barre.barre.isVisible)
+            noter("Réglages ouverts : la barre cachée apparaît et reste", fenetre?.isVisible == true && barre.presente)
             let taille = ledge.magasin.profil.apparence.taille, avantTaille = barre.barre.frame.height
             ledge.magasin.modifier { $0.actif.apparence.taille = taille + 12 }; await attendre(0.6)
-            noter("Réglages ouverts : un changement de taille se voit", barre.barre.isVisible && barre.barre.frame.height > avantTaille, "\(avantTaille) → \(barre.barre.frame.height)")
+            noter("Réglages ouverts : un changement de taille se voit", barre.presente && barre.barre.frame.height > avantTaille, "\(avantTaille) → \(barre.barre.frame.height)")
             @MainActor func verres(_ v: NSView) -> [VerreDock.Vue] {
                 if let d = v as? VerreDock.Vue { return [d] }
                 return v.subviews.flatMap { verres($0) }
@@ -360,24 +373,24 @@ enum Essais {
             noter("Verre du Dock réglé, même après un changement de taille", VerreDock.disponible && verre?.regle == true && LisereDock.filtre != nil)
             ledge.magasin.modifier { $0.actif.apparence.taille = taille }; await attendre(0.6)
             barre.survolDeclencheur(true); barre.survolDeclencheur(false); await attendre(1)
-            noter("Réglages ouverts : la sortie de la souris ne cache pas la barre", barre.barre.isVisible)
+            noter("Réglages ouverts : la sortie de la souris ne cache pas la barre", barre.presente)
             ledge.magasin.modifier { $0.visibilite = .eviteFenetres }; await attendre(1)
-            noter("Réglages ouverts : visible aussi en mode éviter les fenêtres", barre.barre.isVisible)
+            noter("Réglages ouverts : visible aussi en mode éviter les fenêtres", barre.presente)
             ledge.magasin.modifier { $0.visibilite = .toujoursCachee }; await attendre(0.8)
-            noter("Réglages ouverts : visible en repassant à toujours cachée", barre.barre.isVisible)
+            noter("Réglages ouverts : visible en repassant à toujours cachée", barre.presente)
             fenetre?.miniaturize(nil); await attendre(1.8)
-            noter("Réglages réduits : la barre se recache", !barre.barre.isVisible || surLaBarre(), etatBarre())
+            noter("Réglages réduits : la barre se recache", !barre.presente || surLaBarre(), etatBarre())
             fenetre?.deminiaturize(nil); await attendre(1.5)
-            noter("Réglages rétablis : la barre revient", barre.barre.isVisible)
+            noter("Réglages rétablis : la barre revient", barre.presente)
             fenetre?.close(); await attendre(1.2)
-            noter("Réglages fermés : la barre se recache", !barre.barre.isVisible || surLaBarre(), surLaBarre() ? "souris posée sur la barre" : "")
+            noter("Réglages fermés : la barre se recache", !barre.presente || surLaBarre(), surLaBarre() ? "souris posée sur la barre" : "")
             ledge.magasin.modifier { $0.visibilite = .eviteFenetres }; await attendre(1)
             let touchee = Fenetres.cadresVisibles(sauf: getpid()).contains {
                 Calculs.versAppKit($0, hauteurEcranPrincipal: e.height).intersects(b.insetBy(dx: Mesures.debord, dy: Mesures.debord - 2))
             }
-            noter("Mode éviter les fenêtres", barre.barre.isVisible == !touchee || surBarre, "fenêtre sur la barre : \(touchee), barre visible : \(barre.barre.isVisible)")
+            noter("Mode éviter les fenêtres", barre.presente == !touchee || surBarre, "fenêtre sur la barre : \(touchee), barre visible : \(barre.presente)")
             ledge.magasin.modifier { $0.visibilite = .toujoursVisible }; await attendre(0.6)
-            noter("Retour au mode toujours visible", barre.barre.isVisible)
+            noter("Retour au mode toujours visible", barre.presente)
 
             // Édition et profils
             barre.commencerEdition(); await attendre(0.4)
@@ -405,7 +418,7 @@ enum Essais {
             barre.finirEdition(); await attendre(0.3)
             let ancien = ledge.magasin.profil.id
             ledge.magasin.modifier { $0.ajouter(Profil(nom: "Essai", apps: [], widgets: [])) }; await attendre(0.6)
-            noter("Profil vide : aucun moteur actif", ledge.widgets.moteurs.isEmpty && barre.barre.isVisible)
+            noter("Profil vide : aucun moteur actif", ledge.widgets.moteurs.isEmpty && barre.presente)
             ledge.magasin.modifier { $0.activer(ancien) }; await attendre(0.6)
             noter("Retour au profil d’origine", ledge.widgets.moteurs.count == attendus)
             ledge.magasin.modifier { c in for f in Catalogue.tous { c.actif.widgets.append(InstanceWidget(type: f.id)) } }; await attendre(6)

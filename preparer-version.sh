@@ -35,6 +35,8 @@ rm -rf "$produits/Build/Products/Release/Ledge.app"
 cp restaurer-dock.sh "$app/Contents/Resources/"
 install -m 644 "$produits/SourcePackages/checkouts/Sparkle/LICENSE" "$app/Contents/Resources/Sparkle-LICENSE.txt"
 info() { /usr/libexec/PlistBuddy -c "Print :$1" "$app/Contents/Info.plist"; }
+# Essais : macOS refuse sinon une adresse « http » sur ce Mac.
+[[ -n "${LEDGE_ADRESSE:-}" ]] && /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" "$app/Contents/Info.plist"
 version=$(info CFBundleShortVersionString); numero=$(info CFBundleVersion)
 notes="nouveautes/$version.html"; [[ -f "$notes" ]] || refus "$notes manque."
 adresse="${LEDGE_ADRESSE:-https://github.com/D13G04/Ledge/releases/download/v$version}"

@@ -28,7 +28,7 @@ final class ControleurBarre: ActionsBarre {
     let detail = PanneauFlottant()
     /// Bande invisible en bas de l'écran qui rappelle la barre cachée.
     let declencheur = PanneauFlottant()
-    private let sentinelle = Sentinelle()
+    let sentinelle = Sentinelle()
     /// Dans la vue d'ensemble, macOS amortit les fenêtres qu'on déplace. Le contenu glisse donc dans une fenêtre fixe.
     private let contenant = NSView()
     private lazy var contenu = VueHote(rootView: VueBarre(ledge: ledge, actions: self))

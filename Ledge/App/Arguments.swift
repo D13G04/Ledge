@@ -20,6 +20,8 @@ enum Arguments {
     static let mesure: URL? = valeur("--mesure").map { URL(filePath: $0) }
     /// Ajoute aux essais l'ouverture réelle de la vue d'ensemble, visible à l'écran.
     static let essaiVueEnsemble = liste.contains("--vue-ensemble")
+    /// Ne joue que le suivi de la vue d'ensemble, deux fois de suite.
+    static let essaiVueSeule = liste.contains("--vue-seule")
     /// Joue les essais automatiques et écrit leur résultat dans ce fichier.
     static let essais: URL? = valeur("--essais").map { URL(filePath: $0) }
 }

@@ -277,3 +277,45 @@ final class FauxDock: PreferencesDock {
         #expect(Calculs.pastilleCourte("1500") == "999+")
     }
 }
+
+@Suite struct SuiviDouxTests {
+    private let pas = 1.0 / 120
+
+    @Test func suitExactementUnMouvementNormal() {
+        var s = SuiviDoux(0)
+        for i in 1...60 {
+            let t = Double(i) * pas, x = 26 * t, p = 1 - (1 + x) * exp(-x)
+            #expect(abs(s.suivre(p, t) - p) < 1e-9)
+        }
+    }
+    @Test func unSautDevientProgressif() {
+        for (depart, arrivee) in [(0.0, 1.0), (1.0, 0.0)] {
+            var s = SuiviDoux(0)
+            for i in 1...60 { _ = s.suivre(depart, Double(i) * pas) }
+            var avant = s.suivre(depart, 60.5 * pas), plusGrand = 0.0
+            for i in 61...100 {
+                let v = s.suivre(arrivee, Double(i) * pas)
+                plusGrand = max(plusGrand, abs(v - avant)); avant = v
+            }
+            #expect(plusGrand < 0.08)
+            #expect(abs(avant - arrivee) < 1e-9 && s.pose)
+        }
+    }
+    @Test func imageEnRetard() {
+        var s = SuiviDoux(0), avant = 0.0
+        // Rien pendant 100 ms, puis la suite normale du mouvement.
+        for i in 12...80 {
+            let t = Double(i) * pas, x = 26 * t, v = s.suivre(1 - (1 + x) * exp(-x), t)
+            #expect(abs(v - avant) < 0.12); avant = v
+        }
+        #expect(avant > 0.99)
+    }
+    @Test func sautPendantUnRattrapage() {
+        var s = SuiviDoux(0), avant = s.suivre(0, pas)
+        for i in 2...90 {
+            let v = s.suivre(i < 15 ? 1 : 0, Double(i) * pas)
+            #expect(abs(v - avant) < 0.08); avant = v
+        }
+        #expect(avant == 0)
+    }
+}

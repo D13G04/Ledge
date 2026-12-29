@@ -31,6 +31,34 @@ enum Essais {
             await attendre(2.5)
             let e = NSScreen.screens[0].frame
 
+            @MainActor func essayerVue(_ retards: [Double]) async {
+            // Départ remarqué à l'heure, un peu tard, ou presque à la fin : la barre doit toujours bouger en douceur.
+            for retard in retards {
+                barre.sentinelle.retardEssai = retard
+                for sens in ["ouverture", "fermeture"] {
+                    _ = await Commande.lire("/usr/bin/open", ["-a", "Mission Control"])
+                    let debut = ProcessInfo.processInfo.systemUptime
+                    var l: [(t: Double, p: Double)] = []
+                    while ProcessInfo.processInfo.systemUptime - debut < 1.9 {
+                        l.append((ProcessInfo.processInfo.systemUptime - debut, barre.presente ? Double(barre.sortie ?? 1) : 0))
+                        try? await Task.sleep(for: .milliseconds(4))
+                    }
+                    let entre = Set(l.map(\.p).filter { $0 > 0.02 && $0 < 0.98 })
+                    let saut = zip(l, l.dropFirst()).map { abs($1.p - $0.p) }.max() ?? 1
+                    let finale = l.last?.p ?? -1
+                    noter("Vue d’ensemble, signal retardé de \(retard) s : \(sens) en douceur", entre.count >= 8 && saut < 0.25 && finale == (sens == "ouverture" ? 1 : 0),
+                          "\(entre.count) positions, plus grand pas \(String(format: "%.2f", saut)) à \(String(format: "%.2f", zip(l, l.dropFirst()).first { abs($1.p - $0.p) == saut }?.1.t ?? -1)) s, début \(String(format: "%.2f", l.first { abs($0.p - l[0].p) > 0.02 }?.t ?? -1)) s, fin \(finale)")
+                }
+            }
+            barre.sentinelle.retardEssai = 0
+            }
+            if Arguments.essaiVueSeule {
+                ledge.magasin.modifier { $0.visibilite = .toujoursCachee }
+                barre.positionSouris = { NSPoint(x: 700, y: 600) }
+                await attendre(1.5)
+                await essayerVue([0, 0]); NSApp.terminate(nil); return
+            }
+
             let attendus = ledge.magasin.profil.widgets.filter { Catalogue.fiche($0.type) != nil }.count
 
             // Barre
@@ -362,6 +390,7 @@ enum Essais {
                     }
                     return vues
                 }
+                await essayerVue([0, 0.12, 0.6])
                 _ = await Commande.lire("/usr/bin/open", ["-a", "Mission Control"])
                 let montee = await suivre(1.8)
                 let l = numeros(), rangBarre = l.firstIndex { $0.numero == barre.barre.windowNumber }, rangDock = l.firstIndex { $0.proprietaire == "Dock" && $0.niveau == 20 }

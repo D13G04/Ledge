@@ -225,7 +225,6 @@ private struct ReglageAutorisations: View {
     private static func lire() -> [String] { Autorisation.allCases.map(ReglagesMac.etat) }
     private func usage(_ a: Autorisation) -> String {
         switch a {
-        case .accessibilite: tr("Fermer et lister les fenêtres depuis la zone des apps ouvertes.")
         case .calendrier: tr("Widgets Prochain événement et Agenda du jour.")
         case .rappels: tr("Widget Rappels.")
         case .automatisation: tr("Widgets Musique et Corbeille.")

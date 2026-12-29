@@ -55,19 +55,10 @@ private struct CaseApp: View {
     @State private var survolee = false
 
     var body: some View {
-        let fenetres = ledge.apps.fenetres[app.pid] ?? []
         Button { ledge.apps.activer(app) } label: {
             VStack(spacing: 3) {
                 Image(nsImage: Icones.icone(app.url?.path ?? "")).resizable().interpolation(.high).frame(width: taille, height: taille)
                     .pastille(ledge.pastilles.textes[app.id], taille)
-                    .overlay(alignment: .bottomTrailing) {
-                        if fenetres.count > 1 {
-                            Text("\(fenetres.count)").font(.system(size: 10, weight: .semibold)).monospacedDigit()
-                                .padding(.horizontal, 5).padding(.vertical, 1)
-                                .background(.regularMaterial, in: Capsule())
-                                .accessibilityLabel("\(fenetres.count) fenêtres")
-                        }
-                    }
                 Text(app.nom).font(.system(size: 10)).lineLimit(1).truncationMode(.tail).foregroundStyle(.secondary)
             }
             .padding(.vertical, 5)
@@ -77,7 +68,7 @@ private struct CaseApp: View {
         .buttonStyle(StyleIcone())
         .overlay(alignment: .topLeading) {
             if survolee, app.id != "com.apple.finder" {
-                // Choix de l'utilisateur (27 décembre 2026) : la croix quitte l'app, même avec plusieurs fenêtres.
+                // Choix de l'utilisateur (27 décembre 2026) : la croix quitte l'app.
                 Button { ledge.apps.quitter(app.id) } label: {
                     Image(systemName: "xmark.circle.fill").font(.system(size: 16))
                         .symbolRenderingMode(.palette).foregroundStyle(.white, .gray)
@@ -89,13 +80,6 @@ private struct CaseApp: View {
         }
         .survol { survolee = $0 }
         .contextMenu {
-            if fenetres.isEmpty {
-                Text(Fenetres.autorise ? "Aucune fenêtre" : "Fenêtres : autorisation Accessibilité requise")
-                if !Fenetres.autorise { Button("Autoriser…") { Fenetres.demanderAutorisation() } }
-            }
-            ForEach(fenetres) { f in Button(f.titre) { ledge.apps.montrer(f, de: app) } }
-            if !fenetres.isEmpty { Button("Fermer la fenêtre récente") { ledge.apps.fermerFenetre(app) } }
-            Divider()
             if let u = app.url { Button("Épingler dans la barre") { ledge.magasin.epingler(u) } }
             if app.id != "com.apple.finder" { Button("Quitter \(app.nom)") { ledge.apps.quitter(app.id) } }
         }

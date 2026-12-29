@@ -324,23 +324,6 @@
         }
       }
     },
-    "%lld fenêtres" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld windows"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld fenêtres"
-          }
-        }
-      }
-    },
     "%lld fichiers" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1116,23 +1099,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "88 à faire"
-          }
-        }
-      }
-    },
-    "Accessibilité" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accessibility"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accessibilité"
           }
         }
       }
@@ -1936,23 +1902,6 @@
         }
       }
     },
-    "Aucune fenêtre" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No windows"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune fenêtre"
-          }
-        }
-      }
-    },
     "Aucune musique en cours" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2051,23 +2000,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Autorisations"
-          }
-        }
-      }
-    },
-    "Autoriser…" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autoriser…"
           }
         }
       }
@@ -4119,40 +4051,6 @@
         }
       }
     },
-    "Fenêtre sans titre" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Untitled window"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fenêtre sans titre"
-          }
-        }
-      }
-    },
-    "Fenêtres : autorisation Accessibilité requise" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Windows: Accessibility permission required"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fenêtres : autorisation Accessibilité requise"
-          }
-        }
-      }
-    },
     "Fermer" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4166,40 +4064,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fermer"
-          }
-        }
-      }
-    },
-    "Fermer et lister les fenêtres depuis la zone des apps ouvertes." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close and list windows from the open apps area."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fermer et lister les fenêtres depuis la zone des apps ouvertes."
-          }
-        }
-      }
-    },
-    "Fermer la fenêtre récente" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close Most Recent Window"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fermer la fenêtre récente"
           }
         }
       }
@@ -6393,23 +6257,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombre de jours jusqu’à une date de ton choix."
-          }
-        }
-      }
-    },
-    "Non accordée" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not granted"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non accordée"
           }
         }
       }

@@ -8,7 +8,7 @@ enum CategorieWidget: String, CaseIterable, Identifiable {
 }
 
 enum Autorisation: String, CaseIterable, Identifiable {
-    case accessibilite = "Accessibilité", calendrier = "Calendrier", rappels = "Rappels", automatisation = "Automatisation"
+    case calendrier = "Calendrier", rappels = "Rappels", automatisation = "Automatisation"
     var id: String { rawValue }
     var titre: String { tr(String.LocalizationValue(rawValue)) }
 }

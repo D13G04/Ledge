@@ -12,8 +12,6 @@ struct AppOuverte: Identifiable, Equatable {
 @Observable final class AppsOuvertes {
     private(set) var liste: [AppOuverte] = []
     private(set) var devant: String?
-    /// Fenêtres connues, relevées quand la zone se déploie.
-    private(set) var fenetres: [pid_t: [FenetreApp]] = [:]
     @ObservationIgnored private var observation: NSKeyValueObservation?
 
     init() {
@@ -39,23 +37,12 @@ struct AppOuverte: Identifiable, Equatable {
             guard vus.insert(id).inserted else { return nil }
             return AppOuverte(id: id, pid: a.processIdentifier, nom: a.localizedName ?? "App", url: a.bundleURL)
         }
-        if nouvelle != liste {
-            liste = nouvelle
-            let pids = Set(nouvelle.map(\.pid))
-            fenetres = fenetres.filter { pids.contains($0.key) }
-        }
+        if nouvelle != liste { liste = nouvelle }
         let d = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
         if d != devant { devant = d }
     }
 
     func estOuverte(_ id: String) -> Bool { liste.contains { $0.id == id } }
-
-    func releverFenetres(_ apps: [AppOuverte]) {
-        guard Fenetres.autorise else { fenetres = [:]; return }
-        for a in apps {
-            Task { let f = await Fenetres.liste(pid: a.pid); self.fenetres[a.pid] = f }
-        }
-    }
 
     // MARK: Actions
 
@@ -70,18 +57,6 @@ struct AppOuverte: Identifiable, Equatable {
 
     private func permise(_ id: String) -> Bool { Arguments.cibles?.contains(id) ?? true }
 
-    func fermerFenetre(_ app: AppOuverte) {
-        guard permise(app.id) else { return }
-        guard Fenetres.autorise else { Fenetres.demanderAutorisation(); return }
-        Task {
-            _ = await Fenetres.fermerPlusRecente(pid: app.pid)
-            try? await Task.sleep(for: .milliseconds(350))
-            self.fenetres[app.pid] = await Fenetres.liste(pid: app.pid)
-        }
-    }
-    func montrer(_ f: FenetreApp, de app: AppOuverte) {
-        Task { await Fenetres.montrer(f); self.activer(app) }
-    }
     /// Demande polie : l'app peut refuser ou proposer d'enregistrer. Jamais d'arrêt forcé.
     func quitter(_ id: String) {
         guard permise(id), id != "com.apple.finder", let a = liste.first(where: { $0.id == id }) else { return }

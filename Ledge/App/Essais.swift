@@ -143,7 +143,7 @@ enum Essais {
             noter("Zone repliée à la sortie", !barre.zone.isVisible)
             barre.positionSouris = { NSEvent.mouseLocation }
 
-            if let app {
+            if app != nil {
                 // Vrai clic sur la croix de l'app factice : on repère sa case dans le panneau déployé.
                 barre.positionSouris = { NSPoint(x: barre.zone.frame.midX, y: barre.zone.frame.midY) }
                 barre.survolZone(true, .panneau); await attendre(0.6)
@@ -158,13 +158,6 @@ enum Essais {
                         return g.1.midX < d.1.midX
                     }
                 let rang = ledge.appsNonEpinglees.firstIndex { $0.id == factice } ?? -1
-                noter("Accessibilité", true, Fenetres.autorise ? "accordée" : "non accordée")
-                if Fenetres.autorise {
-                    let avant = await Fenetres.liste(pid: app.pid)
-                    ledge.apps.fermerFenetre(app); await attendre(1)
-                    let apres = await Fenetres.liste(pid: app.pid)
-                    noter("Menu : fermer une fenêtre de l’app factice", apres.count == avant.count - 1 && ledge.apps.estOuverte(factice), "\(avant.count) → \(apres.count)")
-                }
                 if cases.indices.contains(rang), cases.count == ledge.appsNonEpinglees.count {
                     let (vue, r) = cases[rang]
                     vue.action(true); await attendre(0.4)
@@ -183,25 +176,6 @@ enum Essais {
                 noter("Tout quitter ne touche que l’app factice", avant.subtracting(apres) == [factice], "disparues : \(avant.subtracting(apres))")
             }
 
-            let verrouille = (CGSessionCopyCurrentDictionary() as? [String: Any])?["CGSSessionScreenIsLocked"] as? Bool ?? false
-            if verrouille {
-                // Écran verrouillé, macOS ne donne plus les fenêtres par l'accessibilité.
-                noter("Fenêtres : NON TESTÉ, écran verrouillé", true)
-            } else {
-                // Même code que pour les autres apps, essayé sur deux fenêtres de Ledge lui-même.
-                let miennes = (1...2).map { i in
-                    let w = NSWindow(contentRect: NSRect(x: 100 * i, y: 400, width: 220, height: 120), styleMask: [.titled, .closable], backing: .buffered, defer: false)
-                    w.title = "Essai \(i)"; w.isReleasedWhenClosed = false; w.orderFront(nil); return w
-                }
-                await attendre(0.5)
-                let lues = Fenetres.lire(getpid())
-                noter("Lecture des fenêtres (sur Ledge lui-même)", lues.filter { $0.titre.hasPrefix("Essai") }.count == 2, "\(lues.map(\.titre))")
-                if lues.first?.titre.hasPrefix("Essai") == true {
-                    let ok = Fenetres.fermer(getpid()); await attendre(0.5)
-                    noter("Fermeture par le bouton de la fenêtre (sur Ledge lui-même)", ok && miennes.filter(\.isVisible).count == 1)
-                }
-                miennes.forEach { $0.close() }
-            }
             noter("Valeurs affichées", true, ledge.magasin.profil.widgets.compactMap { ledge.widgets.moteurs[$0.id]?.description }.joined(separator: " ; "))
 
             // Presse-papiers : essayé sur une planche privée, jamais sur celle de l'utilisateur.

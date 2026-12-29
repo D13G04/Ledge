@@ -86,7 +86,7 @@ zsh /Applications/Ledge.app/Contents/Resources/restaurer-dock.sh
 
 ## Permissions and privacy
 
-- macOS asks for each permission when you turn on the feature that needs it: Accessibility (windows), Calendar, Reminders, and Automation (music, Trash). Ledge does not record the screen.
+- macOS asks for each permission when you turn on the feature that needs it: Calendar, Reminders, and Automation (music, Trash). Ledge does not record the screen, and does not need the Accessibility permission.
 - There is no telemetry. Ledge only contacts these services:
 
   | Service | Used for |

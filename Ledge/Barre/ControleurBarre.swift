@@ -517,7 +517,6 @@ final class ControleurBarre: ActionsBarre {
               !detail.isKeyWindow else { return }
         fermerPanneau()
         ledge.interface.zoneDeployee = true
-        ledge.apps.releverFenetres(ledge.appsNonEpinglees)
         cadreZoneFinal = cadreZoneVoulu ?? zone.frame
         zone.ignoresMouseEvents = false
         // Rappelée pendant qu'elle part, elle repart de là où elle est.

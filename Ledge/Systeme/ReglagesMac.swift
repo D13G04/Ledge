@@ -5,7 +5,6 @@ import EventKit
 enum ReglagesMac {
     static func ouvrir(_ a: Autorisation?) {
         let page = switch a {
-        case .accessibilite: "Privacy_Accessibility"
         case .calendrier: "Privacy_Calendars"
         case .rappels: "Privacy_Reminders"
         case .automatisation: "Privacy_Automation"
@@ -26,7 +25,6 @@ enum ReglagesMac {
             }
         }
         return switch a {
-        case .accessibilite: Fenetres.autorise ? tr("Accordée") : tr("Non accordée")
         case .calendrier: ek(.event)
         case .rappels: ek(.reminder)
         case .automatisation: tr("Gérée app par app")

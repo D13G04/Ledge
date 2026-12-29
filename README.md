@@ -2,9 +2,14 @@
 
 A floating bar for macOS that takes the place of Apple's Dock. You build it yourself from pinned apps, the widgets you choose, and your open apps.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/hero-dark.jpg">
+  <img alt="The Ledge bar at the bottom of the screen, with the weather panel open above it" src="docs/screenshots/hero-light.jpg">
+</picture>
+
 `[ pinned apps ] | [ widgets ] | [ open apps ]`
 
-This is a personal project, developed and tested on a single Mac. The app's interface is in French.
+This is a personal project, developed and tested on a single Mac. The app's interface is in French. The screenshots show sample data.
 
 ## Features
 
@@ -14,7 +19,31 @@ This is a personal project, developed and tested on a single Mac. The app's inte
 - **Profiles:** save several bars, each with its own apps, widgets and appearance. A profile can follow a Focus mode.
 - **Apple's Dock:** hidden while Ledge is running, then restored with its original settings.
 
+### Open apps
+
+Hovering over the folder at the end of the bar shows every open app that isn't pinned.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/open-apps-dark.jpg">
+  <img alt="The open apps folder expanded above the bar" src="docs/screenshots/open-apps-light.jpg">
+</picture>
+
+### Panels
+
+Clicking a widget opens its panel above the bar.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/panels-dark.jpg">
+  <img alt="Detailed panels for the CPU, memory, now playing and to-do widgets" src="docs/screenshots/panels-light.jpg">
+</picture>
+
 ### Widgets
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/widgets-dark.jpg">
+  <img alt="All 39 widgets in their compact form" src="docs/screenshots/widgets-light.jpg">
+</picture>
+
 
 | Category | Widgets |
 |---|---|

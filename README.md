@@ -54,21 +54,7 @@ Clicking a widget opens its panel above the bar.
 
 ## Installation
 
-You need an Apple Silicon Mac running macOS 27, Xcode, and an "Apple Development" certificate. There are no external dependencies.
-
-1. Create `Signature.local.xcconfig` at the root of the project with your Apple team ID. Git ignores this file.
-
-   ```
-   DEVELOPMENT_TEAM = YOUR_TEAM_ID
-   ```
-
-2. Build the app and install it in `/Applications`:
-
-   ```bash
-   ./livrer.sh
-   ```
-
-You can also open `Ledge.xcodeproj` in Xcode and press Run. The `--garder-dock` option is enabled there by default and leaves Apple's Dock in place.
+The first public version is being prepared, so there is nothing to download yet. Ledge will be free, and will need an Apple Silicon Mac running macOS 27.
 
 ### If the Dock doesn't come back
 
@@ -94,6 +80,10 @@ After a crash, this script restores the Dock settings that Ledge saved. It works
 | `./mesurer.sh` | Measure idle resource usage for 45 seconds |
 
 `Noyau/` holds the calculations, settings and Dock backup logic, and `Ledge/` holds the app. To add a widget, create a file in `Ledge/Widgets/` and add one line to `Catalogue.swift`. The code and its comments are in French.
+
+## License
+
+Ledge is free to use, but it is not open source. You may install and use the official app. The source code is here for reading only: you may not reuse, modify or redistribute it. See [LICENSE](LICENSE).
 
 ## Known limitations
 

@@ -346,6 +346,14 @@ enum Essais {
             noter("Zone rappelée pendant son départ", barre.zone.isVisible && barre.zone.alphaValue == 1 && !barre.zone.ignoresMouseEvents)
             main = NSPoint(x: b.midX, y: 600); barre.survolZone(false, .barre); await attendre(1.2)
             noter("Zone et barre cachées ensuite", !barre.zone.isVisible && !barre.presente)
+            // Barre cachée, souris à la place du dossier : rien ne s'ouvre. Puis la barre arrive sous la souris, et la zone s'ouvre avec elle.
+            main = NSPoint(x: barre.cadreDossier.midX, y: barre.cadreDossier.midY)
+            barre.survolZone(true, .barre); await attendre(0.6)
+            noter("Barre cachée : les apps ouvertes ne s’affichent pas sans elle", !barre.zone.isVisible && !ledge.interface.zoneDeployee && !barre.presente)
+            barre.survolDeclencheur(true); await attendre(0.8)
+            noter("Barre rappelée sous la souris : la zone s’ouvre avec elle", barre.zone.isVisible && barre.presente)
+            main = NSPoint(x: b.midX, y: 600); barre.survolZone(false, .barre); await attendre(1.2)
+            noter("Zone et barre repartent ensemble", !barre.zone.isVisible && !barre.presente)
             barre.positionSouris = { NSEvent.mouseLocation }; barre.boutonEnfonce = { NSEvent.pressedMouseButtons & 1 != 0 }
 
             if Arguments.essaiVueEnsemble {

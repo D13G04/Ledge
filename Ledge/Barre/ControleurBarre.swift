@@ -313,7 +313,12 @@ final class ControleurBarre: ActionsBarre {
             barre.setFrame(cadreBarre.offsetBy(dx: 0, dy: -Self.course), display: true)
         }
         sortir()
-        mouvementBarre.aller(alpha: 1, origine: cadreBarre.origin, duree: dureeVoulue, entree: true) { [weak self] in self?.placer() }
+        mouvementBarre.aller(alpha: 1, origine: cadreBarre.origin, duree: dureeVoulue, entree: true) { [weak self] in
+            guard let self else { return }
+            self.placer()
+            // La souris attendait déjà à la place du dossier : aucune nouvelle entrée ne sera signalée.
+            if self.visible, self.sourcesZone.contains(.barre), self.cadreDossier.contains(self.positionSouris()) { self.deployerZone() }
+        }
         placerDeclencheur(); majEnergie()
     }
 
@@ -474,6 +479,8 @@ final class ControleurBarre: ActionsBarre {
     func survolZone(_ dedans: Bool, _ source: SourceZone) {
         if dedans {
             sourcesZone.insert(source)
+            // Même cachée, la barre signale encore la souris à macOS : son dossier ne doit pas s'ouvrir sans elle.
+            guard source == .panneau || visible else { return }
             fermetureZone?.cancel()
             deployerZone()
         } else {
@@ -507,10 +514,12 @@ final class ControleurBarre: ActionsBarre {
         evaluer()
     }
 
+    /// Place du dossier des apps ouvertes à l'écran, barre affichée.
+    var cadreDossier: CGRect { versEcran(ancreZone) }
     private var sourisDansZone: Bool {
         let p = positionSouris(), d = Mesures.debord, z = cadreZoneFinal
         let panneau = CGRect(x: z.minX + d, y: z.minY, width: z.width - 2 * d, height: z.height - d)
-        return panneau.insetBy(dx: -1, dy: -1).contains(p) || versEcran(ancreZone).insetBy(dx: -1, dy: -1).contains(p)
+        return panneau.insetBy(dx: -1, dy: -1).contains(p) || cadreDossier.insetBy(dx: -1, dy: -1).contains(p)
     }
     func deployerZone() {
         guard !ledge.interface.zoneDeployee, !ledge.interface.edition, !ledge.appsNonEpinglees.isEmpty,

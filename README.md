@@ -109,6 +109,10 @@ zsh /Applications/Ledge.app/Contents/Resources/restaurer-dock.sh
 
 `Noyau/` holds the calculations, settings and Dock backup logic, and `Ledge/` holds the app. To add a widget, create a file in `Ledge/Widgets/` and add one line to `Catalogue.swift`. The code and its comments are in French.
 
+## Use of AI
+
+The code was written with Claude Code, an AI coding agent. I came up with the idea, chose the features and the design, and test the app on my own Mac.
+
 ## License
 
 Ledge is free to use, but it is not open source. You may install and use the official app. The source code is here for reading only: you may not reuse, modify or redistribute it. See [LICENSE](LICENSE).

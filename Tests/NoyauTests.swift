@@ -285,6 +285,13 @@ final class FauxDock: PreferencesDock {
         // Un profil supprimé entre-temps ne casse rien.
         c.suivreConcentration(UUID()); #expect(c.actif.id == code.id)
     }
+    @Test func corbeilleMontreeParDefaut() throws {
+        // Des réglages enregistrés avant la corbeille la montrent ; un choix enregistré est gardé.
+        let ancien = try JSONDecoder().decode(Configuration.self, from: Data(#"{"version":1}"#.utf8))
+        #expect(ancien.corbeille)
+        var c = Configuration(); c.corbeille = false
+        #expect(try !JSONDecoder().decode(Configuration.self, from: JSONEncoder().encode(c)).corbeille)
+    }
     @Test func pastilles() {
         #expect(Calculs.pastilleReunie([]) == nil)
         #expect(Calculs.pastilleReunie(["3", "12"]) == "15")

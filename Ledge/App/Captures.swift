@@ -38,6 +38,9 @@ enum Captures {
                 image(v.environment(\.enCapture, true), apparence, fond: fond).map { enregistrer($0, dossier.appending(path: "\(titre)-\(nom).png")) }
             }
             _ = rendre("barre", VueBarre(ledge: ledge, actions: actions))
+            ledge.corbeille.exemple(true)
+            _ = rendre("barre-corbeille-pleine", VueBarre(ledge: ledge, actions: actions))
+            ledge.corbeille.exemple(false)
             ledge.interface.edition = true
             _ = rendre("barre-edition", VueBarre(ledge: ledge, actions: actions))
             ledge.interface.edition = false

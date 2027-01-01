@@ -13,6 +13,7 @@ import SwiftUI
     let widgets: GestionWidgets
     let dock: DockSysteme
     let pastilles: Pastilles
+    let corbeille = Corbeille()
     let ouvertureSession = OuvertureSession()
     let misesAJour: MisesAJour
     /// L'instance ordinaire, pour les demandes venues de macOS. Absente pendant les essais.
@@ -29,9 +30,10 @@ import SwiftUI
         dock = DockSysteme(magasin: m)
         pastilles = Pastilles(apps: apps)
         let suivante = m.apresChangement
-        m.apresChangement = { [weak self] in suivante(); self?.pastilles.regler(m.configuration.pastilles) }
+        m.apresChangement = { [weak self] in suivante(); self?.pastilles.regler(m.configuration.pastilles); self?.corbeille.regler(m.configuration.corbeille) }
         widgets.synchroniser()
         pastilles.regler(m.configuration.pastilles)
+        corbeille.regler(m.configuration.corbeille)
     }
 
     func ouvrirReglages(_ section: SectionReglages? = nil) {

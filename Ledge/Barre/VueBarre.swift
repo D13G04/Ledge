@@ -46,9 +46,10 @@ struct VueBarre: View {
             if edition {
                 separateur
                 Button("Terminé") { actions.finirEdition() }.buttonStyle(.borderedProminent).controlSize(.regular)
-            } else if !ledge.appsNonEpinglees.isEmpty {
+            } else if !ledge.appsNonEpinglees.isEmpty || ledge.magasin.configuration.corbeille {
                 if !profil.apps.isEmpty || !profil.widgets.isEmpty { separateur }
-                zoneOuvertes
+                if !ledge.appsNonEpinglees.isEmpty { zoneOuvertes }
+                if ledge.magasin.configuration.corbeille { IconeCorbeille(corbeille: ledge.corbeille, taille: m.taille).contextMenu { menuCorbeille } }
             }
         }
         .environment(\.tailleBarre, m.taille)
@@ -216,6 +217,15 @@ struct VueBarre: View {
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { actions.cadreZone($0) }
     }
 
+    @ViewBuilder private var menuCorbeille: some View {
+        Button("Ouvrir") { Corbeille.ouvrir() }
+        Button("Vider…") { ledge.corbeille.demanderVidage() }
+        Divider()
+        Button("Retirer de la barre") { ledge.magasin.modifier { $0.corbeille = false } }
+        Divider()
+        menuBarre
+    }
+
     @ViewBuilder private var menuBarre: some View {
         Button(edition ? "Terminer la modification" : "Modifier la barre") { edition ? actions.finirEdition() : actions.commencerEdition() }
         Menu("Profils") {
@@ -226,6 +236,25 @@ struct VueBarre: View {
         Button("Réglages…") { ledge.ouvrirReglages() }
         Divider()
         Button("Quitter Ledge") { NSApp.terminate(nil) }
+    }
+}
+
+/// Corbeille du Mac : un clic l'ouvre, un fichier déposé y part.
+struct IconeCorbeille: View {
+    let corbeille: Corbeille
+    let taille: CGFloat
+    @State private var visee = false
+
+    var body: some View {
+        Button { Corbeille.ouvrir() } label: {
+            Image(nsImage: NSImage(named: corbeille.pleine ? NSImage.trashFullName : NSImage.trashEmptyName) ?? NSImage())
+                .resizable().interpolation(.high).frame(width: taille, height: taille)
+                .brightness(visee ? -0.2 : 0)
+        }
+        .buttonStyle(StyleIcone())
+        .dropDestination(for: URL.self) { l, _ in corbeille.deposer(l) } isTargeted: { visee = $0 }
+        .help("Corbeille")
+        .accessibilityLabel("Corbeille").accessibilityValue(corbeille.pleine ? tr("pleine") : tr("vide"))
     }
 }
 

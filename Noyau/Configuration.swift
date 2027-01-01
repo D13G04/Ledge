@@ -220,6 +220,8 @@ struct Configuration: Codable, Equatable {
     var masquerDock = true
     /// Montre les pastilles de notification sur les apps.
     var pastilles = true
+    /// Montre la corbeille au bout de la barre, comme dans le Dock d'Apple.
+    var corbeille = true
     /// Mode de concentration en cours : profil qu'il affiche, et profil à retrouver ensuite.
     struct Concentration: Codable, Equatable { var profil: UUID, avant: UUID }
     private(set) var concentration: Concentration?
@@ -238,6 +240,7 @@ struct Configuration: Codable, Equatable {
         visibilite = (try? c.decode(ModeVisibilite.self, forKey: .visibilite)) ?? .toujoursVisible
         masquerDock = (try? c.decode(Bool.self, forKey: .masquerDock)) ?? true
         pastilles = (try? c.decode(Bool.self, forKey: .pastilles)) ?? true
+        corbeille = (try? c.decode(Bool.self, forKey: .corbeille)) ?? true
         concentration = try? c.decode(Concentration.self, forKey: .concentration)
     }
 

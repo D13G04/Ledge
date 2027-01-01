@@ -123,6 +123,29 @@ enum Essais {
             ledge.magasin.modifier { $0.pastilles = false }; await attendre(0.2)
             noter("Pastilles coupées par le réglage", ledge.pastilles.textes.isEmpty)
             ledge.magasin.modifier { $0.pastilles = true }; await attendre(0.5)
+
+            // Corbeille : un fichier fabriqué ici, jeté sur une image disque d'essai pour ne rien laisser dans celle de l'utilisateur.
+            let largeurAvec = barre.barre.frame.width
+            ledge.magasin.modifier { $0.corbeille = false }; await attendre(0.5)
+            noter("Corbeille retirée par le réglage", barre.barre.frame.width < largeurAvec, "\(largeurAvec) → \(barre.barre.frame.width)")
+            ledge.magasin.modifier { $0.corbeille = true }; await attendre(0.5)
+            noter("Corbeille remise au bout de la barre", barre.barre.frame.width == largeurAvec)
+            let dossier = URL.temporaryDirectory.appending(path: "ledge-corbeille-\(UUID().uuidString)", directoryHint: .isDirectory)
+            try? FileManager.default.createDirectory(at: dossier, withIntermediateDirectories: true)
+            let compteVide = Corbeille.nombre(dossier)
+            try? Data().write(to: dossier.appending(path: ".DS_Store"))
+            let rangement = Corbeille.nombre(dossier)
+            try? Data().write(to: dossier.appending(path: "un fichier"))
+            noter("Corbeille : vide ou pleine sans lire son contenu", compteVide == 0 && rangement == 0 && Corbeille.nombre(dossier) == 1, "\(compteVide), \(rangement), \(Corbeille.nombre(dossier))")
+            try? FileManager.default.removeItem(at: dossier)
+            let image = URL(filePath: "/Volumes/LedgeEssai/a-jeter.txt")
+            if FileManager.default.createFile(atPath: image.path, contents: Data("essai".utf8)) {
+                var fini: Bool?
+                let accepte = Corbeille.jeter([image]) { fini = $0 }; await attendre(2)
+                noter("Corbeille : un fichier déposé est jeté", accepte && fini == true && !FileManager.default.fileExists(atPath: image.path), "\(String(describing: fini))")
+            }
+            noter("Corbeille : une adresse web est refusée", !Corbeille.jeter([URL(string: "https://example.com")!]) { _ in })
+            noter("Corbeille : aucun vidage pendant les essais", await Corbeille.vider() == false)
             noter("Ouverture avec la session : état lu, copie d’essai refusée", !ledge.ouvertureSession.possible, "état \(ledge.ouvertureSession.etat.rawValue)")
             // Position simulée : la vraie souris de l'utilisateur n'est ni lue ni déplacée.
             var point = NSPoint(x: -500, y: -500)
@@ -239,8 +262,11 @@ enum Essais {
             // Éjection : seulement l'image disque d'essai montée par essayer.sh
             let ej = MoteurEjecter(InstanceWidget(type: "ejecter"), .ejecter); ej.lancer()
             if let v = ej.volumes.first(where: { $0.nom == "LedgeEssai" }) {
-                ej.ejecter(v); await attendre(3)
-                noter("Éjection de l’image disque d’essai", !ej.volumes.contains { $0.nom == "LedgeEssai" }, ej.echec ?? "")
+                // Le Finder garde un moment le disque où un fichier vient d'être jeté.
+                let t = ProcessInfo.processInfo.systemUptime
+                ej.ejecter(v)
+                while ej.volumes.contains(where: { $0.nom == "LedgeEssai" }), ej.echec == nil, ProcessInfo.processInfo.systemUptime - t < 12 { await attendre(0.2) }
+                noter("Éjection de l’image disque d’essai", !ej.volumes.contains { $0.nom == "LedgeEssai" }, "\(ej.echec ?? "") \(String(format: "%.1f", ProcessInfo.processInfo.systemUptime - t)) s")
             } else { noter("Éjection de l’image disque d’essai", false, "volume absent") }
             ej.stopper()
 

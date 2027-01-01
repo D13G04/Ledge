@@ -145,6 +145,10 @@ private struct ReglageApps: View {
                 Toggle("Montrer les pastilles de notification", isOn: Binding(get: { ledge.magasin.configuration.pastilles },
                                                                              set: { v in ledge.magasin.modifier { $0.pastilles = v } }))
             } footer: { Text("Les mêmes que dans le Dock d’Apple, pour les apps ouvertes.") }
+            Section {
+                Toggle("Montrer la corbeille", isOn: Binding(get: { ledge.magasin.configuration.corbeille },
+                                                              set: { v in ledge.magasin.modifier { $0.corbeille = v } }))
+            } footer: { Text("Au bout de la barre. Glisse des fichiers dessus pour les jeter.") }
         }
         .formStyle(.grouped)
         .dropDestination(for: URL.self) { urls, _ in
@@ -227,7 +231,7 @@ private struct ReglageAutorisations: View {
         switch a {
         case .calendrier: tr("Widgets Prochain événement et Agenda du jour.")
         case .rappels: tr("Widget Rappels.")
-        case .automatisation: tr("Widgets Musique et Corbeille.")
+        case .automatisation: tr("Widget Musique et vidage de la corbeille.")
         }
     }
     var body: some View {

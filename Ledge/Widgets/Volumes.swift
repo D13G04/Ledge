@@ -16,18 +16,15 @@ extension DefinitionWidget {
     override func demarrer() { etat = .pret }
     override func panneauChange() { confirmer = false; message = nil }
     @discardableResult private func jeter(_ l: [URL]) -> Bool {
-        let f = l.filter(\.isFileURL)
-        guard !f.isEmpty else { return false }
-        NSWorkspace.shared.recycle(f) { [weak self] _, e in
-            let t = e == nil ? (f.count == 1 ? tr("1 élément mis à la corbeille.") : tr("\(f.count) éléments mis à la corbeille.")) : tr("Certains éléments n’ont pas pu être jetés.")
-            DispatchQueue.main.async { self?.message = t }
+        let n = l.filter(\.isFileURL).count
+        return Corbeille.jeter(l) { [weak self] ok in
+            self?.message = ok ? (n == 1 ? tr("1 élément mis à la corbeille.") : tr("\(n) éléments mis à la corbeille.")) : tr("Certains éléments n’ont pas pu être jetés ou éjectés.")
         }
-        return true
     }
     private func vider() {
         confirmer = false
         Task {
-            let ok = await Commande.lire("/usr/bin/osascript", ["-e", "tell application \"Finder\" to empty trash"]) != nil
+            let ok = await Corbeille.vider()
             message = ok ? tr("La corbeille est vide.") : tr("Le Finder n’a pas pu vider la corbeille. macOS doit autoriser Ledge à le commander, ou elle est déjà vide.")
         }
     }
@@ -43,7 +40,7 @@ extension DefinitionWidget {
                 HStack { Button("Annuler") { self.confirmer = false }; Button("corbeille.vider") { self.vider() }.buttonStyle(.borderedProminent).tint(.red) }
             } else {
                 HStack {
-                    Button("Ouvrir") { NSWorkspace.shared.open(URL.homeDirectory.appending(path: ".Trash", directoryHint: .isDirectory)) }
+                    Button("Ouvrir") { Corbeille.ouvrir() }
                     Button("Vider…") { self.confirmer = true }
                 }
             }

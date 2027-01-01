@@ -13,7 +13,7 @@ This is a personal project, developed and tested on a single Mac. The interface 
 
 ## Features
 
-- **Apps:** pin, launch and reorder apps, and see their notification badges. Open apps that aren't pinned are grouped in a folder that expands on hover.
+- **Apps:** pin, launch and reorder apps, and see their notification badges. Open apps that aren't pinned are grouped in a folder that expands on hover. The Trash sits at the end of the bar: click to open it, drop files to throw them away.
 - **Widgets:** 39 to choose from. Clicking one opens a detailed panel, and several widgets can share a single slot.
 - **Visibility:** always visible, hidden when a window touches the bar, or always hidden until the pointer moves to the bottom of the screen.
 - **Profiles:** save several bars, each with its own apps, widgets and appearance. A profile can follow a Focus mode.

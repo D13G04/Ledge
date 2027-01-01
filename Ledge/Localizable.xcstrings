@@ -1732,6 +1732,23 @@
         }
       }
     },
+    "Au bout de la barre. Glisse des fichiers dessus pour les jeter." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At the end of the bar. Drag files onto it to throw them away."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au bout de la barre. Glisse des fichiers dessus pour les jeter."
+          }
+        }
+      }
+    },
     "Au clavier : ⇧⌘5" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2475,19 +2492,19 @@
         }
       }
     },
-    "Certains éléments n’ont pas pu être jetés." : {
+    "Certains éléments n’ont pas pu être jetés ou éjectés." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Some items couldn’t be moved to the Trash."
+            "value" : "Some items couldn’t be moved to the Trash or ejected."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Certains éléments n’ont pas pu être jetés."
+            "value" : "Certains éléments n’ont pas pu être jetés ou éjectés."
           }
         }
       }
@@ -5917,6 +5934,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Montrer"
+          }
+        }
+      }
+    },
+    "Montrer la corbeille" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the Trash"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montrer la corbeille"
           }
         }
       }
@@ -9639,6 +9673,23 @@
         }
       }
     },
+    "Widget Musique et vidage de la corbeille." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now Playing widget and emptying the Trash."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget Musique et vidage de la corbeille."
+          }
+        }
+      }
+    },
     "Widget Rappels." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9669,23 +9720,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Widgets"
-          }
-        }
-      }
-    },
-    "Widgets Musique et Corbeille." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Now Playing and Trash widgets."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Widgets Musique et Corbeille."
           }
         }
       }
@@ -10030,6 +10064,23 @@
         }
       }
     },
+    "pleine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "full"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pleine"
+          }
+        }
+      }
+    },
     "pomodoro.pause" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10094,6 +10145,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ton calendrier"
+          }
+        }
+      }
+    },
+    "vide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "empty"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vide"
           }
         }
       }

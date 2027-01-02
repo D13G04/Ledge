@@ -107,6 +107,7 @@ struct VueBarre: View {
             if ouverte, app.id != "com.apple.finder" {
                 Divider()
                 Button("Quitter \(app.nom)") { ledge.apps.quitter(app.id) }
+                if ledge.apps.peutForcer(app.id) { Button("Forcer à quitter…") { ledge.apps.demanderForcer(app.id, app.nom) } }
             }
             Divider()
             menuBarre

@@ -57,10 +57,30 @@ struct AppOuverte: Identifiable, Equatable {
 
     private func permise(_ id: String) -> Bool { Arguments.cibles?.contains(id) ?? true }
 
-    /// Demande polie : l'app peut refuser ou proposer d'enregistrer. Jamais d'arrêt forcé.
+    /// Demande polie : l'app peut refuser ou proposer d'enregistrer.
     func quitter(_ id: String) {
         guard permise(id), id != "com.apple.finder", let a = liste.first(where: { $0.id == id }) else { return }
         NSRunningApplication(processIdentifier: a.pid)?.terminate()
+    }
+    func peutForcer(_ id: String) -> Bool { id != "com.apple.finder" && id != Ledge.identifiant && estOuverte(id) }
+    /// Arrêt immédiat, sans enregistrement : pour une seule app bloquée, jamais depuis « Tout quitter ».
+    @discardableResult func forcer(_ id: String) -> Bool {
+        // L'app a pu se fermer entre-temps et son numéro être repris par une autre : son identité est revérifiée.
+        guard permise(id), peutForcer(id), let a = liste.first(where: { $0.id == id }),
+              let app = NSRunningApplication(processIdentifier: a.pid), !app.isTerminated, app.bundleURL == a.url else { return false }
+        return app.forceTerminate()
+    }
+    func demanderForcer(_ id: String, _ nom: String) {
+        let a = NSAlert()
+        a.alertStyle = .warning
+        a.messageText = tr("Forcer \(nom) à quitter ?")
+        a.informativeText = tr("Ce qui n’est pas enregistré sera perdu.")
+        a.addButton(withTitle: tr("Forcer à quitter")).hasDestructiveAction = true
+        a.addButton(withTitle: tr("Annuler")).keyEquivalent = "\u{1b}"
+        // Entrée ne force rien par mégarde.
+        a.buttons[0].keyEquivalent = ""
+        NSApp.activate()
+        if a.runModal() == .alertFirstButtonReturn { forcer(id) }
     }
     func toutQuitter(epinglees: [String]) {
         Calculs.ciblesToutQuitter(ouvertes: liste.map(\.id), epinglees: epinglees,

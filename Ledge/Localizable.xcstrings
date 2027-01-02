@@ -2441,6 +2441,23 @@
         }
       }
     },
+    "Ce qui n’est pas enregistré sera perdu." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You will lose any unsaved changes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui n’est pas enregistré sera perdu."
+          }
+        }
+      }
+    },
     "Ce qui reste au programme aujourd’hui." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4132,6 +4149,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fixe"
+          }
+        }
+      }
+    },
+    "Forcer %@ à quitter ?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Force %@ to quit?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forcer %@ à quitter ?"
+          }
+        }
+      }
+    },
+    "Forcer à quitter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Force Quit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forcer à quitter"
+          }
+        }
+      }
+    },
+    "Forcer à quitter…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Force Quit…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forcer à quitter…"
           }
         }
       }

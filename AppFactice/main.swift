@@ -13,4 +13,10 @@ for i in 1...3 {
     fenetres.append(f)
 }
 app.dockTile.badgeLabel = "5"
+/// Avec `--refuse`, elle refuse de quitter, comme une app bloquée : pour essayer « Forcer à quitter ».
+final class Refus: NSObject, NSApplicationDelegate {
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply { .terminateCancel }
+}
+let refus = Refus()
+if CommandLine.arguments.contains("--refuse") { app.delegate = refus }
 app.run()

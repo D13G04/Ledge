@@ -198,6 +198,18 @@ enum Essais {
                 let apres = Set(ledge.apps.liste.map(\.id))
                 noter("Tout quitter ne touche que l’app factice", avant.subtracting(apres) == [factice], "disparues : \(avant.subtracting(apres))")
             }
+            // Forcer à quitter : l'app factice refuse la demande polie, comme une app bloquée.
+            let refus = NSWorkspace.OpenConfiguration(); refus.activates = false; refus.arguments = ["--refuse"]
+            _ = try? await NSWorkspace.shared.openApplication(at: url, configuration: refus); await attendre(1.5)
+            let avantForcer = Set(ledge.apps.liste.map(\.id))
+            ledge.apps.quitter(factice); await attendre(1)
+            noter("L’app factice refuse de quitter", ledge.apps.estOuverte(factice))
+            noter("Forcer à quitter : ni le Finder, ni Ledge, ni une app hors cible",
+                  !ledge.apps.peutForcer("com.apple.finder") && !ledge.apps.peutForcer(Ledge.identifiant) && !ledge.apps.forcer("com.apple.finder")
+                  && !ledge.apps.forcer("local.ledge.absente"))
+            let force = ledge.apps.forcer(factice); await attendre(1)
+            let disparuesForcer = avantForcer.subtracting(ledge.apps.liste.map(\.id))
+            noter("Forcer à quitter ferme l’app factice, et elle seule", force && disparuesForcer == [factice], "disparues : \(disparuesForcer)")
 
             noter("Valeurs affichées", true, ledge.magasin.profil.widgets.compactMap { ledge.widgets.moteurs[$0.id]?.description }.joined(separator: " ; "))
 

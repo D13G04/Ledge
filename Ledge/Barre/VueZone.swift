@@ -82,6 +82,7 @@ private struct CaseApp: View {
         .contextMenu {
             if let u = app.url { Button("Épingler dans la barre") { ledge.magasin.epingler(u) } }
             if app.id != "com.apple.finder" { Button("Quitter \(app.nom)") { ledge.apps.quitter(app.id) } }
+            if ledge.apps.peutForcer(app.id) { Button("Forcer à quitter…") { ledge.apps.demanderForcer(app.id, app.nom) } }
         }
     }
 }
